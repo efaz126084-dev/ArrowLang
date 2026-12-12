@@ -1,3 +1,5 @@
+[![CI](https://github.com)](https://github.com)
+
 # ArrowLang
 
 A native compiler for `.arw` programs. ArrowLang emits machine code with Cranelift, or C23 with the turbo backend. There is no intermediate Rust source and no garbage collector. Heap handles from `vec_new` and `range_vec` are freed by the compiler at scope exit (ArrowARC), so a program pays no stop-the-world pause and does not leak handles that stay in scope.

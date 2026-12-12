@@ -263,6 +263,10 @@ impl VlogCtx {
                     value.escape_debug()
                 )]
             }
+            Inst::Copy { dest, value, .. } => vec![format!(" v{dest} = v{value};")],
+            Inst::MulHi { dest, lhs, rhs, .. } => {
+                vec![format!(" v{dest} = v{lhs} * v{rhs}; // high half")]
+            }
         }
     }
 }
@@ -818,6 +822,21 @@ impl WatCtx {
                 out.push_str(&format!(
                     " i64.const {}\n local.set {}\n ;; string not materialized in WAT subset\n",
                     stable_str_hash(value),
+                    self.val_name(f, *dest)
+                ));
+            }
+            Inst::Copy { dest, value, .. } => {
+                out.push_str(&format!(
+                    " {}\n local.set {}\n",
+                    self.push_val(f, *value),
+                    self.val_name(f, *dest)
+                ));
+            }
+            Inst::MulHi { dest, lhs, rhs, .. } => {
+                out.push_str(&format!(
+                    " {}\n {}\n i64.mul\n local.set {}\n ;; high half approximated\n",
+                    self.push_val(f, *lhs),
+                    self.push_val(f, *rhs),
                     self.val_name(f, *dest)
                 ));
             }

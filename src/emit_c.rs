@@ -60,6 +60,23 @@ fn is_float_ty(t: Ty) -> bool {
     matches!(t, Ty::F32 | Ty::F64)
 }
 
+/// C expression for the high half of a 64-bit product. GCC and Clang
+/// provide `__int128`, so the multiply is exact on the hosts this backend
+/// targets; other compilers are not supported by the turbo path today.
+fn mulhi_expr(lhs: &str, rhs: &str, signed: bool) -> String {
+    if signed {
+        format!(
+            "(int64_t)((( __int128)({}) * (__int128)({})) >> 64)",
+            lhs, rhs
+        )
+    } else {
+        format!(
+            "(int64_t)(((unsigned __int128)(uint64_t)({}) * (unsigned __int128)(uint64_t)({})) >> 64)",
+            lhs, rhs
+        )
+    }
+}
+
 fn sanitize_ident(s: &str) -> String {
     let mut out: String = s
         .chars()
@@ -95,6 +112,8 @@ const KNOWN_BUILTINS: &[&str] = &[
     "vec_set",
     "vec_free",
     "range_vec",
+    "vec_with_capacity",
+    "vec_range",
     "vec_map_mul",
     "vec_filter_gt",
     "vec_reduce_max",
@@ -210,6 +229,8 @@ fn builtin_c_name(name: &str) -> String {
         "vec_set" => "_ar_vec_set".into(),
         "vec_free" => "_ar_vec_free".into(),
         "range_vec" => "_ar_range_vec".into(),
+        "vec_with_capacity" => "_ar_vec_with_capacity".into(),
+        "vec_range" => "_ar_vec_range".into(),
         "vec_map_mul" => "_ar_vec_map_mul".into(),
         "vec_filter_gt" => "_ar_vec_filter_gt".into(),
         "vec_reduce_max" => "_ar_vec_reduce_max".into(),
@@ -304,7 +325,7 @@ pub fn compile_module_to_c(
     std::fs::create_dir_all(out_dir)?;
     let c_path = out_dir.join(format!("{}.c", sanitize_ident(&module.name)));
     let mut c_code = String::new();
-    c_code.push_str("#include <stdint.h>\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <math.h>\n\nvoid _ar_runtime_print_i64(int64_t v);\nvoid _ar_runtime_print_f64(double v);\nint64_t _ar_clock_ns(void);\nint64_t _ar_autotune_threads(void);\nint64_t _ar_thermal_eco(void);\nint64_t _ar_contract_fail(int64_t line);\nint64_t _ar_inject_fault_once(void);\nint64_t _ar_heal_take(void);\nint64_t _ar_trace_event(int64_t a, int64_t b);\nint64_t _ar_trace_dump(void);\nint64_t _ar_trace_count(void);\nint64_t _ar_sanitize(int64_t v);\nint64_t _ar_synthesize_hint(void);\nint64_t _ar_vec_live_count(void);\nint64_t _ar_std_save_score(int64_t s);\nint64_t _ar_std_load_score(void);\nint64_t _ar_sdiv(int64_t a, int64_t b);\nint64_t _ar_srem(int64_t a, int64_t b);\nint64_t _ar_udiv(int64_t a, int64_t b);\nint64_t _ar_urem(int64_t a, int64_t b);\nint64_t _ar_vec_new(void);\nint64_t _ar_vec_push(int64_t h, int64_t v);\nint64_t _ar_vec_sum(int64_t h);\nint64_t _ar_vec_len(int64_t h);\nint64_t _ar_vec_get(int64_t h, int64_t i);\nint64_t _ar_vec_set(int64_t h, int64_t i, int64_t v);\nint64_t _ar_vec_free(int64_t h);\nint64_t _ar_range_vec(int64_t n);\nint64_t _ar_vec_map_mul(int64_t h, int64_t k);\nint64_t _ar_vec_filter_gt(int64_t h, int64_t t);\nint64_t _ar_vec_reduce_max(int64_t h);\nint64_t _ar_tensor_new(int64_t n, int64_t init);\nint64_t _ar_tensor_dot(int64_t a, int64_t b);\nint64_t _ar_tensor_set(int64_t h, int64_t i, double v);\ndouble _ar_tensor_get(int64_t h, int64_t i);\nint64_t _ar_tensor_matmul(int64_t a, int64_t b, int64_t m, int64_t n, int64_t k);\nint64_t _ar_str_concat(int64_t a, int64_t b);\nint64_t _ar_str_len(int64_t s);\nint64_t _ar_str_eq(int64_t a, int64_t b);\nint64_t _ar_str_at(int64_t s, int64_t i);\nint64_t _ar_str_to_int(int64_t s);\nint64_t _ar_str_from_int(int64_t v);\nint64_t _ar_str_print_id(int64_t s);\nint64_t _ar_str_print_with_num(int64_t s, int64_t n);\nint64_t _ar_native_puts(int64_t s);\nint64_t _ar_runtime_window_3d(int64_t a, int64_t b);\nint64_t _ar_runtime_benchmark_30m(int64_t n);\ndouble _ar_vec_fused_map_filter_sum(int64_t h, double k, double t);\nint64_t _ar_soa_new(int64_t n);\nint64_t _ar_soa_set(int64_t b, int64_t f, int64_t i, double v);\ndouble _ar_soa_get(int64_t b, int64_t f, int64_t i);\ndouble _ar_soa_sum_x(int64_t b, int64_t n);\nint64_t _ar_mpu_region(int64_t b, int64_t s);\nint64_t _ar_mmio_read32(int64_t a);\nint64_t _ar_mmio_write32(int64_t a, int64_t v);\nint64_t _ar_mmio_map_ram(void);\nint64_t _ar_dma_push(int64_t v);\nint64_t _ar_dma_pop(void);\nint64_t _ar_spinlock_acquire(int64_t id);\nint64_t _ar_spinlock_release(int64_t id);\nvoid _ar_cpu_pause(void);\nint64_t _ar_asm_nop_i(int64_t v);\nint64_t _ar_watchdog_arm(int64_t t);\nint64_t _ar_chan_new(void);\nint64_t _ar_chan_send(int64_t id, int64_t v);\nint64_t _ar_chan_recv(int64_t id);\nint64_t _ar_supervisor_run(int64_t maxr, int64_t fails);\nint64_t _ar_query_where_gt(int64_t h, int64_t t);\nint64_t _ar_query_select_mul(int64_t h, int64_t k);\nint64_t _ar_query_count(int64_t h);\nint64_t _ar_ws_frame_encode(int64_t len);\nint64_t _ar_json_get_int(int64_t s);\nint64_t _ar_http_route_match(int64_t r, int64_t route);\nint64_t _ar_rate_allow(int64_t id, int64_t cost);\nint64_t _ar_net_listen(int64_t port);\nint64_t _ar_net_poll_accept(int64_t fd);\nint64_t _ar_http_read_req(int64_t fd);\nint64_t _ar_http_reply(int64_t fd, int64_t body);\nint64_t _ar_net_close(int64_t fd);\n\n");
+    c_code.push_str("#include <stdint.h>\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <math.h>\n\nvoid _ar_runtime_print_i64(int64_t v);\nvoid _ar_runtime_print_f64(double v);\nint64_t _ar_clock_ns(void);\nint64_t _ar_autotune_threads(void);\nint64_t _ar_thermal_eco(void);\nint64_t _ar_contract_fail(int64_t line);\nint64_t _ar_inject_fault_once(void);\nint64_t _ar_heal_take(void);\nint64_t _ar_trace_event(int64_t a, int64_t b);\nint64_t _ar_trace_dump(void);\nint64_t _ar_trace_count(void);\nint64_t _ar_sanitize(int64_t v);\nint64_t _ar_synthesize_hint(void);\nint64_t _ar_vec_live_count(void);\nint64_t _ar_std_save_score(int64_t s);\nint64_t _ar_std_load_score(void);\nint64_t _ar_sdiv(int64_t a, int64_t b);\nint64_t _ar_srem(int64_t a, int64_t b);\nint64_t _ar_udiv(int64_t a, int64_t b);\nint64_t _ar_urem(int64_t a, int64_t b);\nint64_t _ar_vec_new(void);\nint64_t _ar_vec_push(int64_t h, int64_t v);\nint64_t _ar_vec_sum(int64_t h);\nint64_t _ar_vec_len(int64_t h);\nint64_t _ar_vec_get(int64_t h, int64_t i);\nint64_t _ar_vec_set(int64_t h, int64_t i, int64_t v);\nint64_t _ar_vec_free(int64_t h);\nint64_t _ar_range_vec(int64_t n); int64_t _ar_vec_with_capacity(int64_t cap); int64_t _ar_vec_range(int64_t start, int64_t end);\nint64_t _ar_vec_map_mul(int64_t h, int64_t k);\nint64_t _ar_vec_filter_gt(int64_t h, int64_t t);\nint64_t _ar_vec_reduce_max(int64_t h);\nint64_t _ar_tensor_new(int64_t n, int64_t init);\nint64_t _ar_tensor_dot(int64_t a, int64_t b);\nint64_t _ar_tensor_set(int64_t h, int64_t i, double v);\ndouble _ar_tensor_get(int64_t h, int64_t i);\nint64_t _ar_tensor_matmul(int64_t a, int64_t b, int64_t m, int64_t n, int64_t k);\nint64_t _ar_str_concat(int64_t a, int64_t b);\nint64_t _ar_str_len(int64_t s);\nint64_t _ar_str_eq(int64_t a, int64_t b);\nint64_t _ar_str_at(int64_t s, int64_t i);\nint64_t _ar_str_to_int(int64_t s);\nint64_t _ar_str_from_int(int64_t v);\nint64_t _ar_str_print_id(int64_t s);\nint64_t _ar_str_print_with_num(int64_t s, int64_t n);\nint64_t _ar_native_puts(int64_t s);\nint64_t _ar_runtime_window_3d(int64_t a, int64_t b);\nint64_t _ar_runtime_benchmark_30m(int64_t n);\ndouble _ar_vec_fused_map_filter_sum(int64_t h, double k, double t);\nint64_t _ar_soa_new(int64_t n);\nint64_t _ar_soa_set(int64_t b, int64_t f, int64_t i, double v);\ndouble _ar_soa_get(int64_t b, int64_t f, int64_t i);\ndouble _ar_soa_sum_x(int64_t b, int64_t n);\nint64_t _ar_mpu_region(int64_t b, int64_t s);\nint64_t _ar_mmio_read32(int64_t a);\nint64_t _ar_mmio_write32(int64_t a, int64_t v);\nint64_t _ar_mmio_map_ram(void);\nint64_t _ar_dma_push(int64_t v);\nint64_t _ar_dma_pop(void);\nint64_t _ar_spinlock_acquire(int64_t id);\nint64_t _ar_spinlock_release(int64_t id);\nvoid _ar_cpu_pause(void);\nint64_t _ar_asm_nop_i(int64_t v);\nint64_t _ar_watchdog_arm(int64_t t);\nint64_t _ar_chan_new(void);\nint64_t _ar_chan_send(int64_t id, int64_t v);\nint64_t _ar_chan_recv(int64_t id);\nint64_t _ar_supervisor_run(int64_t maxr, int64_t fails);\nint64_t _ar_query_where_gt(int64_t h, int64_t t);\nint64_t _ar_query_select_mul(int64_t h, int64_t k);\nint64_t _ar_query_count(int64_t h);\nint64_t _ar_ws_frame_encode(int64_t len);\nint64_t _ar_json_get_int(int64_t s);\nint64_t _ar_http_route_match(int64_t r, int64_t route);\nint64_t _ar_rate_allow(int64_t id, int64_t cost);\nint64_t _ar_net_listen(int64_t port);\nint64_t _ar_net_poll_accept(int64_t fd);\nint64_t _ar_http_read_req(int64_t fd);\nint64_t _ar_http_reply(int64_t fd, int64_t body);\nint64_t _ar_net_close(int64_t fd);\n\n");
     // GPU/math/PQC/ZK prototypes (definitions live in the host shim headers).
     c_code.push_str("int64_t _ar_gpu_device_info(void);\nint64_t _ar_gpu_mem_used(void);\nint64_t _ar_gpu_compute_units(void);\nint64_t _ar_gpu_matmul(int64_t a, int64_t b, int64_t rows, int64_t cols);\nint64_t _ar_gpu_relu(int64_t h, int64_t len);\nint64_t _ar_gpu_gelu(int64_t h, int64_t len);\nint64_t _ar_gpu_swiglu(int64_t gate_h, int64_t val_h, int64_t len);\nint64_t _ar_gpu_rope_embed(int64_t h, int64_t seq, int64_t dim);\nint64_t _ar_gpu_softmax(int64_t h, int64_t len);\nint64_t _ar_gpu_layernorm(int64_t h, int64_t len);\nint64_t _ar_gpu_flash_attention(int64_t q, int64_t k, int64_t v, int64_t seq, int64_t dim);\nint64_t _ar_gpu_quantize_int8(int64_t h, int64_t len);\ndouble _ar_gpu_cross_entropy_loss(int64_t h, int64_t target, int64_t len);\nint64_t _ar_gpu_adamw_step(int64_t w, int64_t g, int64_t len, double lr);\nint64_t _ar_gpu_dispatch(int64_t h, int64_t len, int64_t kind);\ndouble _ar_math_kahan_sum(int64_t h);\ndouble _ar_math_det_sum(int64_t h);\nint64_t _ar_math_fft_mag(int64_t h);\ndouble _ar_math_integrate_simpson(double a, double b, int64_t steps);\nint64_t _ar_math_solve_linear(int64_t a, int64_t b, int64_t n);\ndouble _ar_math_eigen_max(int64_t a, int64_t n, int64_t iters);\ndouble _ar_math_rk4_step(double y, double t, double dt, double rate);\ndouble _ar_math_newton_root(double x0, double tol, int64_t iters);\ndouble _ar_math_monte_carlo_pi(int64_t samples);\nint64_t _ar_math_lattice_hash(int64_t seed, int64_t data);\nint64_t _ar_math_pq_seal(int64_t pub_seed, int64_t secret);\nint64_t _ar_zk_range_prove(int64_t secret, int64_t lo, int64_t hi);\nint64_t _ar_zk_range_verify(int64_t proof, int64_t lo, int64_t hi);\n");
     for f in &module.functions {
@@ -358,7 +379,16 @@ fn emit_c_function(f: &IrFunction, module_name: &str, out: &mut String) {
     for (vid, ty) in &f.values {
         let cname = format!("v{}", vid);
         declared.insert(*vid, cname.clone());
-        out.push_str(&format!(" {} {};\n", cty(*ty), cname));
+        // Pointer-typed slots alias raw memory; `restrict` on the pointer
+        // variable itself is what GCC accepts (restrict on a scalar local
+        // is an error), and it lets the vectorizer assume no aliasing
+        // between the load/store address and the other slot values.
+        let decl_ty = if matches!(ty, Ty::Pointer { .. }) {
+            "int64_t* restrict".to_string()
+        } else {
+            cty(*ty).to_string()
+        };
+        out.push_str(&format!(" {} {};\n", decl_ty, cname));
     }
     // bind param_vals SSA slots from named C parameters
     for (i, &pv) in f.param_vals.iter().enumerate() {
@@ -370,6 +400,12 @@ fn emit_c_function(f: &IrFunction, module_name: &str, out: &mut String) {
     for block in &f.blocks {
         if block.label != "entry" {
             out.push_str(&format!(" {}:\n", block.label));
+        }
+        // Loop bodies carry no loop-carried dependence through memory in
+        // this IR (values are SSA slots), so tell the vectorizer the
+        // iterations are independent.
+        if block.label.contains("_loop") {
+            out.push_str(" #pragma GCC ivdep\n");
         }
         for inst in &block.insts {
             let line = emit_c_inst(inst, &declared, &f.values, module_name);
@@ -485,12 +521,12 @@ fn emit_c_inst(
         Inst::Load { dest, ty, addr } => {
             let cname = get_var(*dest);
             let a = get_var(*addr);
-            format!("{} = *(volatile {}*){};", cname, cty(*ty), a)
+            format!("{} = *({}*){};", cname, cty(*ty), a)
         }
         Inst::Store { ty, addr, value } => {
             let a = get_var(*addr);
             let v = get_var(*value);
-            format!("*(volatile {}*){} = {};", cty(*ty), a, v)
+            format!("*({}*){} = {};", cty(*ty), a, v)
         }
         Inst::Call {
             dest, func, args, ..
@@ -574,8 +610,27 @@ fn emit_c_inst(
         }
         Inst::StrConst { dest, value } => {
             let cname = get_var(*dest);
-            let escaped = value.replace('"', "\\\"");
+            let escaped = value.replace('\\', "\\\\").replace('"', "\\\"");
             format!("{} = (int64_t)(uintptr_t)\"{}\";", cname, escaped)
+        }
+        Inst::Copy { dest, value, .. } => {
+            format!("{} = {};", get_var(*dest), get_var(*value))
+        }
+        Inst::MulHi {
+            dest,
+            signed,
+            lhs,
+            rhs,
+            ..
+        } => {
+            let cname = get_var(*dest);
+            let l = get_var(*lhs);
+            let r = get_var(*rhs);
+            if *signed {
+                format!("{} = {};", cname, mulhi_expr(&l, &r, true))
+            } else {
+                format!("{} = {};", cname, mulhi_expr(&l, &r, false))
+            }
         }
     }
 }

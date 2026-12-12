@@ -196,6 +196,24 @@ pub enum Inst {
         dest: ValId,
         value: String,
     },
+    /// Plain value copy (`dest = value`). Slot writes and CSE merges use
+    /// this instead of an identity addition (`value + 0`), so backends emit
+    /// a register move (or nothing) rather than an add.
+    Copy {
+        dest: ValId,
+        ty: Ty,
+        value: ValId,
+    },
+    /// High half of the `bits`-wide product `lhs * rhs`. Used by the
+    /// optimizer to replace constant division/remainder with a
+    /// multiply-high and a shift, which avoids the hardware divide.
+    MulHi {
+        dest: ValId,
+        ty: Ty,
+        signed: bool,
+        lhs: ValId,
+        rhs: ValId,
+    },
 }
 
 #[derive(Clone, Debug, Default)]

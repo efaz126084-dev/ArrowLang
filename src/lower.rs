@@ -800,15 +800,13 @@ impl Lowerer {
         self.vars.insert(name.to_string(), s);
         s
     }
-    /// `slot = v` via copy inst (v + 0), so the slot has a real defining edge.
+    /// `slot = v` via a plain copy, so the slot has a real defining edge
+    /// without an identity addition.
     fn write_slot(&mut self, slot: u32, ty: Ty, v: u32) {
-        let z = self.fresh_zero(ty);
-        self.emit(Inst::BinOp {
+        self.emit(Inst::Copy {
             dest: slot,
-            op: BinOp::Add,
             ty,
-            lhs: v,
-            rhs: z,
+            value: v,
         });
     }
     fn read_var(&self, name: &str) -> Result<u32, String> {
@@ -4081,11 +4079,13 @@ fn skip_decl_annotations(toks: &[Token], mut pos: usize) -> usize {
     pos
 }
 
+fn is_vec_ctor(name: &str) -> bool {
+    matches!(name, "vec_new" | "range_vec" | "vec_with_capacity" | "vec_range")
+}
+
 fn arc_is_origin_rhs(toks: &[Token], pos: usize) -> bool {
-    matches!(
-        toks.get(pos).map(|t| t.text.as_str()),
-        Some("vec_new") | Some("range_vec")
-    ) && toks.get(pos + 1).map(|t| t.text.as_str()) == Some("(")
+    toks.get(pos).is_some_and(|t| is_vec_ctor(&t.text))
+        && toks.get(pos + 1).map(|t| t.text.as_str()) == Some("(")
 }
 
 /// ArrowARC escape prescan over one function body's tokens.
@@ -4127,7 +4127,7 @@ fn arc_prescan(
     ];
     let mut origins: std::collections::HashSet<String> = std::collections::HashSet::new();
     for i in 0..toks.len() {
-        if matches!(toks[i].text.as_str(), "vec_new" | "range_vec")
+        if is_vec_ctor(&toks[i].text)
             && toks.get(i + 1).map(|t| t.text.as_str()) == Some("(")
         {
             // Binding pattern: NAME = ... | NAME : T = ...
@@ -4226,8 +4226,7 @@ fn arc_prescan(
             if toks[i].kind == TokenKind::Identifier
                 && toks.get(i + 1).map(|t| t.text.as_str()) == Some("(")
                 && !SAFE.contains(&toks[i].text.as_str())
-                && toks[i].text != "vec_new"
-                && toks[i].text != "range_vec"
+                && !is_vec_ctor(&toks[i].text)
             {
                 if let Some(close) = matching_paren(toks, i + 1) {
                     let in_defer = i >= 1 && toks[i - 1].text == "defer";
@@ -4248,7 +4247,7 @@ fn arc_prescan(
 }
 
 /// register a tracked handle bound to `slot` (origin `vec_new`/
-/// `range_vec` RHS). Escape/explicit flags come from the token prescan by
+/// `range_vec`/`vec_with_capacity`/`vec_range` RHS). Escape/explicit flags come from the token prescan by
 /// source name; recording into any live `region` frame happens here too.
 fn arc_register(l: &mut Lowerer, name: &str, slot: u32) {
     let seq = l.arc_seq;
@@ -4813,7 +4812,7 @@ fn lower_while(l: &mut Lowerer, toks: &[Token], start: usize) -> Result<usize, S
         toks,
         body_open + 1,
         body_close,
-        Ty::I32,
+        Ty::I64,
         &mut unused_return,
     );
     l.loops.pop();
@@ -4842,7 +4841,7 @@ fn lower_for(l: &mut Lowerer, toks: &[Token], start: usize) -> Result<usize, Str
         {
             let unroll_id = l.next_loop;
             l.next_loop += 1;
-            let iv_slot = l.slot(&format!("__iv_unrolled_{unroll_id}"), Ty::I32);
+            let iv_slot = l.slot(&format!("__iv_unrolled_{unroll_id}"), Ty::I64);
             let previous = l.vars.insert(varname.clone(), iv_slot);
             // full unroll for constant ranges, grouped in 4s.
             // Grouping is purely organizational: every value in lo..hi is
@@ -4852,10 +4851,10 @@ fn lower_for(l: &mut Lowerer, toks: &[Token], start: usize) -> Result<usize, Str
             while value < hi {
                 let chunk_end = (value + 4).min(hi);
                 for v in value..chunk_end {
-                    let constant = l.fresh_const_int(Ty::I32, i64::from(v));
-                    l.write_slot(iv_slot, Ty::I32, constant);
+                    let constant = l.fresh_const_int(Ty::I64, i64::from(v));
+                    l.write_slot(iv_slot, Ty::I64, constant);
                     let mut no_return = None;
-                    lower_block(l, body_toks, 0, body_toks.len(), Ty::I32, &mut no_return)?;
+                    lower_block(l, body_toks, 0, body_toks.len(), Ty::I64, &mut no_return)?;
                 }
                 value = chunk_end;
             }
@@ -4898,7 +4897,7 @@ fn lower_for(l: &mut Lowerer, toks: &[Token], start: usize) -> Result<usize, Str
             }
         }
     }
-    let (lo, np) = parse_expr(l, toks, pos, Ty::I32)?;
+    let (lo, np) = parse_expr(l, toks, pos, Ty::I64)?;
     pos = np;
     let inclusive = match toks.get(pos).map(|t| t.text.as_str()) {
         Some("..=") => {
@@ -4911,16 +4910,15 @@ fn lower_for(l: &mut Lowerer, toks: &[Token], start: usize) -> Result<usize, Str
         }
         _ => return Err("unsupported range (expected `..` or `..=`)".into()),
     };
-    let (hi_raw, np) = parse_expr(l, toks, pos, Ty::I32)?;
+    let (hi_raw, np) = parse_expr(l, toks, pos, Ty::I64)?;
     pos = np;
-    // edge fix: the IV slot is I32, so the (possibly I64) bound must be
-    // truncated to I32 before the header compare — otherwise the Cranelift
-    // verifier rejects `icmp.i32 iv, hi64`. Bounds beyond I32::MAX wrap,
-    // matching the IV's own width (documented).
-    let hi_raw = l.cast_to(hi_raw, Ty::I32);
+    // The induction variable is i64, so bounds stay i64: no truncation
+    // cast, and the header compare needs no width conversion.
+    let hi_raw = l.cast_to(hi_raw, Ty::I64);
+    let lo = l.cast_to(lo, Ty::I64);
     let hi = if inclusive {
-        let one = l.fresh_const_int(Ty::I32, 1);
-        l.binop(BinOp::Add, Ty::I32, hi_raw, one)
+        let one = l.fresh_const_int(Ty::I64, 1);
+        l.binop(BinOp::Add, Ty::I64, hi_raw, one)
     } else {
         hi_raw
     };
@@ -4938,8 +4936,8 @@ fn lower_for(l: &mut Lowerer, toks: &[Token], start: usize) -> Result<usize, Str
     let after_idx = l.new_block(&format!("for{n}_after"));
     // entry: slot = lo; jump hdr. IV and accumulators all live in slots;
     // hdr/body read the slots, so back-edges carry the latest def_var. Sound.
-    let iv_slot = l.slot(&format!("__iv{n}"), Ty::I32);
-    l.write_slot(iv_slot, Ty::I32, lo);
+    let iv_slot = l.slot(&format!("__iv{n}"), Ty::I64);
+    l.write_slot(iv_slot, Ty::I64, lo);
     let prev = l.vars.insert(varname.clone(), iv_slot);
     let e = l.cur;
     l.set_term(e, Terminator::Jump(l.block_label(hdr_idx)));
@@ -4966,7 +4964,7 @@ fn lower_for(l: &mut Lowerer, toks: &[Token], start: usize) -> Result<usize, Str
         region_base: l.region_scopes.len(),
     });
     let mut dummy: Option<u32> = None;
-    let body_result = lower_block(l, &body_toks, 0, body_toks.len(), Ty::I32, &mut dummy);
+    let body_result = lower_block(l, &body_toks, 0, body_toks.len(), Ty::I64, &mut dummy);
     l.loops.pop();
     body_result?;
     // iv = iv + 1; jump hdr
@@ -4975,9 +4973,9 @@ fn lower_for(l: &mut Lowerer, toks: &[Token], start: usize) -> Result<usize, Str
         l.set_term(bb, Terminator::Jump(l.block_label(incr_idx)));
     }
     l.cur = incr_idx;
-    let one = l.fresh_const_int(Ty::I32, 1);
-    let next_iv = l.binop(BinOp::Add, Ty::I32, iv_slot, one);
-    l.write_slot(iv_slot, Ty::I32, next_iv);
+    let one = l.fresh_const_int(Ty::I64, 1);
+    let next_iv = l.binop(BinOp::Add, Ty::I64, iv_slot, one);
+    l.write_slot(iv_slot, Ty::I64, next_iv);
     l.set_term(incr_idx, Terminator::Jump(l.block_label(hdr_idx)));
     match prev {
         Some(pv) => {
@@ -5003,20 +5001,20 @@ fn lower_synthesize_for(
     body_toks: &[Token],
     body_close: usize,
 ) -> Result<usize, String> {
-    let (lo_v, np1) = parse_expr(l, toks, pos, Ty::I32)?;
+    let (lo_v, np1) = parse_expr(l, toks, pos, Ty::I64)?;
     if toks.get(np1).map(|t| t.text.as_str()) != Some("..") {
         return Err("synthesize: exclusive range only".into());
     }
-    let (hi_raw, np2) = parse_expr(l, toks, np1 + 1, Ty::I32)?;
+    let (hi_raw, np2) = parse_expr(l, toks, np1 + 1, Ty::I64)?;
     if toks.get(np2).map(|t| t.text.as_str()) != Some("{") {
         return Err("synthesize: expected body".into());
     }
-    let hi4 = l.cast_to(hi_raw, Ty::I32);
-    let lo32 = l.cast_to(lo_v, Ty::I32);
+    let hi4 = l.cast_to(hi_raw, Ty::I64);
+    let lo64 = l.cast_to(lo_v, Ty::I64);
     let n = l.next_loop;
     l.next_loop += 1;
-    let iv_slot = l.slot(&format!("__iv{n}"), Ty::I32);
-    l.write_slot(iv_slot, Ty::I32, lo32);
+    let iv_slot = l.slot(&format!("__iv{n}"), Ty::I64);
+    l.write_slot(iv_slot, Ty::I64, lo64);
     let prev = l.vars.insert(varname.to_string(), iv_slot);
     let e = l.cur;
     let hdr_idx = l.new_block(&format!("for{n}_hdr"));
@@ -5028,8 +5026,8 @@ fn lower_synthesize_for(
     let after_idx = l.new_block(&format!("for{n}_after"));
     l.set_term(e, Terminator::Jump(l.block_label(hdr_idx)));
     l.cur = hdr_idx;
-    let three = l.fresh_const_int(Ty::I32, 3);
-    let iv3 = l.binop(BinOp::Add, Ty::I32, iv_slot, three);
+    let three = l.fresh_const_int(Ty::I64, 3);
+    let iv3 = l.binop(BinOp::Add, Ty::I64, iv_slot, three);
     let cond_main = l.binop(BinOp::LtS, Ty::I8, iv3, hi4);
     l.set_term(
         hdr_idx,
@@ -5050,16 +5048,16 @@ fn lower_synthesize_for(
     let mut body_err: Option<String> = None;
     for k in 0..4 {
         let mut dummy: Option<u32> = None;
-        if let Err(e2) = lower_block(l, body_toks, 0, body_toks.len(), Ty::I32, &mut dummy) {
+        if let Err(e2) = lower_block(l, body_toks, 0, body_toks.len(), Ty::I64, &mut dummy) {
             body_err = Some(e2);
             break;
         }
         // Advance the IV between unrolled trips (iv, iv+1, iv+2, iv+3);
         // the incr block below adds the final +1 to reach +4.
         if k < 3 {
-            let one = l.fresh_const_int(Ty::I32, 1);
-            let next_iv = l.binop(BinOp::Add, Ty::I32, iv_slot, one);
-            l.write_slot(iv_slot, Ty::I32, next_iv);
+            let one = l.fresh_const_int(Ty::I64, 1);
+            let next_iv = l.binop(BinOp::Add, Ty::I64, iv_slot, one);
+            l.write_slot(iv_slot, Ty::I64, next_iv);
         }
     }
     l.loops.pop();
@@ -5071,9 +5069,9 @@ fn lower_synthesize_for(
         l.set_term(bb, Terminator::Jump(l.block_label(incr_idx)));
     }
     l.cur = incr_idx;
-    let four = l.fresh_const_int(Ty::I32, 4);
-    let next_iv = l.binop(BinOp::Add, Ty::I32, iv_slot, four);
-    l.write_slot(iv_slot, Ty::I32, next_iv);
+    let four = l.fresh_const_int(Ty::I64, 4);
+    let next_iv = l.binop(BinOp::Add, Ty::I64, iv_slot, four);
+    l.write_slot(iv_slot, Ty::I64, next_iv);
     l.set_term(incr_idx, Terminator::Jump(l.block_label(hdr_idx)));
     // Exact remainder loop for (hi - lo) % 4 leftovers — and for the
     // zero-trip case (lo >= hi) the main header diverts straight here,
@@ -5097,7 +5095,7 @@ fn lower_synthesize_for(
         region_base: l.region_scopes.len(),
     });
     let mut dummy: Option<u32> = None;
-    let rem_result = lower_block(l, body_toks, 0, body_toks.len(), Ty::I32, &mut dummy);
+    let rem_result = lower_block(l, body_toks, 0, body_toks.len(), Ty::I64, &mut dummy);
     l.loops.pop();
     rem_result?;
     let rb = l.cur;
@@ -5105,9 +5103,9 @@ fn lower_synthesize_for(
         l.set_term(rb, Terminator::Jump(l.block_label(rem_incr)));
     }
     l.cur = rem_incr;
-    let one = l.fresh_const_int(Ty::I32, 1);
-    let next_iv = l.binop(BinOp::Add, Ty::I32, iv_slot, one);
-    l.write_slot(iv_slot, Ty::I32, next_iv);
+    let one = l.fresh_const_int(Ty::I64, 1);
+    let next_iv = l.binop(BinOp::Add, Ty::I64, iv_slot, one);
+    l.write_slot(iv_slot, Ty::I64, next_iv);
     l.set_term(rem_incr, Terminator::Jump(l.block_label(rem_hdr)));
     match prev {
         Some(pv) => {
@@ -5169,13 +5167,12 @@ fn parse_expr(
     parse_expr_bp(l, toks, start, want, 0)
 }
 
-/// integer division/remainder with a zero-divisor guard. For 64-bit
-/// integer operands this lowers to the runtime `_ar_sdiv`/`_ar_srem`/
-/// `_ar_udiv`/`_ar_urem` calls, which print
-/// `[ArrowLang Runtime Error]: division by zero` and exit cleanly instead
-/// of trapping with SIGFPE. Float/SIMD division keeps the plain `fdiv`
-/// (IEEE semantics: x/0.0 = inf, no trap). Narrower integer widths are
-/// widened to i64 for the guarded call, then truncated back.
+/// Integer division/remainder. Signed forms lower to plain `sdiv`/`srem`
+/// in the operand width; the optimizer rewrites constant divisors to a
+/// multiply-high sequence, so a hot loop never reaches a hardware
+/// divide. Unsigned forms keep the guarded runtime helpers, which report
+/// a zero divisor with a clean message. Float/SIMD division keeps plain
+/// `fdiv` (IEEE semantics: x/0.0 = inf, no trap).
 /// map ArrowLang builtin spellings to their C runtime symbols.
 /// Names not listed pass through unchanged (user functions, vec/tensor
 /// builtins whose ArrowLang and C names already coincide).
@@ -5225,26 +5222,37 @@ fn builtin_call_name(name: &str) -> String {
 }
 
 fn safe_int_div_rem(l: &mut Lowerer, op: &str, ty: Ty, lhs: u32, rhs: u32) -> u32 {
-    let func = match (op, is_unsigned_type(ty)) {
-        ("/", true) => "_ar_udiv",
-        ("/", false) => "_ar_sdiv",
-        ("%", true) => "_ar_urem",
-        _ => "_ar_srem",
-    };
-    let a64 = l.cast(lhs, ty, Ty::I64);
-    let b64 = l.cast(rhs, ty, Ty::I64);
-    let dest = l.f.fresh(Ty::I64);
-    l.emit(Inst::Call {
-        dest: Some(dest),
-        func: func.into(),
-        args: vec![a64, b64],
-        ret_ty: Some(Ty::I64),
-    });
-    if ty == Ty::I64 {
-        dest
-    } else {
-        l.cast(dest, Ty::I64, ty)
+    if is_unsigned_type(ty) {
+        // Unsigned division keeps the guarded runtime helper: there is no
+        // hardware trap to avoid, and the helper reports a zero divisor
+        // with a clean message instead of a fault.
+        let func = if op == "/" { "_ar_udiv" } else { "_ar_urem" };
+        let a64 = l.cast(lhs, ty, Ty::I64);
+        let b64 = l.cast(rhs, ty, Ty::I64);
+        let dest = l.f.fresh(Ty::I64);
+        l.emit(Inst::Call {
+            dest: Some(dest),
+            func: func.into(),
+            args: vec![a64, b64],
+            ret_ty: Some(Ty::I64),
+        });
+        return if ty == Ty::I64 {
+            dest
+        } else {
+            l.cast(dest, Ty::I64, ty)
+        };
     }
+    // Signed division lowers to a plain sdiv/srem. A zero divisor at
+    // runtime traps (the guarded call also exits); constant divisors are
+    // rewritten by the optimizer to a multiply-high sequence, so the hot
+    // path never reaches a hardware divide. Operand widths already match
+    // (both sides are `ty` here), so no widening casts are needed.
+    let bop = if op == "/" {
+        BinOp::DivS
+    } else {
+        BinOp::RemS
+    };
+    l.binop(bop, ty, lhs, rhs)
 }
 
 fn parse_expr_bp(

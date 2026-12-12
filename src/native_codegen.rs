@@ -688,6 +688,8 @@ pub fn compile_module_with_externs(
     // parallel collection pipelines (OpenMP/SIMD in the C runtime).
     for (nm, sym, nargs) in [
         ("range_vec", "_ar_range_vec", 1usize),
+        ("vec_with_capacity", "_ar_vec_with_capacity", 1usize),
+        ("vec_range", "_ar_vec_range", 2usize),
         ("vec_map_mul", "_ar_vec_map_mul", 2usize),
         ("vec_filter_gt", "_ar_vec_filter_gt", 2usize),
         ("vec_reduce_max", "_ar_vec_reduce_max", 1usize),
@@ -1374,6 +1376,32 @@ fn emit_inst(
             let gv = obj_mod.declare_data_in_func(data_id, &mut fb.func);
             let ptr = fb.ins().symbol_value(types::I64, gv);
             def(fb, *dest, ptr);
+        }
+        Inst::Copy { dest, value, .. } => {
+            let v = val(fb, *value);
+            def(fb, *dest, v);
+        }
+        Inst::MulHi {
+            dest,
+            ty,
+            signed,
+            lhs,
+            rhs,
+        } => {
+            let l = val(fb, *lhs);
+            let r = val(fb, *rhs);
+            let w = cty(*ty);
+            let v = if *signed {
+                fb.ins().smulhi(l, r)
+            } else {
+                fb.ins().umulhi(l, r)
+            };
+            let v = if fb.func.dfg.value_type(v) != w {
+                fb.ins().iconst(w, 0)
+            } else {
+                v
+            };
+            def(fb, *dest, v);
         }
     }
 }

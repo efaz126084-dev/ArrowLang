@@ -292,7 +292,7 @@ fn gnu_self_contained_bin() -> Option<PathBuf> {
     None
 }
 
-// `cargo_command` removed — the compiler no longer shells out to cargo
+// `cargo_command` removed ? the compiler no longer shells out to cargo
 // for user programs (the legacy `.rs` materialization path is gone).
 // `gnu_self_contained_bin` is retained: the native linker still uses it to
 // locate MinGW `dlltool`/`gcc` for host linking.
@@ -419,7 +419,7 @@ fn template_main(template: &str) -> &'static str {
 }
 
 /// scaffold a standalone ArrowLang project. No Cargo manifest and no
-/// Rust dependencies are written — ArrowLang projects build with `arrow`
+/// Rust dependencies are written ? ArrowLang projects build with `arrow`
 /// directly (`arrow run <dir>`), never through an intermediate `.rs` crate.
 fn scaffold(name: &str, template: &str) -> Result<(), Box<dyn std::error::Error>> {
     let root = Path::new(name);
@@ -439,7 +439,7 @@ fn scaffold(name: &str, template: &str) -> Result<(), Box<dyn std::error::Error>
 }
 
 /// Dispatch : native Cranelift path only. The legacy Rust-transpile
-/// fallback and all `.rs` emission were removed — ArrowLang never emits or
+/// fallback and all `.rs` emission were removed ? ArrowLang never emits or
 /// depends on `.rs` intermediate files. Programs the native lowerer cannot
 /// handle fail loudly with the lowering reason.
 fn build_or_run(
@@ -611,7 +611,7 @@ fn try_native_build(
     Ok(true)
 }
 
-/// Turbo (C23) build path — lowers IR to C23 via emit_c, compiles to
+/// Turbo (C23) build path ? lowers IR to C23 via emit_c, compiles to
 /// an object via GCC, then links with the standard host shim.
 fn try_turbo_build(
     file: &Path,
@@ -711,6 +711,56 @@ fn target_static(s: &str) -> Result<&'static str, Box<dyn std::error::Error>> {
     })
 }
 
+/// SHA-256 over a set of input files. Used to key cached executables:
+/// a repeat `arrow run` of an unchanged program finds the linked binary
+/// in `.arrow_cache/bin` and runs it without invoking the compiler or
+/// the linker.
+fn hash_files(paths: &[PathBuf], extra: &[u8]) -> String {
+    use sha2::Digest;
+    let mut h = sha2::Sha256::new();
+    h.update(extra);
+    for p in paths {
+        h.update(p.to_string_lossy().as_bytes());
+        h.update(b"\0");
+        match std::fs::read(p) {
+            Ok(bytes) => h.update(&bytes),
+            Err(_) => h.update(b"<missing>"),
+        }
+        h.update(b"\0");
+    }
+    h.finalize()
+        .iter()
+        .map(|b| format!("{b:02x}"))
+        .collect::<String>()
+}
+
+/// Look for a cached executable for `key` under `<root>/.arrow_cache/bin`
+/// and, on a hit, copy it next to the source (where callers expect the
+/// linked binary) and return its path.
+fn cached_exe_lookup(root: &Path, stem: &str, key: &str) -> Option<PathBuf> {
+    let dir = root.join(".arrow_cache").join("bin");
+    let cached = dir.join(format!("{stem}_{key}.exe"));
+    if !cached.is_file() {
+        return None;
+    }
+    let dest = root.join(format!("{stem}.exe"));
+    if std::fs::copy(&cached, &dest).is_ok() {
+        println!("cache hit: {}", dest.display());
+        Some(dest)
+    } else {
+        Some(cached)
+    }
+}
+
+/// Store a freshly linked executable under its content key so the next
+/// identical invocation can skip the link step.
+fn cached_exe_store(root: &Path, stem: &str, key: &str, exe: &Path) {
+    let dir = root.join(".arrow_cache").join("bin");
+    if std::fs::create_dir_all(&dir).is_ok() {
+        let _ = std::fs::copy(exe, dir.join(format!("{stem}_{key}.exe")));
+    }
+}
+
 fn module_stem(file: &Path) -> String {
     file.file_stem()
         .and_then(|s| s.to_str())
@@ -741,6 +791,18 @@ fn link_host_exe(
         ),
     )?;
     let exe = root.join(format!("{stem}.exe"));
+    // Content-hash shortcut: if this exact set of objects plus the shim
+    // was linked before, reuse the cached binary instead of invoking the
+    // linker again. The key covers the object bytes, the shim path, and
+    // the compiler stamp, so a stale binary can never be served.
+    let mut key_inputs: Vec<PathBuf> = objs.to_vec();
+    key_inputs.push(shim_c.clone());
+    let mut key_extra = arrowlang::module_graph::compiler_stamp().into_bytes();
+    key_extra.extend_from_slice(main_sym.as_bytes());
+    let exe_key = hash_files(&key_inputs, &key_extra);
+    if let Some(cached) = cached_exe_lookup(root, &stem, &exe_key) {
+        return Ok(cached);
+    }
     let cc = linker.map(|s| s.to_string()).unwrap_or_else(|| {
         if let Ok(c) = std::env::var("CC") {
             return c;
@@ -789,8 +851,10 @@ fn link_host_exe(
         .arg("-o")
         .arg(&exe)
         .arg("-O3")
+        .arg("-flto")
         .arg("-ffast-math")
         .arg("-ftree-vectorize")
+        .arg("-fwrapv")
         .arg("-fopenmp")
         .arg("-lgdi32")
         .arg("-luser32")
@@ -800,6 +864,7 @@ fn link_host_exe(
     if !status.success() {
         return Err(format!("link failed with {status}").into());
     }
+    cached_exe_store(root, &stem, &exe_key, &exe);
     Ok(exe)
 }
 

@@ -53,6 +53,8 @@ pub struct OptStats {
     pub tco_recognized: usize,
     /// branchless if/else lowered to Inst::Select.
     pub branchless_select: usize,
+    /// constant div/rem lowered to multiply-high + shift sequences.
+    pub div_strength_reduced: usize,
     /// polyhedral interchange opportunities (stride-1).
     pub interchange_candidates: usize,
 }
@@ -69,9 +71,13 @@ pub fn optimize(f: &mut Function, level: OptLevel) -> OptStats {
         strength_reduce(f, &mut stats);
         licm(f, &mut stats);
     }
+    if level.as_u8() >= 1 {
+        const_div_reduce(f, &mut stats);
+    }
     // CSE must run after constant folding (folded ops become cheap
     // constants CSE can share) and before DCE (which removes the now-dead
     // first computation only when it has no remaining uses).
+    elim_identity(f, &mut stats);
     cse(f, &mut stats);
     dce(f, &mut stats);
     // detect TCO candidates and branchless opportunities (analysis only;
@@ -368,6 +374,271 @@ fn pow2_exp(k: i64) -> Option<u32> {
     }
 }
 
+// Granlund-Montgomery constant division.
+//
+// For a positive constant d, the unsigned quotient of a 64-bit value x is
+//     q = (x * M) >> 64,   M = ceil(2^64 / d),
+// with at most one downward correction: if q*d > x then q -= 1. The
+// correction is needed only when M overshoots, which happens for most
+// d > 2 rather than only for large x, so it is kept unconditional. It is
+// computed here with u128 arithmetic, so the compiler never emits a
+// divide to work out the magic number.
+//
+// Remainder is x - q*d. Power-of-two divisors use a shift (or, for
+// remainder, a mask applied by the caller through the same sequence).
+//
+// Signed results reuse the unsigned quotient on the magnitude, which is
+// exact for truncating division: |x| is formed with a select on the sign
+// bit, then the sign is restored with a negating select. INT64_MIN is
+// handled: its magnitude is 2^63, which fits in u64, and the final negate
+// in wrapping i64 arithmetic reproduces the truncated result.
+fn umagic(d: u64) -> u64 {
+    // ceil(2^64 / d) = floor((2^64 - 1) / d) + 1 for d > 1.
+    ((u64::MAX as u128) / d as u128 + 1) as u64
+}
+
+fn const_int_val(cm: &HashMap<ValId, Const>, v: ValId) -> Option<i64> {
+    match cm.get(&v) {
+        Some(Const::Int(n)) => Some(*n),
+        _ => None,
+    }
+}
+
+fn l_binop(f: &mut Function, out: &mut Vec<Inst>, op: BinOp, ty: Ty, l: ValId, r: ValId) -> ValId {
+    let d = f.fresh(ty);
+    out.push(Inst::BinOp {
+        dest: d,
+        op,
+        ty,
+        lhs: l,
+        rhs: r,
+    });
+    d
+}
+
+fn l_const(f: &mut Function, out: &mut Vec<Inst>, v: i64) -> ValId {
+    let id = f.fresh(Ty::I64);
+    out.push(Inst::Const {
+        dest: id,
+        ty: Ty::I64,
+        value: Const::Int(v),
+    });
+    id
+}
+
+/// Emit `dest = x op d` (op is `/` or `%`, d a positive constant) as a
+/// multiply-high/shift sequence plus one correction step. `x` is already
+/// i64. The final value is narrowed to `ty` when that is i32.
+fn emit_const_div_seq(
+    f: &mut Function,
+    out: &mut Vec<Inst>,
+    op: &str,
+    ty: Ty,
+    x: ValId,
+    d: u64,
+    signed: bool,
+    dest: ValId,
+) {
+    let mag = if signed {
+        let zero = l_const(f, out, 0);
+        let negc = l_binop(f, out, BinOp::LtS, Ty::I8, x, zero);
+        let negx = l_binop(f, out, BinOp::Sub, Ty::I64, zero, x);
+        let m = f.fresh(Ty::I64);
+        out.push(Inst::Select {
+            dest: m,
+            ty: Ty::I64,
+            cond: negc,
+            a: negx,
+            b: x,
+        });
+        m
+    } else {
+        x
+    };
+
+    let q = if d == 1 {
+        let c = f.fresh(Ty::I64);
+        out.push(Inst::Copy {
+            dest: c,
+            ty: Ty::I64,
+            value: mag,
+        });
+        c
+    } else if d.is_power_of_two() {
+        let sh = l_const(f, out, d.trailing_zeros() as i64);
+        l_binop(f, out, BinOp::ShrU, Ty::I64, mag, sh)
+    } else {
+        let m = l_const(f, out, umagic(d) as i64);
+        let hi = f.fresh(Ty::I64);
+        out.push(Inst::MulHi {
+            dest: hi,
+            ty: Ty::I64,
+            signed: false,
+            lhs: mag,
+            rhs: m,
+        });
+        let dc = l_const(f, out, d as i64);
+        let prod = l_binop(f, out, BinOp::Mul, Ty::I64, hi, dc);
+        let gt = l_binop(f, out, BinOp::GtU, Ty::I8, prod, mag);
+        let one = l_const(f, out, 1);
+        let qm1 = l_binop(f, out, BinOp::Sub, Ty::I64, hi, one);
+        let corr = f.fresh(Ty::I64);
+        out.push(Inst::Select {
+            dest: corr,
+            ty: Ty::I64,
+            cond: gt,
+            a: qm1,
+            b: hi,
+        });
+        corr
+    };
+
+    let result = if op == "/" {
+        q
+    } else if d == 1 {
+        l_const(f, out, 0)
+    } else {
+        let dc = l_const(f, out, d as i64);
+        let qd = l_binop(f, out, BinOp::Mul, Ty::I64, q, dc);
+        l_binop(f, out, BinOp::Sub, Ty::I64, mag, qd)
+    };
+
+    let final_val = if signed {
+        let zero = l_const(f, out, 0);
+        let negc = l_binop(f, out, BinOp::LtS, Ty::I8, x, zero);
+        let negr = l_binop(f, out, BinOp::Sub, Ty::I64, zero, result);
+        let s = f.fresh(Ty::I64);
+        out.push(Inst::Select {
+            dest: s,
+            ty: Ty::I64,
+            cond: negc,
+            a: negr,
+            b: result,
+        });
+        s
+    } else {
+        result
+    };
+
+    if ty == Ty::I32 {
+        out.push(Inst::Cast {
+            dest,
+            ty: Ty::I32,
+            from_ty: Ty::I64,
+            value: final_val,
+        });
+    } else {
+        out.push(Inst::Copy {
+            dest,
+            ty: Ty::I64,
+            value: final_val,
+        });
+    }
+}
+
+/// Rewrite constant-divisor div/rem.
+///
+/// Two shapes reach this pass: plain `BinOp::DivS/DivU/RemS/RemU` with a
+/// constant rhs, and the guarded runtime calls the lowerer emits for
+/// source-level `/` and `%`. Both become a multiply-high/shift sequence,
+/// so loop bodies stop paying a call or a hardware divide per iteration.
+/// Variable divisors and non-positive constants keep the existing form.
+fn const_div_reduce(f: &mut Function, stats: &mut OptStats) {
+    let cm = const_map(f);
+    for bi in 0..f.blocks.len() {
+        // Take the block's instructions out so the sequence emitter can
+        // allocate fresh values through `f` without a live block borrow.
+        let insts = std::mem::take(&mut f.blocks[bi].insts);
+        let mut out: Vec<Inst> = Vec::with_capacity(insts.len());
+        for inst in insts {
+            let mut handled = false;
+            match &inst {
+                Inst::BinOp {
+                    op,
+                    ty,
+                    lhs,
+                    rhs,
+                    dest,
+                } if matches!(op, BinOp::DivS | BinOp::DivU | BinOp::RemS | BinOp::RemU)
+                    && !ty.is_float()
+                    && !ty.is_simd()
+                    && (*ty == Ty::I64 || *ty == Ty::I32) =>
+                {
+                    if let Some(d) = const_int_val(&cm, *rhs) {
+                        if d > 0 {
+                            let is_rem = matches!(op, BinOp::RemS | BinOp::RemU);
+                            let signed = matches!(op, BinOp::DivS | BinOp::RemS);
+                            let x = if *ty == Ty::I32 {
+                                let x64 = f.fresh(Ty::I64);
+                                out.push(Inst::Cast {
+                                    dest: x64,
+                                    ty: Ty::I64,
+                                    from_ty: *ty,
+                                    value: *lhs,
+                                });
+                                x64
+                            } else {
+                                *lhs
+                            };
+                            emit_const_div_seq(
+                                f,
+                                &mut out,
+                                if is_rem { "%" } else { "/" },
+                                *ty,
+                                x,
+                                d as u64,
+                                signed,
+                                *dest,
+                            );
+                            stats.div_strength_reduced += 1;
+                            handled = true;
+                        }
+                    }
+                }
+                Inst::Call {
+                    dest: Some(dest),
+                    func,
+                    args,
+                    ret_ty: Some(Ty::I64),
+                } if matches!(
+                    func.as_str(),
+                    "_ar_sdiv" | "_ar_srem" | "_ar_udiv" | "_ar_urem"
+                ) && args.len() == 2 =>
+                {
+                    if let Some(d) = const_int_val(&cm, args[1]) {
+                        if d > 0 {
+                            let (op_s, signed) = match func.as_str() {
+                                "_ar_sdiv" => ("/", true),
+                                "_ar_srem" => ("%", true),
+                                "_ar_urem" => ("%", false),
+                                _ => ("/", false),
+                            };
+                            let dty = f.values.get(dest).copied().unwrap_or(Ty::I64);
+                            emit_const_div_seq(
+                                f,
+                                &mut out,
+                                op_s,
+                                if dty == Ty::I32 { Ty::I32 } else { Ty::I64 },
+                                args[0],
+                                d as u64,
+                                signed,
+                                *dest,
+                            );
+                            stats.div_strength_reduced += 1;
+                            handled = true;
+                        }
+                    }
+                }
+                _ => {}
+            }
+            if !handled {
+                out.push(inst);
+            }
+        }
+        f.blocks[bi].insts = out;
+    }
+}
+
 fn licm(f: &mut Function, stats: &mut OptStats) {
     // Hoist pure BinOps from `*_loop` blocks whose operands are not defined
     // inside any loop block, into the entry block. Iterative: one block at a time.
@@ -425,6 +696,80 @@ fn licm(f: &mut Function, stats: &mut OptStats) {
     }
 }
 
+/// Remove identity additions (`x + 0`, `0 + x`, `x | 0`, `x ^ 0`, and the
+/// float `x + 0.0` form) by replacing the whole instruction with a plain
+/// copy. Also folds `x * 1` and `x - 0`. Any pre-existing identity add
+/// that survives (from the lowerer, CSE, or inlining) leaves the IR here,
+/// so neither backend sees a redundant add in a hot loop. Constant
+/// detection reuses `const_map`, which only exposes single-definition
+/// constants, so a redefined slot that happens to hold zero on one path
+/// is never treated as the constant zero.
+fn elim_identity(f: &mut Function, stats: &mut OptStats) {
+    let cm = const_map(f);
+    let is_zero = |v: ValId, ty: Ty| -> bool {
+        match (cm.get(&v), ty) {
+            (Some(Const::Int(0)), _) => !ty.is_float() && !ty.is_simd(),
+            (Some(Const::Float(0.0)), _) => ty.is_float(),
+            (Some(Const::Bool(false)), _) => ty == Ty::I1,
+            _ => false,
+        }
+    };
+    let is_one = |v: ValId, ty: Ty| -> bool {
+        !ty.is_float()
+            && !ty.is_simd()
+            && matches!(cm.get(&v), Some(Const::Int(1)) | Some(Const::Bool(true)))
+    };
+    for b in f.blocks.iter_mut() {
+        for inst in b.insts.iter_mut() {
+            let repl: Option<ValId> = match inst {
+                Inst::BinOp {
+                    op,
+                    ty,
+                    lhs,
+                    rhs,
+                    ..
+                } => match op {
+                    BinOp::Add | BinOp::Or | BinOp::Xor => {
+                        if is_zero(*rhs, *ty) {
+                            Some(*lhs)
+                        } else if is_zero(*lhs, *ty) {
+                            Some(*rhs)
+                        } else {
+                            None
+                        }
+                    }
+                    BinOp::Sub => {
+                        if is_zero(*rhs, *ty) {
+                            Some(*lhs)
+                        } else {
+                            None
+                        }
+                    }
+                    BinOp::Mul => {
+                        if is_one(*rhs, *ty) {
+                            Some(*lhs)
+                        } else if is_one(*lhs, *ty) {
+                            Some(*rhs)
+                        } else {
+                            None
+                        }
+                    }
+                    _ => None,
+                },
+                _ => None,
+            };
+            if let Some(src) = repl {
+                let (dest, ty) = match inst {
+                    Inst::BinOp { dest, ty, .. } => (*dest, *ty),
+                    _ => unreachable!(),
+                };
+                *inst = Inst::Copy { dest, ty, value: src };
+                stats.folded += 1;
+            }
+        }
+    }
+}
+
 fn dest_of(i: &Inst) -> Option<ValId> {
     match i {
         Inst::Const { dest, .. }
@@ -436,6 +781,8 @@ fn dest_of(i: &Inst) -> Option<ValId> {
         | Inst::Splat { dest, .. }
         | Inst::Fma { dest, .. }
         | Inst::HorizontalSum { dest, .. }
+        | Inst::Copy { dest, .. }
+        | Inst::MulHi { dest, .. }
         | Inst::StrConst { dest, .. } => Some(*dest),
         Inst::Call { dest, .. } => *dest,
         Inst::CallMulti { dests, .. } => dests.first().copied(),
@@ -531,6 +878,8 @@ fn operands(i: &Inst) -> Vec<ValId> {
         Inst::Bitcast { value, .. } => vec![*value],
         Inst::Splat { value, .. } => vec![*value],
         Inst::Fma { a, b, c, .. } => vec![*a, *b, *c],
+        Inst::Copy { value, .. } => vec![*value],
+        Inst::MulHi { lhs, rhs, .. } => vec![*lhs, *rhs],
         Inst::HorizontalSum { vector, .. } => vec![*vector],
         Inst::CallMulti { args, .. } => args.clone(),
     }
@@ -546,19 +895,6 @@ fn operands(i: &Inst) -> Vec<ValId> {
 /// value are invalidated immediately; float ops merge only on exact operand
 /// identity (ValId equality after alias resolution), preserving NaN/Inf
 /// semantics bit-for-bit.
-/// Type-correct zero constant for identity copies (`x + 0`). An `Int(0)`
-/// with a float `ty` lowers to `iconst.f64`, which the Cranelift verifier
-/// rejects â€” floats need `Const::Float(0.0)`, I1 needs `Const::Bool(false)`.
-fn zero_const(ty: Ty) -> Const {
-    if ty.is_float() {
-        Const::Float(0.0)
-    } else if ty == Ty::I1 {
-        Const::Bool(false)
-    } else {
-        Const::Int(0)
-    }
-}
-
 fn cse(f: &mut Function, stats: &mut OptStats) {
     let mut def_count: HashMap<ValId, usize> = HashMap::new();
     for b in &f.blocks {
@@ -630,29 +966,14 @@ fn cse(f: &mut Function, stats: &mut OptStats) {
                 _ => Act::None,
             };
             if let Act::Merge(dest, ty, src) = act {
-                // Allocate the identity-zero value id first, then end the
-                // `f` borrow before mutating the block via `b`.
-                let z = f.next_val;
-                f.next_val += 1;
-                f.values.insert(z, ty);
-                b.insts[i] = Inst::Const {
-                    dest: z,
+                b.insts[i] = Inst::Copy {
+                    dest,
                     ty,
-                    value: zero_const(ty),
+                    value: src,
                 };
-                b.insts.insert(
-                    i + 1,
-                    Inst::BinOp {
-                        dest,
-                        op: BinOp::Add,
-                        ty,
-                        lhs: src,
-                        rhs: z,
-                    },
-                );
                 alias.insert(dest, src);
                 stats.cse_merged += 1;
-                i += 2;
+                i += 1;
                 continue;
             }
             if let Some(d) = dest_of(&b.insts[i].clone()) {
@@ -780,18 +1101,10 @@ fn inline_one(
         } else {
             arg
         };
-        let z = caller.fresh(pty);
-        new_insts.push(Inst::Const {
-            dest: z,
-            ty: pty,
-            value: zero_const(pty),
-        });
-        new_insts.push(Inst::BinOp {
+        new_insts.push(Inst::Copy {
             dest: fresh,
-            op: BinOp::Add,
             ty: pty,
-            lhs: arg_v,
-            rhs: z,
+            value: arg_v,
         });
     }
     for inst in &callee.blocks[0].insts {
@@ -817,18 +1130,10 @@ fn inline_one(
         } else {
             src
         };
-        let z = caller.fresh(rty);
-        new_insts.push(Inst::Const {
-            dest: z,
-            ty: rty,
-            value: zero_const(rty),
-        });
-        new_insts.push(Inst::BinOp {
+        new_insts.push(Inst::Copy {
             dest: d,
-            op: BinOp::Add,
             ty: rty,
-            lhs: src,
-            rhs: z,
+            value: src,
         });
     }
     let block = &mut caller.blocks[bi];
@@ -1004,6 +1309,33 @@ fn remap_inst(
             let d = remap_val(caller, callee, remap, *dest);
             let v = remap_val(caller, callee, remap, *vector);
             Inst::HorizontalSum { dest: d, vector: v }
+        }
+        Inst::Copy { dest, ty, value } => {
+            let d = remap_val(caller, callee, remap, *dest);
+            let v = remap_val(caller, callee, remap, *value);
+            Inst::Copy {
+                dest: d,
+                ty: *ty,
+                value: v,
+            }
+        }
+        Inst::MulHi {
+            dest,
+            ty,
+            signed,
+            lhs,
+            rhs,
+        } => {
+            let d = remap_val(caller, callee, remap, *dest);
+            let l = remap_val(caller, callee, remap, *lhs);
+            let r = remap_val(caller, callee, remap, *rhs);
+            Inst::MulHi {
+                dest: d,
+                ty: *ty,
+                signed: *signed,
+                lhs: l,
+                rhs: r,
+            }
         }
         Inst::StrConst { dest, value } => {
             let d = remap_val(caller, callee, remap, *dest);

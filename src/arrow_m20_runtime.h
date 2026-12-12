@@ -20,14 +20,15 @@ double _ar_vec_fused_map_filter_sum(int64_t h, double mul_k, double gt_min) {
  if (!v) return 0.0;
  int64_t* restrict d = v->data;
  int64_t n = v->len;
- double s = 0.0;
- #pragma omp parallel for reduction(+:s) if(n > 8192)
+ double s0 = 0.0, s1 = 0.0, s2 = 0.0, s3 = 0.0;
+ #pragma omp parallel for reduction(+:s0,s1,s2,s3) if(n > 8192)
  for (int64_t i = 0; i < n; i++) {
  double y = (double)d[i] * mul_k;
  d[i] = (int64_t)y;
- s += (y > gt_min) ? y : 0.0;
+ double c = (y > gt_min) ? y : 0.0;
+ if ((i & 3) == 0) s0 += c; else if ((i & 3) == 1) s1 += c; else if ((i & 3) == 2) s2 += c; else s3 += c;
  }
- return s;
+ return (s0 + s1) + (s2 + s3);
 }
 // legacy integer signature kept for hand-written C callers.
 int64_t _ar_vec_fused_map_filter_sum_i(int64_t h, int64_t mul_k, int64_t gt_min) {

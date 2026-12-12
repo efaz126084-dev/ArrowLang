@@ -87,7 +87,70 @@ int64_t _ar_std_load_score(void) {
 #define AR_VEC_IDX(handle) ((uint32_t)(((uint64_t)(handle)) & 0xFFFFFFFFu))
 #define AR_VEC_MK(gen, idx) ((int64_t)(((uint64_t)(gen) << 32) | (uint64_t)(uint32_t)(idx)))
 
-typedef struct { int64_t* data; int64_t len; int64_t cap; uint32_t generation; int alive; } VXVecSlot;
+// Slab arena for vector storage. Small buffers are carved out of large
+// 64-byte-aligned blocks and recycled through a per-size-class free list,
+// so a vec_new/vec_free cycle costs no allocator call after warm-up and
+// the working set stays inside blocks the process already owns. Buffers
+// above the largest class go straight to the aligned allocator. The
+// arena is touched only under g_ar_arena_lock and only for the short
+// carve/recycle step. Freed arena memory is kept for reuse rather than
+// returned to the OS, which is the trade-off that keeps peak RSS flat
+// across allocation churn in a long-running program.
+#define AR_ARENA_BLOCK_BYTES (4ull * 1024ull * 1024ull)
+#define AR_ARENA_CLASSES 4
+#define AR_ARENA_MAX_CLASS_BYTES (64ull * 1024ull)
+static const size_t g_ar_arena_class_bytes[AR_ARENA_CLASSES] = { 256, 2048, 16384, 65536 };
+static char* g_ar_arena_block = NULL;
+static size_t g_ar_arena_off = 0;
+static void* g_ar_arena_free[AR_ARENA_CLASSES];
+static volatile int g_ar_arena_lock = 0;
+static inline void _ar_arena_lock_acquire(void) {
+ int spins = 0;
+ while (__atomic_exchange_n(&g_ar_arena_lock, 1, __ATOMIC_ACQUIRE)) {
+  if (++spins < 1024) { __builtin_ia32_pause(); } else { spins = 0; }
+ }
+}
+static inline void _ar_arena_lock_release(void) {
+ __atomic_store_n(&g_ar_arena_lock, 0, __ATOMIC_RELEASE);
+}
+static int _ar_arena_class_for(size_t bytes) {
+ for (int c = 0; c < AR_ARENA_CLASSES; c++) if (bytes <= g_ar_arena_class_bytes[c]) return c;
+ return -1;
+}
+static void* _ar_slab_alloc(size_t bytes) {
+ int c = _ar_arena_class_for(bytes);
+ if (c < 0) return NULL;
+ _ar_arena_lock_acquire();
+ void* p = g_ar_arena_free[c];
+ if (p) { g_ar_arena_free[c] = *(void**)p; _ar_arena_lock_release(); return p; }
+ if (!g_ar_arena_block || g_ar_arena_off + g_ar_arena_class_bytes[c] > (size_t)AR_ARENA_BLOCK_BYTES) {
+  char* nb = (char*)_ar_aligned_alloc64((size_t)AR_ARENA_BLOCK_BYTES);
+  if (!nb) { _ar_arena_lock_release(); return NULL; }
+  if (g_ar_arena_block) {
+   void* old = g_ar_arena_block;
+   // The previous block is abandoned (its carved buffers stay valid);
+   // it is reclaimed by the OS at process exit. This keeps allocation
+   // O(1) with no bookkeeping at the cost of one block per refill.
+   (void)old;
+  }
+  g_ar_arena_block = nb;
+  g_ar_arena_off = 0;
+ }
+ p = g_ar_arena_block + g_ar_arena_off;
+ g_ar_arena_off += g_ar_arena_class_bytes[c];
+ _ar_arena_lock_release();
+ return p;
+}
+static void _ar_slab_recycle(void* p, size_t bytes) {
+ int c = _ar_arena_class_for(bytes);
+ if (c < 0 || !p) { _ar_aligned_free(p); return; }
+ _ar_arena_lock_acquire();
+ *(void**)p = g_ar_arena_free[c];
+ g_ar_arena_free[c] = p;
+ _ar_arena_lock_release();
+}
+
+typedef struct { int64_t* data; int64_t len; int64_t cap; uint32_t generation; int alive; int from_arena; } VXVecSlot;
 // CHECK_ALIGN: each slot is 64-byte aligned storage in a realloc-grown table.
 static VXVecSlot* g_vec_slots = NULL;
 static int64_t g_vec_slots_cap = 0; // allocated slots
@@ -105,7 +168,7 @@ static int _ar_vec_ensure_table(int64_t need_idx) {
  VXVecSlot* nt = (VXVecSlot*)realloc(g_vec_slots, (size_t)new_cap * sizeof(VXVecSlot));
  if (!nt) return 0;
  for (int64_t i = g_vec_slots_cap; i < new_cap; i++) {
- nt[i].data = NULL; nt[i].len = 0; nt[i].cap = 0; nt[i].generation = 1; nt[i].alive = 0;
+ nt[i].data = NULL; nt[i].len = 0; nt[i].cap = 0; nt[i].generation = 1; nt[i].alive = 0; nt[i].from_arena = 0;
  }
  g_vec_slots = nt; g_vec_slots_cap = new_cap;
  return 1;
@@ -125,23 +188,42 @@ static VXVecSlot* _ar_vec_resolve(int64_t handle) {
  return s;
 }
 
-int64_t _ar_vec_new(void) {
+// Claim a slot (reusing a freed one when available) and give it a buffer
+// of exactly `cap` elements from the arena, falling back to the aligned
+// allocator for large buffers. Returns the generational handle, or -1.
+static int64_t _ar_vec_alloc_with_cap(int64_t cap) {
+ if (cap < 0) return -1;
  if (g_vec_count >= AR_VEC_MAX_SLOTS) return -1;
- // Reuse a freed slot if one exists (keeps table small, generation bumped).
  int64_t idx = -1;
  for (int64_t i = 0; i < g_vec_count; i++) {
- if (g_vec_slots && !g_vec_slots[i].alive) { idx = i; break; }
+  if (g_vec_slots && !g_vec_slots[i].alive) { idx = i; break; }
  }
  if (idx < 0) idx = g_vec_count;
  if (!_ar_vec_ensure_table(idx)) return -1;
  VXVecSlot* s = &g_vec_slots[idx];
  if (s->generation == 0) s->generation = 1;
- int64_t cap = 32;
- int64_t* data = (int64_t*)_ar_aligned_alloc64(sizeof(int64_t) * (size_t)cap);
+ int64_t want = cap > 0 ? cap : 32;
+ if ((uint64_t)want > (uint64_t)SIZE_MAX / sizeof(int64_t)) return -1;
+ size_t bytes = sizeof(int64_t) * (size_t)want;
+ int64_t* data = NULL;
+ int from_arena = 0;
+ if (bytes <= (size_t)AR_ARENA_MAX_CLASS_BYTES) {
+  data = (int64_t*)_ar_slab_alloc(bytes);
+  if (data) from_arena = 1;
+ }
+ if (!data) data = (int64_t*)_ar_aligned_alloc64(bytes);
  if (!data) return -1;
- s->data = data; s->len = 0; s->cap = cap; s->alive = 1;
+ s->data = data; s->len = 0; s->cap = want; s->alive = 1; s->from_arena = from_arena;
  if (idx == g_vec_count) g_vec_count++;
  return AR_VEC_MK(s->generation, (uint32_t)idx);
+}
+
+int64_t _ar_vec_new(void) {
+ return _ar_vec_alloc_with_cap(32);
+}
+int64_t _ar_vec_with_capacity(int64_t cap) {
+ if (cap < 0) return -1;
+ return _ar_vec_alloc_with_cap(cap);
 }
 
 int64_t _ar_vec_push(int64_t handle, int64_t val) {
@@ -151,11 +233,11 @@ int64_t _ar_vec_push(int64_t handle, int64_t val) {
  if (v->cap > INT64_MAX / 2) return -1; // overflow guard
         int64_t ncap = v->cap * 2;
  if ((uint64_t)ncap > (uint64_t)SIZE_MAX / sizeof(int64_t)) return -1;
- int64_t* nd = (int64_t*)_ar_aligned_alloc64(sizeof(int64_t) * (size_t)ncap);
+ int64_t* nd = NULL; int narena = 0; if ((size_t)ncap * sizeof(int64_t) <= (size_t)AR_ARENA_MAX_CLASS_BYTES) { nd = (int64_t*)_ar_slab_alloc((size_t)ncap * sizeof(int64_t)); narena = nd != NULL; } if (!nd) nd = (int64_t*)_ar_aligned_alloc64(sizeof(int64_t) * (size_t)ncap);
  if (!nd) return -1;
  if (v->data && v->len > 0) memcpy(nd, v->data, sizeof(int64_t) * (size_t)v->len);
- _ar_aligned_free(v->data);
- v->data = nd; v->cap = ncap;
+ if (v->from_arena) _ar_slab_recycle(v->data, (size_t)v->cap * sizeof(int64_t)); else _ar_aligned_free(v->data);
+ v->data = nd; v->cap = ncap; v->from_arena = narena;
  }
  if (!v->data) return -1;
  v->data[v->len++] = val;
@@ -182,8 +264,8 @@ int64_t _ar_vec_free(int64_t handle) {
  VXVecSlot* s = &g_vec_slots[idx];
  if (!s->alive) return -1;
  if (gen != 0 && gen != s->generation) return -1;
- _ar_aligned_free(s->data);
- s->data = NULL; s->len = 0; s->cap = 0; s->alive = 0;
+ if (s->from_arena) _ar_slab_recycle(s->data, (size_t)s->cap * sizeof(int64_t)); else _ar_aligned_free(s->data);
+ s->data = NULL; s->len = 0; s->cap = 0; s->alive = 0; s->from_arena = 0;
  s->generation = (s->generation == 0xFFFFFFFFu) ? 1u : s->generation + 1u;
  return 1;
 }
@@ -208,11 +290,25 @@ int64_t _ar_vec_sum(int64_t handle) {
  return sum;
 }
 
+int64_t _ar_vec_range(int64_t start, int64_t end);
 // OpenMP + SIMD parallel collection pipelines over generational vecs.
 // All validate the handle through _ar_vec_resolve (stale -> safe defaults).
+int64_t _ar_vec_range(int64_t start, int64_t end) {
+ if (end <= start) return _ar_vec_alloc_with_cap(0);
+ int64_t n = end - start;
+ int64_t h = _ar_vec_alloc_with_cap(n);
+ if (h < 0) return -1;
+ VXVecSlot* v = _ar_vec_resolve(h);
+ if (!v) return -1;
+ int64_t* restrict d = v->data;
+ #pragma omp parallel for simd if(n > 10000)
+ for (int64_t i = 0; i < n; i++) d[i] = start + i;
+ v->len = n;
+ return h;
+}
 int64_t _ar_range_vec(int64_t n) {
  if (n < 0) return -1;
- int64_t h = _ar_vec_new();
+ int64_t h = _ar_vec_alloc_with_cap(n);
  VXVecSlot* v = _ar_vec_resolve(h);
  if (!v || n == 0) return h;
  if (n > v->cap) {
@@ -221,10 +317,10 @@ int64_t _ar_range_vec(int64_t n) {
  if (ncap > INT64_MAX / 2) return -1;
  ncap *= 2;
  }
- int64_t* nd = (int64_t*)_ar_aligned_alloc64(sizeof(int64_t) * (size_t)ncap);
+ int64_t* nd = NULL; int narena = 0; if ((size_t)ncap * sizeof(int64_t) <= (size_t)AR_ARENA_MAX_CLASS_BYTES) { nd = (int64_t*)_ar_slab_alloc((size_t)ncap * sizeof(int64_t)); narena = nd != NULL; } if (!nd) nd = (int64_t*)_ar_aligned_alloc64(sizeof(int64_t) * (size_t)ncap);
  if (!nd) return -1;
- _ar_aligned_free(v->data);
- v->data = nd; v->cap = ncap;
+ if (v->from_arena) _ar_slab_recycle(v->data, (size_t)v->cap * sizeof(int64_t)); else _ar_aligned_free(v->data);
+ v->data = nd; v->cap = ncap; v->from_arena = narena;
  }
  #pragma omp parallel for simd if(n > 10000)
  for (int64_t i = 0; i < n; i++) v->data[i] = i;
@@ -547,7 +643,7 @@ int64_t _ar_heal_take(void) {
 }
 
 // @replayable / trace_dump(): deterministic execution trace ring buffer
-// (1024 events; oldest overwritten on wrap — count keeps the true total).
+// (1024 events; oldest overwritten on wrap ? count keeps the true total).
 #define AR_TRACE_CAP 1024
 static int64_t g_trace_codes[AR_TRACE_CAP];
 static int64_t g_trace_vals[AR_TRACE_CAP];

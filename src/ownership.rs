@@ -701,7 +701,7 @@ fn inferred_copy(tokens: &[Token], index: usize) -> bool {
  || token.text == "&"
  // a user-function call returning a handle (`let h =
  // make_holder();`) yields a copyable i64 handle in the native
- // lowering — never a move source. Call-shaped RHS (ident `(`)
+ // lowering ? never a move source. Call-shaped RHS (ident `(`)
  // is treated as copy unless it is a known move builtin.
  || (token.kind == TokenKind::Identifier
  && tokens.get(index + 1).map(|t| t.text.as_str()) == Some("(")
@@ -731,7 +731,7 @@ fn is_string_fn(tokens: &[Token], index: usize) -> bool {
  | "vec_get" | "vec_len" | "vec_push" | "vec_sum"
  // parallel pipeline builtins return/consume copyable
  // generational handles -- never move sources.
- | "range_vec" | "vec_map_mul" | "vec_filter_gt" | "vec_reduce_max"
+ | "range_vec" | "vec_with_capacity" | "vec_range" | "vec_map_mul" | "vec_filter_gt" | "vec_reduce_max"
  // tensor handles are copyable integer IDs like vec handles.
  | "tensor_matmul" | "tensor_set" | "tensor_get"
  // clock_ns() returns a plain i64 (copy semantics).

@@ -509,6 +509,8 @@ fn check_pure_functions(program: &Program, diagnostics: &mut Vec<Diagnostic>) {
         "vec_map_mul",
         "vec_filter_gt",
         "range_vec",
+        "vec_with_capacity",
+        "vec_range",
         "str_print_id",
         "str_print_with_num",
     ];

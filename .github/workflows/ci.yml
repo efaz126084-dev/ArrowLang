@@ -8,6 +8,7 @@ on:
 jobs:
   build-and-test:
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
@@ -37,7 +38,7 @@ jobs:
 
       - name: Fuzz (differential native vs turbo)
         shell: bash
-        run: ./target/release/arrow fuzz --iterations 100
+        run: ./target/release/arrow fuzz --iterations 10000
 
       - name: Run examples
         shell: bash

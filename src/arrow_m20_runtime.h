@@ -13,19 +13,25 @@
 #endif
 static inline int64_t* _ar_vd(int64_t h);
 // fused single-pass map/filter/sum (OpenMP + SIMD, restrict pointers).
-int64_t _ar_vec_fused_map_filter_sum(int64_t h, int64_t mul_k, int64_t gt_min) {
+// multiplier and threshold are f64; the mapped value is stored back as i64
+// (truncated toward zero), and the filtered sum is returned as double.
+double _ar_vec_fused_map_filter_sum(int64_t h, double mul_k, double gt_min) {
  VXVecSlot* v = _ar_vec_resolve(h);
- if (!v) return 0;
+ if (!v) return 0.0;
  int64_t* restrict d = v->data;
  int64_t n = v->len;
- int64_t s = 0;
+ double s = 0.0;
  #pragma omp parallel for reduction(+:s) if(n > 8192)
  for (int64_t i = 0; i < n; i++) {
- int64_t y = d[i] * mul_k;
- d[i] = y;
- s += (y > gt_min) ? y : 0;
+ double y = (double)d[i] * mul_k;
+ d[i] = (int64_t)y;
+ s += (y > gt_min) ? y : 0.0;
  }
  return s;
+}
+// legacy integer signature kept for hand-written C callers.
+int64_t _ar_vec_fused_map_filter_sum_i(int64_t h, int64_t mul_k, int64_t gt_min) {
+ return (int64_t)_ar_vec_fused_map_filter_sum(h, (double)mul_k, (double)gt_min);
 }
 // @soa particle columns (64B cache-aligned parallel arrays).
 int64_t _ar_soa_new(int64_t n) {

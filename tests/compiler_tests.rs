@@ -1,3 +1,4 @@
+use arrowlang::ir::{Const, Inst, Ty};
 use arrowlang::{autofix, checker, lexer, ownership, parser};
 
 #[test]
@@ -243,4 +244,86 @@ fn parser_rejects_dangling_and_misplaced_inner_attributes() {
             .any(|error| error.message.contains("before all items"))
     );
     assert_eq!(misplaced.program.functions.len(), 2);
+}
+
+#[test]
+fn large_int_literal_in_while_condition_is_not_narrowed_to_i8() {
+    // Regression: `while i <= 10000000` materialized the bound as an i8
+    // constant (-128), so the loop never ran. The bound must stay i32/i64.
+    let source = "func main() { let mut i = 0; while i <= 10000000 { i += 1; } println!(i); }";
+    let parsed = parser::parse(source);
+    assert!(parsed.errors.is_empty(), "{:?}", parsed.errors);
+    let lp = arrowlang::lower::lower_program(&parsed.program, "litwidth");
+    assert!(lp.native, "lowering failed: {}", lp.reason);
+    let mut found = false;
+    for f in &lp.module.functions {
+        for b in &f.blocks {
+            for inst in &b.insts {
+                if let Inst::Const {
+                    ty,
+                    value: Const::Int(n),
+                    ..
+                } = inst
+                {
+                    if *n == 10000000 {
+                        found = true;
+                        assert_ne!(
+                            *ty,
+                            Ty::I8,
+                            "10000000 must not be typed i8 (truncates to -128)"
+                        );
+                    }
+                }
+            }
+        }
+    }
+    assert!(found, "bound constant 10000000 not present in IR");
+    // Cranelift must accept the module (verifier-clean).
+    let dir = std::env::temp_dir().join(format!("arrow_litwidth_{}", std::process::id()));
+    let _ = std::fs::create_dir_all(&dir);
+    arrowlang::native_codegen::compile_module(
+        &lp.module,
+        arrowlang::native_codegen::CodegenOptions::default(),
+        &dir,
+    )
+    .expect("native codegen must verify");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn vec_fused_map_filter_sum_accepts_f64_args_in_native_codegen() {
+    // Regression: the (i64, f64, f64) -> f64 signature was declared all-i64
+    // in Cranelift, so float args failed the verifier in --native mode.
+    let source = "func main() { let v = range_vec(10); println!(vec_fused_map_filter_sum(v, 1.5, 500000.0)); }";
+    let parsed = parser::parse(source);
+    assert!(parsed.errors.is_empty(), "{:?}", parsed.errors);
+    let lp = arrowlang::lower::lower_program(&parsed.program, "fusedsig");
+    assert!(lp.native, "lowering failed: {}", lp.reason);
+    let mut ret_f64 = false;
+    for f in &lp.module.functions {
+        for b in &f.blocks {
+            for inst in &b.insts {
+                if let Inst::Call {
+                    func,
+                    ret_ty: Some(rt),
+                    ..
+                } = inst
+                {
+                    if func.contains("vec_fused_map_filter_sum") && *rt == Ty::F64 {
+                        ret_f64 = true;
+                    }
+                }
+            }
+        }
+    }
+    assert!(ret_f64, "fused call must return f64");
+    let dir = std::env::temp_dir().join(format!("arrow_fused_{}", std::process::id()));
+    let _ = std::fs::create_dir_all(&dir);
+    arrowlang::native_codegen::compile_module(
+        &lp.module,
+        arrowlang::native_codegen::CodegenOptions::default(),
+        &dir,
+    )
+    .expect("native codegen must verify (f64 args vs i64 signature)");
+    let _ = std::fs::remove_dir_all(&dir);
 }

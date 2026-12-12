@@ -438,6 +438,44 @@ fn is_unsigned_type(ty: Ty) -> bool {
     matches!(ty, Ty::Int { signed: false, .. })
 }
 
+/// Smallest integer width that holds `v`, starting from `want` and only
+/// widening (i8 -> i32 -> i64). A literal must never be narrowed into a
+/// width that truncates it (e.g. `10000000` in an `i8` slot became `-128`).
+/// Non-integer `want` values pass through unchanged.
+fn widen_int_ty_for_value(want: Ty, v: i64) -> Ty {
+    let fits = |ty: Ty| -> bool {
+        match ty {
+            Ty::I1 => v == 0 || v == 1,
+            Ty::I8 => (-128..=127).contains(&v),
+            Ty::I32 => (i32::MIN as i64..=i32::MAX as i64).contains(&v),
+            Ty::I64 => true,
+            Ty::Int {
+                bits: 8,
+                signed: false,
+            } => (0..=255).contains(&v),
+            Ty::Int {
+                bits,
+                signed: false,
+            } => v >= 0 && (bits >= 64 || v < (1i64 << bits)),
+            Ty::Int { bits, signed: true } => {
+                let min = -(1i64 << (bits - 1));
+                let max = (1i64 << (bits - 1)) - 1;
+                bits >= 64 || (min..=max).contains(&v)
+            }
+            _ => true,
+        }
+    };
+    if fits(want) {
+        return want;
+    }
+    for cand in [Ty::I32, Ty::I64] {
+        if fits(cand) {
+            return cand;
+        }
+    }
+    Ty::I64
+}
+
 #[allow(dead_code)]
 fn parse_params(f: &AstFunction) -> Result<Vec<(String, Ty)>, String> {
     let mut out = Vec::new();
@@ -660,6 +698,9 @@ impl Lowerer {
         }
     }
     fn fresh_const_int(&mut self, ty: Ty, v: i64) -> u32 {
+        // Never materialize a constant in a width that cannot hold it:
+        // an out-of-range value must widen (i8 -> i32 -> i64), not truncate.
+        let ty = widen_int_ty_for_value(ty, v);
         let d = self.f.fresh(ty);
         self.emit(Inst::Const {
             dest: d,
@@ -1277,7 +1318,7 @@ fn lower_function_full(
         }
         // @contract requires guard at entry (params already bound in vars).
         if let Some((rtoks, _, rline)) = l.contract_requires.clone() {
-            let (cond, used) = parse_expr(&mut l, &rtoks, 0, Ty::I8)?;
+            let (cond, used) = parse_expr(&mut l, &rtoks, 0, Ty::I64)?;
             if used != rtoks.len() {
                 return Err("@contract `requires` expression did not parse fully".into());
             }
@@ -4412,7 +4453,7 @@ fn guard_ensures(l: &mut Lowerer, rv: Option<u32>) -> Result<(), String> {
     l.write_slot(slot, rty, v);
     l.vars.insert("result".into(), slot);
     let saved2 = saved;
-    let (cond, used) = parse_expr(l, &etoks, 0, Ty::I8)?;
+    let (cond, used) = parse_expr(l, &etoks, 0, Ty::I64)?;
     if used != etoks.len() {
         return Err("@contract `ensures` expression did not parse fully".into());
     }
@@ -4672,7 +4713,7 @@ fn lower_if(
     want: Ty,
     ret_val: &mut Option<u32>,
 ) -> Result<usize, String> {
-    let (condition, open) = parse_expr(l, toks, start + 1, Ty::I8)?;
+    let (condition, open) = parse_expr(l, toks, start + 1, Ty::I64)?;
     if toks.get(open).map(|token| token.text.as_str()) != Some("{") {
         return Err("expected '{' after if condition".into());
     }
@@ -4744,7 +4785,7 @@ fn lower_while(l: &mut Lowerer, toks: &[Token], start: usize) -> Result<usize, S
     l.set_term(predecessor, Terminator::Jump(l.block_label(header_idx)));
 
     l.cur = header_idx;
-    let (condition, parsed_end) = parse_expr(l, condition_tokens, 0, Ty::I8)?;
+    let (condition, parsed_end) = parse_expr(l, condition_tokens, 0, Ty::I64)?;
     if parsed_end != condition_tokens.len() {
         return Err("could not parse the complete while condition".into());
     }
@@ -5602,7 +5643,10 @@ fn parse_primary(
                         &format!("bad integer '{}'", t.text),
                     )
                 })?;
-                Ok((l.fresh_const_int(want, n), start + 1))
+                // A literal keeps the expected width only when it fits;
+                // otherwise it widens to i32/i64 instead of truncating.
+                let lty = widen_int_ty_for_value(want, n);
+                Ok((l.fresh_const_int(lty, n), start + 1))
             }
         }
         TokenKind::String => {
@@ -5997,6 +6041,8 @@ fn parse_primary(
                 // math_newton_root x0/tol) need typed argument parsing so
                 // float literals keep their F64 type end-to-end.
                 let f64_args: &[usize] = match name.as_str() {
+                    // vec_fused_map_filter_sum(v, mul_k, gt_min): args 2-3 f64.
+                    "vec_fused_map_filter_sum" => &[1, 2],
                     // gpu_adamw_step(w, g, len, lr): arg 4 is f64.
                     "gpu_adamw_step" => &[3],
                     // math_integrate_simpson(a, b, steps): args 1-2 f64.
@@ -6060,7 +6106,8 @@ fn parse_primary(
                 // f64-returning builtins.
                 else if matches!(
                     name.as_str(),
-                    "gpu_cross_entropy_loss"
+                    "vec_fused_map_filter_sum"
+                        | "gpu_cross_entropy_loss"
                         | "math_kahan_sum"
                         | "math_det_sum"
                         | "math_integrate_simpson"

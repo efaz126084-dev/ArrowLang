@@ -570,11 +570,6 @@ pub fn compile_module_with_externs(
     // (existing registrations retained verbatim below)
     // turbo/MMIO/DMA/ArrowNet builtins (all plain C-ABI i64 from arrow_m20_runtime.h).
     for (nm, sym, nargs) in [
-        (
-            "vec_fused_map_filter_sum",
-            "_ar_vec_fused_map_filter_sum",
-            3usize,
-        ),
         ("soa_new", "_ar_soa_new", 1usize),
         // soa_set/soa_get/soa_sum_x registered with F64 signatures after tensor_get .
         ("mpu_region", "_ar_mpu_region", 2usize),
@@ -810,6 +805,19 @@ pub fn compile_module_with_externs(
             func_ids.insert(nm.into(), did);
             func_ids.insert(sym.into(), did);
         }
+    }
+    // vec_fused_map_filter_sum(i64, f64, f64) -> f64.
+    if !func_ids.contains_key("vec_fused_map_filter_sum") {
+        let mut sig2 = Signature::new(cc);
+        sig2.params.push(AbiParam::new(types::I64));
+        sig2.params.push(AbiParam::new(types::F64));
+        sig2.params.push(AbiParam::new(types::F64));
+        sig2.returns.push(AbiParam::new(types::F64));
+        let did = obj_mod
+            .declare_function("_ar_vec_fused_map_filter_sum", Linkage::Import, &sig2)
+            .map_err(|e| e.to_string())?;
+        func_ids.insert("vec_fused_map_filter_sum".into(), did);
+        func_ids.insert("_ar_vec_fused_map_filter_sum".into(), did);
     }
     // f64-argument builtins: (f64, f64, i64) -> f64.
     for (nm, sym) in [

@@ -1,4 +1,4 @@
-[![CI](https://github.com)](https://github.com)
+[![CI](https://github.com/efaz125084-dev/ArrowLang/actions/workflows/ci.yml/badge.svg)](https://github.com/efaz125084-dev/ArrowLang/actions/workflows/ci.yml)
 
 # ArrowLang
 
@@ -119,3 +119,4 @@ See `BENCHMARK_REPORT.md` for measurements on the reference host and `PRE_RELEAS
 ## License
 
 Apache-2.0. See `LICENSE`.
+

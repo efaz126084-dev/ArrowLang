@@ -1,0 +1,28 @@
+func f(a: i64, b: i64) -> i64 {
+    return a + b;
+}
+
+func g(a: i64, b: i64) -> i64 {
+    return a * b;
+}
+
+func main() {
+    println!(42);
+    let x = 100;
+    println!(x + 200);
+    // Pipe: 10 |> f(5) == f(10, 5)
+    println!(10 |> f(5));
+    // Chained pipe: (10 |> f(5)) |> g(2) == 30
+    println!(10 |> f(5) |> g(2));
+    println!(0 ?? 99);
+    println!(7 ?? 99);
+    // Fused map/filter/reduce over a vector.
+    let v = range_vec(5);
+    println!(vec_fused_map_filter_sum(v, 2, 4));
+    // Structure-of-arrays columns.
+    let p = soa_new(4);
+    soa_set(p, 0, 0, 1.0);
+    soa_set(p, 0, 1, 2.0);
+    soa_set(p, 0, 2, 3.0);
+    println!(soa_sum_x(p, 3));
+}

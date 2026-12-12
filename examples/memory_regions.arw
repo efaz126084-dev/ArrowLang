@@ -1,0 +1,17 @@
+func main() {
+    // A region frees every handle allocated inside it at block exit.
+    println!(vec_live_count());
+    region tmp {
+        let a = vec_new();
+        vec_push(a, 1);
+        vec_push(a, 2);
+        let b = range_vec(3);
+        println!(vec_live_count());
+    }
+    println!(vec_live_count());
+
+    // A handle that escapes a region is not freed early.
+    let v = range_vec(4);
+    println!(vec_live_count());
+    println!(vec_sum(v));
+}

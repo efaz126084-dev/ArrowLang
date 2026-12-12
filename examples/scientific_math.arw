@@ -1,0 +1,19 @@
+func main() {
+    // Kahan summation over [0..4]
+    let v = range_vec(5);
+    println!(math_kahan_sum(v) > 9.0);
+    println!(math_det_sum(v) > 9.0);
+
+    // Simpson integration of x^2 on [0, 1] is 1/3.
+    println!(math_integrate_simpson(0.0, 1.0, 100) > 0.33);
+
+    // Deterministic Monte Carlo pi estimate.
+    println!(math_monte_carlo_pi(10000) > 3.0);
+
+    // Newton iteration for sqrt(2) starting at 1.0.
+    println!(math_newton_root(1.0, 0.0000001, 20) > 1.41);
+
+    // RK4 single step.
+    println!(math_rk4_step(1.0, 0.0, 0.1, 1.0) > 0.0);
+    println!(42);
+}

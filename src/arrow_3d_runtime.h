@@ -1,0 +1,152 @@
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#include <stdint.h>
+#include <math.h>
+
+static int g_closed = 0, g_left = 0, g_right = 0;
+static float g_mx = 450.0f, g_my = 325.0f, g_dx = 0.0f, g_dy = 0.0f, g_wheel = 0.0f;
+
+static LRESULT CALLBACK VexWndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
+ if (msg == WM_CLOSE || msg == WM_DESTROY) { g_closed = 1; PostQuitMessage(0); return 0; }
+ if (msg == WM_LBUTTONDOWN) { g_left = 1; SetCapture(hwnd); return 0; }
+ if (msg == WM_LBUTTONUP) { g_left = 0; ReleaseCapture(); return 0; }
+ if (msg == WM_RBUTTONDOWN) { g_right = 1; SetCapture(hwnd); return 0; }
+ if (msg == WM_RBUTTONUP) { g_right = 0; ReleaseCapture(); return 0; }
+ if (msg == 0x020A) { g_wheel += (float)(short)HIWORD(wp) / 120.0f; return 0; } if (msg == WM_MOUSEMOVE) {
+ float x = (float)(short)LOWORD(lp), y = (float)(short)HIWORD(lp);
+ g_dx += x - g_mx; g_dy += y - g_my; g_mx = x; g_my = y;
+ return 0;
+ }
+ return DefWindowProcA(hwnd, msg, wp, lp);
+}
+
+static void proj3d(float x, float y, float z, float yaw, float pitch, float w, float h, float* ox, float* oy, float* oz) {
+ float sy = sinf(yaw), cy = cosf(yaw), sp = sinf(pitch), cp = cosf(pitch);
+ float rx = x * cy - z * sy, rz1 = x * sy + z * cy;
+ float ry = y * cp - rz1 * sp, rz = y * sp + rz1 * cp + 8.6f;
+ float fov = 580.0f / (rz < 1.0f ? 1.0f : rz);
+ *ox = w * 0.5f + rx * fov; *oy = h * 0.5f - ry * fov; *oz = rz;
+}
+
+static void draw_line3d(uint32_t* buf, int w, int h, float x0, float y0, float x1, float y1, uint32_t col) {
+ float adx = fabsf(x1 - x0), ady = fabsf(y1 - y0);
+ int steps = (int)(adx > ady ? adx : ady);
+ for (int i = 0; i <= steps; i++) {
+ float t = steps ? (float)i / (float)steps : 0.0f;
+ int px = (int)(x0 + (x1 - x0) * t), py = (int)(y0 + (y1 - y0) * t);
+ if (px >= 0 && px < w && py >= 0 && py < h) buf[py * w + px] = col;
+ }
+}
+
+static void draw_pbr_sphere(uint32_t* buf, int w, int h, float cx, float cy, float r, int grabbed) {
+ int ri = (int)ceilf(r);
+ float lx = -0.48f, ly = 0.70f, lz = 0.53f;
+ for (int dy = -ri; dy <= ri; dy++) {
+ for (int dx = -ri; dx <= ri; dx++) {
+ if ((float)(dx * dx + dy * dy) <= r * r) {
+ int px = (int)cx + dx, py = (int)cy + dy;
+ if (px >= 0 && px < w && py >= 0 && py < h) {
+ float nx = (float)dx / r, ny = -(float)dy / r;
+ float nz = sqrtf(fmaxf(0.0f, 1.0f - nx * nx - ny * ny));
+ float diff = fmaxf(0.0f, nx * lx + ny * ly + nz * lz);
+ float hx = lx, hy = ly, hz = lz + 1.0f, hlen = sqrtf(hx*hx + hy*hy + hz*hz);
+ float spec = powf(fmaxf(0.0f, (nx*hx + ny*hy + nz*hz) / hlen), 36.0f) * 0.95f;
+ float br = grabbed ? 45.0f : 245.0f, bg = grabbed ? 235.0f : 105.0f, bb = grabbed ? 165.0f : 42.0f;
+ float light = 0.16f + diff * 0.84f;
+ int rr = (int)fminf(255.0f, br * light + 255.0f * spec);
+ int gg = (int)fminf(255.0f, bg * light + 255.0f * spec);
+ int bcol = (int)fminf(255.0f, bb * light + 255.0f * spec);
+ buf[py * w + px] = ((uint32_t)rr << 16) | ((uint32_t)gg << 8) | (uint32_t)bcol;
+ }
+ }
+ }
+ }
+}
+
+int64_t _ar_runtime_window_3d(int64_t grav_i, int64_t bounce_i) {
+ int w = 920, h = 660;
+ float gravity = (grav_i == 0) ? -9.8f : -(float)grav_i;
+ float bounce = (bounce_i <= 0 || bounce_i > 100) ? 0.84f : ((float)bounce_i / 100.0f);
+ HINSTANCE hinst = GetModuleHandleA(NULL);
+ WNDCLASSA wc = {0}; wc.lpfnWndProc = VexWndProc; wc.hInstance = hinst;
+ wc.hCursor = LoadCursorA(NULL, IDC_ARROW); wc.lpszClassName = "ArrowLangRealistic3D";
+ RegisterClassA(&wc);
+ HWND hwnd = CreateWindowExA(0, "ArrowLangRealistic3D",
+ "ArrowLang Built-in 3D Engine | Left-Drag: Grab & Throw | Right-Drag: 3D Orbit",
+ WS_OVERLAPPEDWINDOW | WS_VISIBLE, 120, 70, w + 16, h + 39, NULL, NULL, hinst, NULL);
+ HDC hdc = GetDC(hwnd), mem_dc = CreateCompatibleDC(hdc);
+ BITMAPINFO bmi = {0}; bmi.bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
+ bmi.bmiHeader.biWidth = w; bmi.bmiHeader.biHeight = -h; bmi.bmiHeader.biPlanes = 1; bmi.bmiHeader.biBitCount = 32;
+ uint32_t* pixels = NULL;
+ HBITMAP hbmp = CreateDIBSection(mem_dc, &bmi, DIB_RGB_COLORS, (void**)&pixels, NULL, 0);
+ HGDIOBJ old_bmp = SelectObject(mem_dc, hbmp);
+
+ float bx = 0.0f, by = 1.5f, bz = 0.0f, vx = 2.2f, vy = 0.0f, vz = -1.5f, yaw = 0.58f, pitch = 0.36f, limit = 2.22f;
+ MSG msg;
+ while (!g_closed) {
+ while (PeekMessageA(&msg, NULL, 0, 0, PM_REMOVE)) {
+ if (msg.message == WM_QUIT) g_closed = 1;
+ TranslateMessage(&msg); DispatchMessageA(&msg);
+ }
+ float dx = g_dx, dy = g_dy, dw = g_wheel; g_dx = 0.0f; g_dy = 0.0f; g_wheel = 0.0f;
+ if (g_right) {
+ yaw += dx * 0.008f; pitch += dy * 0.008f;
+ if (pitch > 1.25f) pitch = 1.25f; if (pitch < -1.25f) pitch = -1.25f;
+ }
+ if (g_left) {
+ float rx = cosf(yaw), rz = -sinf(yaw);
+ float fx = sinf(yaw), fz = cosf(yaw); bx += (rx * dx + fx * dw * 28.0f) * 0.011f; bz += (rz * dx + fz * dw * 28.0f) * 0.011f; by -= dy * 0.011f;
+ if (bx < -limit) bx = -limit; if (bx > limit) bx = limit;
+ if (by < -limit) by = -limit; if (by > limit) by = limit;
+ if (bz < -limit) bz = -limit; if (bz > limit) bz = limit;
+ float fx2 = sinf(yaw), fz2 = cosf(yaw); vx = (rx * dx + fx2 * dw * 28.0f) * 0.55f; vz = (rz * dx + fz2 * dw * 28.0f) * 0.55f; vy = -dy * 0.55f;
+ } else {
+ float dt = 0.016f; vy += gravity * dt; vx *= 0.996f; vy *= 0.996f; vz *= 0.996f;
+ bx += vx * dt; by += vy * dt; bz += vz * dt;
+ if (by < -limit) { by = -limit; vy = -vy * bounce; vx *= 0.94f; vz *= 0.94f; }
+ if (by > limit) { by = limit; vy = -vy * bounce; }
+ if (bx < -limit) { bx = -limit; vx = -vx * bounce; }
+ if (bx > limit) { bx = limit; vx = -vx * bounce; }
+ if (bz < -limit) { bz = -limit; vz = -vz * bounce; }
+ if (bz > limit) { bz = limit; vz = -vz * bounce; }
+ }
+ for (int y = 0; y < h; y++) {
+ uint32_t bg = 0x000A0F1A + ((y * 14 / h) << 8) + (y * 24 / h);
+ for (int x = 0; x < w; x++) pixels[y * w + x] = bg;
+ }
+ float b = 2.6f;
+ for (int i = -4; i <= 4; i++) {
+ float g = ((float)i / 4.0f) * b, x0, y0, z0, x1, y1, z1;
+ proj3d(g, -b, -b, yaw, pitch, (float)w, (float)h, &x0, &y0, &z0);
+ proj3d(g, -b, b, yaw, pitch, (float)w, (float)h, &x1, &y1, &z1);
+ draw_line3d(pixels, w, h, x0, y0, x1, y1, 0x001B3347);
+ proj3d(-b, -b, g, yaw, pitch, (float)w, (float)h, &x0, &y0, &z0);
+ proj3d( b, -b, g, yaw, pitch, (float)w, (float)h, &x1, &y1, &z1);
+ draw_line3d(pixels, w, h, x0, y0, x1, y1, 0x001B3347);
+ }
+ float c[8][3] = {{-b,-b,-b},{b,-b,-b},{b,b,-b},{-b,b,-b},{-b,-b,b},{b,-b,b},{b,b,b},{-b,b,b}};
+ int e[12][2] = {{0,1},{1,2},{2,3},{3,0},{4,5},{5,6},{6,7},{7,4},{0,4},{1,5},{2,6},{3,7}};
+ for (int i = 0; i < 12; i++) {
+ float x0, y0, z0, x1, y1, z1;
+ proj3d(c[e[i][0]][0], c[e[i][0]][1], c[e[i][0]][2], yaw, pitch, (float)w, (float)h, &x0, &y0, &z0);
+ proj3d(c[e[i][1]][0], c[e[i][1]][1], c[e[i][1]][2], yaw, pitch, (float)w, (float)h, &x1, &y1, &z1);
+ draw_line3d(pixels, w, h, x0, y0, x1, y1, 0x0038BDF8);
+ }
+ float sx, sy, sz, bpx, bpy, bpz; proj3d(bx, by, bz, yaw, pitch, (float)w, (float)h, &bpx, &bpy, &bpz);
+ proj3d(bx, -b + 0.02f, bz, yaw, pitch, (float)w, (float)h, &sx, &sy, &sz);
+ int sri = (int)fminf(26.0f, 150.0f / (sz < 2.0f ? 2.0f : sz));
+ for (int dy = -sri; dy <= sri; dy++) for (int dx = -sri; dx <= sri; dx++)
+ if (dx*dx + dy*dy <= sri*sri) {
+ int px = (int)sx + dx, py = (int)sy + dy;
+ if (px >= 0 && px < w && py >= 0 && py < h) pixels[py * w + px] = 0x0005080E;
+ }
+ float px, py, pz;
+ proj3d(bx, by, bz, yaw, pitch, (float)w, (float)h, &px, &py, &pz);
+ draw_line3d(pixels, w, h, bpx, bpy, sx, sy, 0x00264653); float rpx = fminf(52.0f, 230.0f / (pz < 2.0f ? 2.0f : pz));
+ draw_pbr_sphere(pixels, w, h, px, py, rpx, g_left);
+ BitBlt(hdc, 0, 0, w, h, mem_dc, 0, 0, SRCCOPY);
+ Sleep(16);
+ }
+ SelectObject(mem_dc, old_bmp); DeleteObject(hbmp); DeleteDC(mem_dc); ReleaseDC(hwnd, hdc);
+ return 0;
+}

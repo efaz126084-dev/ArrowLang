@@ -1,0 +1,48 @@
+func main() {
+    // Probe: CUDA -> Vulkan/OpenCL -> CPU SIMD fallback. Any non-negative
+    // backend id is valid on any host.
+    let dev = gpu_device_info();
+    println!(dev >= 0);
+    println!(gpu_compute_units() >= 1);
+    println!(gpu_mem_used() >= 0);
+
+    // Tiled matmul: [1,2;3,4] * [5,6;7,8] = [19,22;43,50]
+    let a = tensor_new(4, 0);
+    tensor_set(a, 0, 1.0);
+    tensor_set(a, 1, 2.0);
+    tensor_set(a, 2, 3.0);
+    tensor_set(a, 3, 4.0);
+    let b = tensor_new(4, 0);
+    tensor_set(b, 0, 5.0);
+    tensor_set(b, 1, 6.0);
+    tensor_set(b, 2, 7.0);
+    tensor_set(b, 3, 8.0);
+    let c = gpu_matmul(a, b, 2, 2);
+    println!(tensor_get(c, 0));
+    println!(tensor_get(c, 3));
+
+    // Activations: ReLU drops negatives, GELU(0) = 0.
+    let r = tensor_new(4, 0);
+    tensor_set(r, 0, -1.0);
+    tensor_set(r, 1, 2.0);
+    tensor_set(r, 2, -3.0);
+    tensor_set(r, 3, 4.0);
+    gpu_relu(r, 4);
+    println!(tensor_get(r, 1));
+    println!(tensor_get(r, 3));
+
+    let g = tensor_new(2, 0);
+    tensor_set(g, 0, 0.0);
+    tensor_set(g, 1, 1.0);
+    gpu_gelu(g, 2);
+    println!(tensor_get(g, 0));
+
+    // Softmax and LayerNorm.
+    let sm = tensor_new(3, 0);
+    tensor_set(sm, 0, 1.0);
+    tensor_set(sm, 1, 2.0);
+    tensor_set(sm, 2, 3.0);
+    gpu_softmax(sm, 3);
+    println!(gpu_dispatch(sm, 3, 0));
+    println!(42);
+}

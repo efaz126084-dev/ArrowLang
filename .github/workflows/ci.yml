@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install MinGW GCC (Windows)
+        if: runner.os == 'Windows'
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          install: mingw-w64-x86_64-gcc
+
+      - name: Install GCC (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y gcc
+
+      - name: Build release
+        run: cargo build --release --bin arrow
+
+      - name: Run tests
+        run: cargo test --release -- --test-threads=2
+
+      - name: Fuzz (differential native vs turbo)
+        shell: bash
+        run: ./target/release/arrow fuzz --iterations 100
+
+      - name: Run examples
+        shell: bash
+        run: |
+          for f in examples/*.arw; do
+            echo "== $f"
+            ./target/release/arrow run "$f"
+          done

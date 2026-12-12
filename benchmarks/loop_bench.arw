@@ -1,0 +1,15 @@
+func bench_loop(n: i64) -> i64 {
+    let mut s = 0;
+    for i in 0..n {
+        s += i * 3;
+    }
+    return s;
+}
+
+func main() {
+    let t0 = clock_ns();
+    let a = bench_loop(1000000);
+    let t1 = clock_ns();
+    println!(a);
+    println!(t1 - t0);
+}

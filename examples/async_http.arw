@@ -1,0 +1,32 @@
+func main() {
+    // SPSC channel roundtrip.
+    let ch = chan_new();
+    println!(ch);
+    println!(chan_send(ch, 11));
+    println!(chan_send(ch, 22));
+    println!(chan_recv(ch));
+    println!(chan_recv(ch));
+
+    // Supervisor tree: 3 failures under a 5-restart budget.
+    println!(supervisor_run(5, 3));
+
+    // Query helpers over a vector.
+    let v = range_vec(5);
+    println!(query_count(v));
+    println!(query_where_gt(v, 2));
+    println!(query_select_mul(v, 10));
+    println!(vec_sum(v));
+
+    // Wire framing, JSON field access, token-bucket rate limit.
+    println!(ws_frame_encode(5));
+    let j = "{\"n\": 42}";
+    println!(json_get_int(j));
+    println!(rate_allow(0, 1));
+    println!(rate_allow(0, 1));
+
+    // Loopback listener: bind and close without serving a client.
+    let l = net_listen(0);
+    println!(l != -1);
+    println!(net_close(l));
+    println!(42);
+}

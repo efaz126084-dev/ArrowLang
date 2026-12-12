@@ -1,0 +1,26 @@
+func bench_mm() -> f64 {
+    let a = tensor_new(4096, 1);
+    let b = tensor_new(4096, 1);
+    let c = tensor_matmul(a, b, 64, 64, 64);
+    return tensor_get(c, 0);
+}
+
+func bench_vec() -> i64 {
+    let v = range_vec(100000);
+    vec_map_mul(v, 2);
+    return vec_sum(v);
+}
+
+func main() {
+    let m0 = clock_ns();
+    let mm = bench_mm();
+    let m1 = clock_ns();
+    println!(mm);
+    println!(m1 - m0);
+
+    let v0 = clock_ns();
+    let b = bench_vec();
+    let v1 = clock_ns();
+    println!(b);
+    println!(v1 - v0);
+}

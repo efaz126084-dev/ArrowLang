@@ -1,0 +1,18 @@
+func main() {
+    // Capability-bounded MMIO window backed by a RAM shim.
+    println!(mmio_map_ram());
+    let base = mmio_map_ram();
+    println!(base);
+
+    // DMA ring buffer.
+    println!(dma_push(65));
+    println!(dma_pop());
+
+    // Spinlock acquire/release on core 3.
+    println!(spinlock_acquire(3));
+    println!(spinlock_release(3));
+
+    println!(asm_nop(7));
+    println!(watchdog_arm(1000));
+    println!(42);
+}

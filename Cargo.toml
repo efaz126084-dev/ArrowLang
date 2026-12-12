@@ -1,0 +1,38 @@
+[package]
+name = "arrowlang"
+version = "1.0.0"
+edition = "2024"
+license = "Apache-2.0"
+description = "A fast, memory-safe systems, AI, and hardware-target programming language"
+repository = "https://github.com/arrowlang/arrowlang"
+
+[lib]
+name = "arrowlang"
+path = "src/lib.rs"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+
+[profile.bench]
+inherits = "release"
+debug = false
+
+[dependencies]
+ariadne = "0.5"
+clap = { version = "4", features = ["derive"] }
+cranelift-codegen = { version = "0.138", features = ["all-arch"] }
+cranelift-frontend = "0.138"
+cranelift-module = "0.138"
+cranelift-object = "0.138"
+target-lexicon = "0.13"
+rayon = "1"
+bumpalo = "3"
+sha2 = "0.10"
+
+
+[[bin]]
+name = "arrow"
+path = "src/main.rs"
+

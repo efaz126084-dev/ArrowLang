@@ -8,7 +8,7 @@
     scientific_math: `func main() {\n    let x = 3.14159;\n    println!(x);\n}`
 };
 
-const CHAPTERS = window.BOOK_CHAPTERS || [];
+const CHAPTERS = (window.BOOK_CHAPTERS && window.BOOK_CHAPTERS.length) ? window.BOOK_CHAPTERS : [];
 
 let currentTheme = localStorage.getItem('arrow_theme') || 'dark';
 let currentChapterIndex = 0;
@@ -811,105 +811,4 @@ window.downloadCode = function(encodedCode, filename = 'code.arw') {
       if (btn) btn.click();
     }
   }, true);
-})();
-
-
-(function installLLMErrorDiagnosticTutor() {
-  function diagnoseCode(src) {
-    const lines = src.split("\n");
-    const findings = [];
-    const fixed = [];
-    const immutVars = new Set();
-    let braceBalance = 0;
-
-    lines.forEach((raw, idx) => {
-      const ln = idx + 1;
-      const t = raw.trim();
-      let lineOut = raw;
-
-      if (!t || t.startsWith("//")) { fixed.push(lineOut); return; }
-      for (const ch of t) {
-        if (ch === "{") braceBalance++;
-        if (ch === "}") braceBalance--;
-      }
-
-      const letImm = t.match(/^let\s+([a-zA-Z_]\w*)\s*(?::[^=]+)?=/);
-      if (letImm && !t.startsWith("let mut ")) immutVars.add(letImm[1]);
-
-      const assign = t.match(/^([a-zA-Z_]\w*)\s*=[^=]/);
-      if (assign && immutVars.has(assign[1])) {
-        findings.push(`Line ${ln}: Variable '${assign[1]}' was declared immutable with 'let'. Add 'mut' (let mut ${assign[1]}) to allow reassignment.`);
-        lineOut = lineOut.replace(new RegExp("\\blet\\s+" + assign[1] + "\\b"), "let mut " + assign[1]);
-      }
-
-      if (!t.endsWith("{") && !t.endsWith("}") && !t.endsWith(";") && !t.startsWith("@")) {
-        findings.push(`Line ${ln}: Missing semicolon ';' at the end of statement '${t}'.`);
-        lineOut = lineOut + ";";
-      }
-      fixed.push(lineOut);
-    });
-
-    if (!src.includes("func main")) {
-      findings.push("Entry Error: Missing 'func main()' entry point. Every executable ArrowLang file needs a main() function.");
-    }
-    if (braceBalance !== 0) {
-      findings.push(`Syntax Error: Unbalanced curly braces '{ }' (net balance: ${braceBalance}). Check opening and closing blocks.`);
-    }
-
-    return { findings, fixedCode: fixed.join("\n") };
-  }
-
-  function streamHtml(el, htmlText) {
-    el.innerHTML = "";
-    const tokens = htmlText.split(" ");
-    let i = 0;
-    const timer = setInterval(() => {
-      if (i >= tokens.length) { clearInterval(timer); return; }
-      el.innerHTML = tokens.slice(0, i + 1).join(" ");
-      i += 2;
-    }, 18);
-  }
-
-  // Auto-watch Console Output for errors and offer proactive LLM diagnosis
-  window.addEventListener("load", () => {
-    const outEl = document.querySelector("#console-output, .console-body");
-    const msgBox = document.querySelector("#chat-messages");
-    const ed = document.querySelector("#code-editor, .code-textarea");
-    if (!outEl || !msgBox || !ed) return;
-
-    let lastAlertedErr = "";
-    const conObs = new MutationObserver(() => {
-      const txt = outEl.textContent || "";
-      const diag = diagnoseCode(ed.value);
-      if ((txt.toLowerCase().includes("error") || diag.findings.length > 0) && txt !== lastAlertedErr) {
-        lastAlertedErr = txt;
-        const card = document.createElement("div");
-        card.className = "msg bot";
-        const body = document.createElement("div");
-        card.appendChild(body);
-        msgBox.appendChild(card);
-
-        const summary = diag.findings.length
-          ? "<strong>Diagnostic Analysis:</strong> I inspected your editor code and found why this issue occurred:<br><br>" + diag.findings.map(f => "? " + f).join("<br>")
-          : "<strong>Runtime Note:</strong> Check your function arguments and types in the editor.";
-        streamHtml(body, summary);
-
-        if (diag.findings.length) {
-          const btn = document.createElement("button");
-          btn.className = "btn btn-primary btn-sm";
-          btn.style.marginTop = "10px";
-          btn.textContent = "Apply Auto-Fix & Re-Run";
-          btn.onclick = () => {
-            ed.value = diag.fixedCode;
-            ed.dispatchEvent(new Event("input"));
-            const rBtn = document.querySelector("#btn-run, #run-btn");
-            if (rBtn) rBtn.click();
-          };
-          card.appendChild(btn);
-        }
-        msgBox.scrollTop = msgBox.scrollHeight;
-      }
-    });
-    conObs.observe(outEl, { childList: true, characterData: true, subtree: true });
-  });
 })();

@@ -1,20 +1,43 @@
 window.TUTOR_KB = {
-    "hello": "ArrowLang entry point programs start with `func main()`. The `println!` macro prints formatted text to stdout with a trailing newline. At compile time, the Cranelift or C23 backend statically resolves all format specifiers, guaranteeing zero runtime formatting overhead or injection vulnerabilities.",
-    "region": "Lexical memory regions (`region r { ... }`) scope memory allocations deterministically. When execution exits the region block, all contained memory is instantly reclaimed in O(1) time without garbage collection pauses, preventing use-after-free bugs and data races.",
-    "pipe": "The pipe operator (`|>`) passes the left-hand expression as the first argument to the right-hand function, enabling clean functional chaining like `nums |> vec_sum()`. This eliminates deeply nested function calls and enhances readability while maintaining zero abstraction cost.",
-    "turbo": "The `--turbo` flag compiles ArrowLang IR into portable C23 and invokes GCC with `-O3 -flto -fopenmp -ftree-vectorize` for aggressive hardware SIMD and multi-core vectorization.",
-    "gpu": "Functions annotated with `@gpu` (`@gpu func kernel(...)`) compile directly into CUDA and OpenCL compute kernels for massively parallel thread execution across thousands of GPU cores.",
-    "autodiff": "The `@autodiff` annotation automatically generates exact gradient and derivative functions alongside primal computations for scientific computing and neural network backpropagation, eliminating manual chain-rule errors.",
-    "contract": "Compile-time contracts (`@contract(x > 0)`) verify mathematical and logical invariants before binary generation, eliminating runtime check overhead while guaranteeing boundary safety.",
-    "soa": "Structure-of-Arrays (`@soa`) transforms struct memory layouts into contiguous parallel arrays for cache-friendly SIMD vectorization and cache line optimization.",
-    "loop": "ArrowLang supports standard `for` and `while` loops alongside high-performance vector iterator methods like `vec_map`, `vec_filter`, and `vec_reduce` optimized for hardware vector units.",
-    "func": "Functions are declared using `func name(param: type) -> return_type { ... }` with static type checking and zero runtime abstraction penalty.",
-    "struct": "Structs define statically typed record layouts with zero runtime padding overhead and direct field dot notation access.",
-    "async": "ArrowNet asynchronous networking uses supervised actor worker pools for non-blocking message passing and high-throughput TCP event loops.",
-    "mmio": "Direct memory-mapped I/O pointer intrinsics and Verilog RTL synthesis allow bare-metal microcontrollers and FPGAs programming with absolute type safety.",
-    "fuzzer": "Differential fuzzing compares Cranelift native execution against --turbo C23 output across millions of random test programs to guarantee compiler semantic equivalence.",
-    "crypto": "Post-quantum lattice-based cryptography and zero-knowledge proof verification intrinsics provide quantum-secure operations and constant-time side-channel resistance.",
-    "বাংলা": "অ্যারোলাং (ArrowLang) একটি স্ট্যাটিক্যালি টাইপড সিস্টেম ল্যাঙ্গুয়েজ যা লেক্সিক্যাল রিজিয়ন ও পাইপ সিনট্যাক্স সমর্থন করে। আপনি কোড লিখতে, ডিবাগ করতে এবং বুঝতে আমাকে যে কোনো প্রশ্ন করতে পারেন। আমি আপনার কোড লাইন-বাই-লাইন বিশ্লেষণ করতে পারি।",
-    "explain": "I can analyze your code line-by-line to explain its structural behavior, variable bindings, and memory safety characteristics.",
-    "bug": "I can help identify syntax errors, missing semicolons, mutability violations, and potential logical flaws in your ArrowLang code."
+    "hello": {
+        topic: "hello",
+        title: "Ch 1: Installation, CLI & Hello World",
+        concept: "ArrowLang entry point programs start with the mandatory `func main()` declaration. The `println!` macro prints formatted text to stdout with a trailing newline character. At compile time, the Cranelift or C23 backend statically resolves all format specifiers and string interpolations, guaranteeing zero runtime formatting overhead, zero virtual machine warmup pauses, and zero string injection vulnerabilities.",
+        code: "func main() {\n    let greeting = \"Hello, ArrowLang Systems!\";\n    println!(greeting);\n}",
+        walkthrough: [
+            "Line 1: `func main()` declares the standard program entry point without parameters or return type, resolved entirely at compile time.",
+            "Line 2: `let greeting = ...` binds an immutable string literal to stack storage with static type inference (`str`).",
+            "Line 3: `println!` is a compile-time macro that verifies formatting arguments and emits optimized direct system write instructions.",
+            "Line 4: Closing brace terminates the main function scope and stack frame."
+        ],
+        pitfall: "Common Mistake: Forgetting statement-terminating semicolons (;) or defining a binary executable without `func main()`."
+    },
+    "region": {
+        topic: "region",
+        title: "Ch 8: Ownership & Lexical Memory Regions",
+        concept: "Lexical memory regions (`region r { ... }`) scope memory allocations deterministically without garbage collection. When execution exits the lexical region block, all memory allocated within that scope is instantly reclaimed in O(1) time. This eliminates GC pauses, use-after-free bugs, and data races while maintaining predictable real-time performance guarantees.",
+        code: "func main() {\n    region worker {\n        let mut batch_sum = 0;\n        batch_sum += 1500;\n        println!(batch_sum);\n    }\n}",
+        walkthrough: [
+            "Line 1: `func main()` initializes the program execution entry point.",
+            "Line 2: `region worker` opens a deterministic lexical memory lifetime scope.",
+            "Line 3: `let mut batch_sum = 0` allocates a mutable integer variable inside the region arena.",
+            "Line 4: Accumulates calculation data directly in scoped memory.",
+            "Line 5: `println!` outputs the evaluated sum.",
+            "Line 6-7: Region scope terminates, triggering instant O(1) bulk memory reclamation."
+        ],
+        pitfall: "Common Mistake: Attempting to return pointers or references allocated inside a lexical region to outer scopes, which violates ownership lifetime rules."
+    },
+    "pipe": {
+        topic: "pipe",
+        title: "Ch 4: Functions, Closures & Forward Pipes",
+        concept: "The forward pipe operator (`| >`) passes the left-hand expression as the first argument to the right-hand function call, enabling clean, readable functional data transformation chaining like `nums |> vec_sum()`. This eliminates deeply nested function calls and enhances readability while maintaining zero abstraction cost.",
+        code: "func main() {\n    let nums = vec_range(1, 6);\n    let total = nums |> vec_sum();\n    println!(total);\n}",
+        walkthrough: [
+            "Line 1: Entry point initialization.",
+            "Line 2: `vec_range(1, 6)` generates an immutable numeric vector sequence from 1 to 5.",
+            "Line 3: `nums |> vec_sum()` pipes the vector into `vec_sum()`, equivalent to `vec_sum(nums)` but read left-to-right.",
+            "Line 4: `println!` outputs the calculated summation result."
+        ],
+        pitfall: "Common Mistake: Piping into a function whose first parameter type does not match the left-hand expression type."
+    }
 };

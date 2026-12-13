@@ -45,10 +45,22 @@
     "12": [
         { question: "What cryptographic primitives are implemented in Chapter 12?", options: ["Post-quantum lattice encryption and zero-knowledge proofs", "MD5 hashing", "ROT13 cipher", "DES encryption"], correct: 0, explanation: "Chapter 12 covers post-quantum cryptography and ZK-SNARKs." }
     ],
+    "13": [
+        { question: "What hardware compute kernels are emitted for `@gpu` functions?", options: ["CUDA, SPIR-V, and WGSL compute kernels", "Java bytecode", "DirectX shaders", "Python bytecode"], correct: 0, explanation: "@gpu generates native CUDA, SPIR-V, and WGSL compute kernels for massively parallel execution." }
+    ],
+    "14": [
+        { question: "What architecture powers ArrowNet asynchronous networking?", options: ["Supervised actor worker pools on epoll/kqueue", "Blocking socket threads", "Single-threaded callbacks", "OS thread per request"], correct: 0, explanation: "ArrowNet uses supervised actor worker pools for non-blocking message passing." }
+    ],
+    "15": [
+        { question: "What low-level features does ArrowLang support for embedded systems?", options: ["Direct MMIO pointer intrinsics and Verilog RTL synthesis", "Assembly macros only", "Managed GC heap pointers", "Virtual machine bytecode"], correct: 0, explanation: "ArrowLang supports bare-metal MMIO registers and synthesizable Verilog RTL." }
+    ],
+    "16": [
+        { question: "What tooling and security primitives are included in Chapter 16?", options: ["arrow fmt, arrow fix, arrow lsp, arrow fuzz, and post-quantum lattice crypto", "Garbage collection profiler", "Dynamic JIT debugger", "SQL database migrator"], correct: 0, explanation: "Chapter 16 covers ArrowLang compiler tooling and post-quantum cryptography / ZK proofs." }
+    ],
     "all": []
 };
 
-// Populate 'all' with combined questions from chapters 1-12
+// Populate 'all' with combined questions from chapters 1-16
 window.QUIZ_DATA["all"] = [
     ...window.QUIZ_DATA["1"],
     ...window.QUIZ_DATA["2"],
@@ -61,6 +73,10 @@ window.QUIZ_DATA["all"] = [
     ...window.QUIZ_DATA["9"],
     ...window.QUIZ_DATA["10"],
     ...window.QUIZ_DATA["11"],
-    ...window.QUIZ_DATA["12"]
+    ...window.QUIZ_DATA["12"],
+    ...window.QUIZ_DATA["13"],
+    ...window.QUIZ_DATA["14"],
+    ...window.QUIZ_DATA["15"],
+    ...window.QUIZ_DATA["16"]
 ];
 window.QUIZ_QUESTIONS = window.QUIZ_DATA;

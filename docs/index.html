@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <title>ArrowLang � Systems Programming Language</title>
-<link rel="stylesheet" href="style.css?v=12">
+<link rel="stylesheet" href="style.css?v=14">
 </head>
 <body>
 <header class="top-bar">
@@ -168,19 +168,23 @@
 <p>Test your knowledge of ArrowLang syntax, memory regions, metaprogramming, and hardware compilation targets. Score >= 80% to generate a completion certificate.</p>
 <div class="quiz-selectors">
 <select id="quiz-chapter-select" style="background: var(--bg-card); color: var(--text-primary); border: 1px solid var(--border-color); padding: 8px 12px; border-radius: 6px; font-size: 13px;">
-<option value="all">Full Comprehensive Exam (36 Questions)</option>
-<option value="1">Chapter 1: Hello World & Compilation</option>
-<option value="2">Chapter 2: Variables, Mutability & Pipes</option>
-<option value="3">Chapter 3: Structs & Pattern Matching</option>
-<option value="4">Chapter 4: Ownership & Lexical Regions</option>
-<option value="5">Chapter 5: Contracts & Compile-Time Units</option>
-<option value="6">Chapter 6: SIMD Vectorization & --turbo</option>
-<option value="7">Chapter 7: Scientific Computing & Autodiff</option>
-<option value="8">Chapter 8: GPU Accelerator Kernels</option>
-<option value="9">Chapter 9: Async Networking & ArrowNet</option>
-<option value="10">Chapter 10: Bare-Metal MMIO & Verilog</option>
-<option value="11">Chapter 11: LSP & Differential Fuzzer</option>
-<option value="12">Chapter 12: Post-Quantum Crypto & ZK</option>
+<option value="all">Full Comprehensive Exam (48 Questions)</option>
+<option value="1">Chapter 1: Installation, CLI & Hello World</option>
+<option value="2">Chapter 2: Variables, Immutability & Primitives</option>
+<option value="3">Chapter 3: Control Flow & Iterators</option>
+<option value="4">Chapter 4: Functions, Closures & Pipes</option>
+<option value="5">Chapter 5: Structs & Memory Layout (@soa)</option>
+<option value="6">Chapter 6: Enums, Pattern Matching & Null</option>
+<option value="7">Chapter 7: Error Handling & Diagnostics</option>
+<option value="8">Chapter 8: Ownership & Lexical Regions</option>
+<option value="9">Chapter 9: Reference Counting & Escape Analysis</option>
+<option value="10">Chapter 10: Contracts, Units & Budgets</option>
+<option value="11">Chapter 11: --turbo C23 & SIMD Fusion</option>
+<option value="12">Chapter 12: Scientific Computing & Autodiff</option>
+<option value="13">Chapter 13: Universal GPU Kernels (@gpu)</option>
+<option value="14">Chapter 14: ArrowNet Async HTTP & Actors</option>
+<option value="15">Chapter 15: Bare-Metal MMIO & Verilog RTL</option>
+<option value="16">Chapter 16: Tooling & Post-Quantum Crypto</option>
 </select>
 <button id="btn-start-quiz" class="btn primary">Start Quiz</button>
 </div>
@@ -216,8 +220,8 @@
 </main>
 
 <script src="quiz_data.js"></script>
-<script src="tutor_kb.js?v=12"></script>
-<script src="app.js?v=12"></script>
+<script src="tutor_kb.js?v=14"></script>
+<script src="app.js?v=14"></script>
 </body>
 </html>
 

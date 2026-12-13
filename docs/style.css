@@ -1,12 +1,17 @@
 :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --border: #30363d;
+    --text: #f0f6fc;
+    --muted: #8b949e;
     --bg-base: #0d1117;
     --bg-card: #161b22;
     --bg-header: #010409;
     --bg-editor: #0d0f14;
-    --border-color: #2a2f3a;
+    --border-color: #30363d;
     --border-subtle: #212631;
-    --text-primary: #e2e8f0;
-    --text-secondary: #94a3b8;
+    --text-primary: #f0f6fc;
+    --text-secondary: #8b949e;
     --accent: #3b82f6;
     --accent-hover: #2563eb;
     --accent-green: #10b981;
@@ -15,20 +20,25 @@
 }
 
 [data-theme="light"] {
+    --bg: #ffffff;
+    --surface: #f6f8fa;
+    --border: #d0d7de;
+    --text: #1f2328;
+    --muted: #57606a;
     --bg-base: #ffffff;
     --bg-card: #ffffff;
     --bg-header: #f6f8fa;
     --bg-editor: #ffffff;
-    --border-color: #e2e8f0;
-    --border-subtle: #cbd5e1;
+    --border-color: #d0d7de;
+    --border-subtle: #e2e8f0;
     --text-primary: #1f2328;
-    --text-secondary: #656d76;
+    --text-secondary: #57606a;
 }
 
 /* Force dark theme for code areas regardless of global theme */
 pre, .code-editor, .highlight-layer, .console-panel, .code-card, .line-numbers, .code-card-header, .console-header {
     background-color: #0d1117 !important;
-    color: #c9d1d9 !important;
+    color: #f0f6fc !important;
 }
 .line-numbers { border-right: 1px solid #30363d !important; }
 .code-card-header, .console-header { background-color: #161b22 !important; border-bottom: 1px solid #30363d !important; color: #8b949e !important; }

@@ -10,26 +10,26 @@
 
 const CHAPTERS = [
     {
-        title: "Ch 1: Hello World & Compilation",
-        guide: "ArrowLang programs execute with maximum determinism and zero runtime abstraction overhead. Every standalone application requires a defined entry point where execution commences. The compiler optimizes standard outputs at compile time, leveraging native code generation through Cranelift and C23 backends.\n\nThe 'println!' macro acts as a foundational compile-time formatted print utility. It evaluates formatting arguments statically, guaranteeing type safety and eliminating runtime formatting injection vulnerabilities common in interpreted languages.",
+        title: "Ch 1: Hello World & Systems Compilation",
+        guide: "Welcome to ArrowLang, a statically typed, compiled systems programming language engineered for uncompromising performance, deterministic memory safety, and native hardware compilation. In this foundational chapter, we examine the structural anatomy of an ArrowLang application, the compilation pipeline from source IR to native machine code via Cranelift and C23 backends, and the mechanics of compile-time macro expansion.\n\n1.1 Anatomy of an Entry Point\nEvery standalone executable ArrowLang binary requires a defined entry point: `func main()`. Unlike dynamic scripting languages that perform runtime symbol resolution, ArrowLang resolves all functions and types statically at compile time. The compiler performs strict signature verification, ensuring zero runtime type mismatch overhead.\n\n1.2 Compile-Time Macro Expansion (`println!`)\nThe `println!` construct is not a runtime variadic function; it is a compile-time macro. When the compiler encounters `println!(\"Hello, {name}\")`, it performs static format string verification and string interpolation unrolling during the semantic analysis phase. This eliminates runtime formatting injection vulnerabilities and string parsing overhead entirely.\n\n1.3 Mental Model & Memory Layout\nConsider how an ArrowLang program resides in memory during execution:\n[ Text Segment (Machine Instructions) ] -> [ Read-Only Data (Strings) ] -> [ Stack Frame (Local Variables) ]\nBecause ArrowLang bypasses runtime virtual machines and garbage collectors, execution commences immediately upon OS process loading with zero runtime warmup latency.",
         examples: [
             {
-                name: "1. Core Syntax",
+                name: "1. Core Syntax & Entry Point",
                 content: 'func main() {\n    println!("Hello, ArrowLang Systems!");\n}',
-                explanation: "Line 1: 'func main()' declares the mandatory program entry point.\nLine 2: 'println!' is a compile-time macro printing formatted output with a trailing newline."
+                explanation: "Line 1: 'func main()' declares the mandatory program entry point without parameters or return type.\nLine 2: 'println!' is a compile-time macro that evaluates and streams the string literal directly to standard output with a trailing newline character."
             },
             {
-                name: "2. Practical Pattern",
-                content: 'func greet(name: str) {\n    println!("Welcome, {name}");\n}\nfunc main() {\n    greet("Engineer");\n}',
-                explanation: "Line 1-3: Defines a helper function 'greet' taking a string parameter.\nLine 4-6: 'main' invokes 'greet', demonstrating modularity and string interpolation."
+                name: "2. Practical Modular Function Pattern",
+                content: 'func greet(name: str) {\n    println!("Welcome, {name}!");\n}\nfunc main() {\n    greet("Systems Engineer");\n}',
+                explanation: "Line 1-3: Declares a modular helper function 'greet' taking an immutable string parameter 'name'.\nLine 2: Uses compile-time string interpolation '{name}' to format the greeting.\nLine 4-6: 'main' invokes 'greet', demonstrating function invocation semantics and stack frame allocation."
             },
             {
-                name: "3. Edge Case / Performance",
+                name: "3. Edge Case & Scoped Startup",
                 content: 'func main() {\n    region r {\n        let msg = "Zero-overhead startup";\n        println!(msg);\n    }\n}',
-                explanation: "Line 1-5: Combines entry point with a lexical memory region for immediate deterministic cleanup upon scope exit."
+                explanation: "Line 1: Entry point initialization.\nLine 2: Opens a lexical memory region 'r' establishing a strict lifetime scope.\nLine 3: Binds an immutable string constant inside region 'r'.\nLine 4: Prints the message.\nLine 5: Region scope exits, triggering instant O(1) memory reclamation."
             }
         ],
-        pitfall: "Common Pitfall: Omitting parentheses or string quotation marks will cause a compile-time syntax error. Ensure all statements terminate with semicolons."
+        pitfall: "Common Compiler Diagnostics & Troubleshooting:\n1. Missing Semicolons: ArrowLang requires statement-terminating semicolons (;). Omitting them triggers error E0101: Expected `;` before statement.\n2. Undeclared Entry Point: Compiling a library module without `func main()` as an executable target triggers error E0302: Missing binary entry point."
     },
     {
         title: "Ch 2: Variables, Mutability & Pipes",
@@ -313,22 +313,20 @@ function initGlobalDelegation() {
 }
 
 function initTheme() {
+    const toggle = document.getElementById('theme-toggle');
     if (currentTheme === 'light') {
         document.documentElement.setAttribute('data-theme', 'light');
-        const toggle = document.getElementById('theme-toggle');
         if (toggle) toggle.textContent = '☀️';
     } else {
         document.documentElement.removeAttribute('data-theme');
-        const toggle = document.getElementById('theme-toggle');
         if (toggle) toggle.textContent = '🌙';
     }
-    const toggle = document.getElementById('theme-toggle');
     if (toggle) {
-        toggle.addEventListener('click', () => {
+        toggle.onclick = () => {
             currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
             localStorage.setItem('arrow_theme', currentTheme);
             initTheme();
-        });
+        };
     }
 }
 

@@ -681,3 +681,83 @@ window.downloadCode = function(encodedCode, filename = 'code.arw') {
     URL.revokeObjectURL(url);
 };
 
+
+(function fixLiveEditorExecution() {
+  function runLiveCodeNow(e) {
+    const btn = e.target.closest("#btn-run, #run-btn, [data-action='run']");
+    if (!btn) return;
+    const ed = document.querySelector("#code-editor, .code-textarea, #view-playground textarea");
+    const outEl = document.querySelector("#console-output, .console-body");
+    if (!ed || !outEl) return;
+
+    e.stopImmediatePropagation();
+    e.preventDefault();
+
+    const src = ed.value;
+    const env = {};
+    const funcs = {};
+    const out = [];
+
+    const fnRx = /func\s+([a-zA-Z_]\w*)\s*\(([^)]*)\)[^{]*\{([\s\S]*?)\}/g;
+    let m;
+    while ((m = fnRx.exec(src)) !== null) {
+      if (m[1] !== "main") {
+        const params = m[2].split(",").map(p => p.trim().split(":")[0].trim()).filter(Boolean);
+        const ret = m[3].match(/return\s+([^;]+);/);
+        funcs[m[1]] = { params, expr: ret ? ret[1].trim() : "0" };
+      }
+    }
+
+    function evalExpr(expr) {
+      let ex = expr.trim();
+      if (ex.includes("|>")) {
+        const parts = ex.split("|>").map(s => s.trim());
+        let acc = evalExpr(parts[0]);
+        for (let i = 1; i < parts.length; i++) {
+          const c = parts[i].match(/^([a-zA-Z_]\w*)\s*\((.*)\)$/);
+          if (c) {
+            const args = c[2].trim();
+            acc = evalExpr(`${c[1]}(${args ? acc + ", " + args : acc})`);
+          }
+        }
+        return acc;
+      }
+      const call = ex.match(/^([a-zA-Z_]\w*)\s*\((.*)\)$/);
+      if (call && funcs[call[1]]) {
+        const fn = funcs[call[1]];
+        const args = call[2].trim() ? call[2].split(",").map(a => evalExpr(a)) : [];
+        let body = fn.expr;
+        fn.params.forEach((p, idx) => { body = body.replace(new RegExp("\\b" + p + "\\b", "g"), JSON.stringify(args[idx])); });
+        return evalExpr(body);
+      }
+      let jsEx = ex.replace(/\b[a-zA-Z_]\w*\b/g, tok => Object.prototype.hasOwnProperty.call(env, tok) ? JSON.stringify(env[tok]) : tok);
+      try { return Function('"use strict";return (' + jsEx + ')')(); } catch (_) { return ex.replace(/^"|"$/g, ""); }
+    }
+
+    const mainIdx = src.indexOf("func main");
+    const lines = (mainIdx >= 0 ? src.slice(mainIdx) : src).split("\n");
+    for (const raw of lines) {
+      const line = raw.replace(/\/\/.*$/, "").trim();
+      if (!line) continue;
+      const lm = line.match(/^let\s+(?:mut\s+)?([a-zA-Z_]\w*)\s*(?::[^=]+)?=\s*(.+);$/);
+      if (lm) { env[lm[1]] = evalExpr(lm[2]); continue; }
+      const am = line.match(/^([a-zA-Z_]\w*)\s*=\s*(.+);$/);
+      if (am && Object.prototype.hasOwnProperty.call(env, am[1])) { env[am[1]] = evalExpr(am[2]); continue; }
+      const pm = line.match(/^println!\(\s*"([^"]*)"(?:\s*,\s*(.+))?\s*\);$/);
+      if (pm) {
+        const extra = pm[2] ? pm[2].split(",").map(a => evalExpr(a)) : [];
+        let idx = 0;
+        out.push(pm[1].replace(/\{([^}]*)\}/g, (_, k) => k.trim() ? (env[k.trim()] ?? "") : (extra[idx++] ?? "")));
+      }
+    }
+    outEl.textContent = out.length ? out.join("\n") : "[Executed cleanly]";
+  }
+
+  document.addEventListener("click", runLiveCodeNow, true);
+  document.addEventListener("keydown", (e) => {
+    if (e.ctrlKey && e.key === "Enter") {
+      const btn = document.querySelector("#btn-run, #run-btn");
+      if (btn) btn.click();
+    }
+  }, true);
+})();

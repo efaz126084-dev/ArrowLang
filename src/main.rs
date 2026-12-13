@@ -402,9 +402,11 @@ fn run(cli: Cli) -> Result<(), Box<dyn std::error::Error>> {
             arrowlang::fuzzer::fuzz(iterations, seed)?;
         }
         Command::EmitGpu { file, out } => emit_gpu_target(&file, out.as_deref())?,
+        Command::Playground { port } => arrowlang::playground::run_server(port)?,
     }
     Ok(())
 }
+
 
 fn template_main(template: &str) -> &'static str {
     // templates are natively lowerable ArrowLang programs (the native

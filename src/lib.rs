@@ -18,4 +18,6 @@ pub mod optimizer;
 pub mod ownership;
 pub mod parser;
 pub mod pkg;
+pub mod playground;
 pub mod runtime;
+

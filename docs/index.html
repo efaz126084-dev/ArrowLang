@@ -1,0 +1,99 @@
+﻿<!DOCTYPE html>
+<html lang="en" dir="ltr" class="notranslate" translate="no">
+<head>
+<meta charset="UTF-8">
+<title class="notranslate">ArrowLang Mastery Suite</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="notranslate" translate="no">
+<header class="top-bar notranslate" translate="no">
+<div class="brand"><span class="logo-mark notranslate">&gt;&gt;</span><h1 class="notranslate">ArrowLang</h1></div>
+<div class="top-nav-tabs mobile-tabs">
+<button class="tab-btn active" data-tab="book">Book</button>
+<button class="tab-btn" data-tab="playground">Playground</button>
+<button class="tab-btn" data-tab="tutor">Tutor & Quiz</button>
+</div>
+<div class="top-controls">
+<select id="lang-selector" class="lang-selector notranslate">
+<option value="en">English</option><option value="bn">বাংলা</option><option value="hi">हिन्दी</option><option value="es">Español</option><option value="ar">العربية</option>
+</select>
+<button id="theme-toggle" class="icon-btn">&#x1F319;</button>
+</div>
+</header>
+<main class="workspace notranslate" translate="no">
+<section class="pane pane-book active-mobile-pane" id="pane-book" translate="no">
+<div class="pane-header"><h2 class="notranslate">Book</h2><input type="text" id="book-search" placeholder="Search..."></div>
+<div class="book-nav" id="book-nav"></div>
+<div class="book-content" id="book-content"></div>
+</section>
+<section class="pane pane-playground" id="pane-playground" translate="no">
+<div class="pane-header playground-header">
+<div class="header-group">
+<h2 class="notranslate">IDE</h2>
+<select id="preset-selector" class="notranslate">
+<option value="hello">Hello</option><option value="memory_regions">Memory</option><option value="turbo_simd">SIMD</option><option value="async_http">Async</option><option value="baremetal_mmio">MMIO</option><option value="gpu_compute">GPU</option><option value="scientific_math">Math</option>
+</select>
+</div>
+<div class="header-group">
+<select id="mode-selector" class="notranslate">
+<option value="sandbox">Sandbox</option><option value="local">Local (8080)</option><option value="turbo">Turbo</option><option value="gpu">GPU</option><option value="verilog">Verilog</option>
+</select>
+<button id="btn-share" class="btn secondary">Share</button>
+<button id="btn-run" class="btn primary">Run</button>
+</div>
+</div>
+<div class="editor-container notranslate" translate="no" dir="ltr">
+<div class="line-numbers" id="line-numbers">1</div>
+<textarea id="code-editor" class="code-editor notranslate" translate="no" spellcheck="false" dir="ltr"></textarea>
+<pre id="highlight-layer" class="highlight-layer notranslate" translate="no" aria-hidden="true" dir="ltr"><code id="highlight-code"></code></pre>
+</div>
+<div class="visualizer-bar notranslate" translate="no">
+<div class="viz-item"><span class="logo-mark notranslate">&gt;&gt;</span> <strong id="viz-status">Ready</strong></div>
+<div class="viz-item"><span class="logo-mark notranslate">&gt;&gt;</span> <strong id="viz-time">0ms</strong></div>
+</div>
+<div class="console-panel notranslate" translate="no" dir="ltr">
+<div class="console-header"><span class="logo-mark notranslate">&gt;&gt;</span><button id="btn-clear-console" class="btn-text">Clear</button></div>
+<pre id="console-output" class="console-output notranslate" translate="no" dir="ltr"></pre>
+</div>
+</section>
+<section class="pane pane-tutor" id="pane-tutor" translate="no">
+<div class="pane-header right-tabs">
+<button class="right-tab-btn active" data-rtab="tutor">Tutor</button>
+<button class="right-tab-btn" data-rtab="quiz">Quiz</button>
+</div>
+<div class="right-content active" id="rc-tutor" translate="no">
+<div class="tutor-chat-box notranslate" id="tutor-chat" translate="no" dir="ltr">
+<div class="chat-message bot notranslate" translate="no"><p class="notranslate">Welcome to ArrowLang Tutor!</p></div>
+</div>
+<div class="tutor-quick-actions" translate="no">
+<button class="action-chip" data-action="explain">Explain</button>
+<button class="action-chip" data-action="bugs">Bugs</button>
+<button class="action-chip" data-action="turbo">Turbo</button>
+</div>
+<div class="tutor-input-area" translate="no">
+<input type="text" id="tutor-input" class="notranslate" placeholder="Ask...">
+<button id="tutor-send" class="btn primary">Send</button>
+</div>
+</div>
+<div class="right-content" id="rc-quiz" translate="no">
+<div class="quiz-container notranslate" id="quiz-container" translate="no">
+<div class="quiz-welcome">
+<h3 class="notranslate">Certification Quiz</h3>
+<p class="notranslate">Score >= 80% to pass.</p>
+<div class="quiz-selectors">
+<select id="quiz-chapter-select" class="notranslate">
+<option value="all">Full Exam (36 Qs)</option><option value="1">Ch 1</option><option value="2">Ch 2</option><option value="3">Ch 3</option><option value="4">Ch 4</option><option value="5">Ch 5</option><option value="6">Ch 6</option><option value="7">Ch 7</option><option value="8">Ch 8</option><option value="9">Ch 9</option><option value="10">Ch 10</option><option value="11">Ch 11</option><option value="12">Ch 12</option>
+</select>
+<button id="btn-start-quiz" class="btn primary">Start</button>
+</div>
+</div>
+<div class="quiz-quiz-body" id="quiz-body" style="display: none;"></div>
+<div class="quiz-cert-box" id="quiz-cert" style="display: none;"></div>
+</div>
+</div>
+</section>
+</main>
+<script src="quiz_data.js"></script><script src="tutor_kb.js"></script><script src="app.js"></script>
+</body>
+</html>
+

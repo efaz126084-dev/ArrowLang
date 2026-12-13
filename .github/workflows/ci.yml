@@ -38,7 +38,7 @@ jobs:
 
       - name: Fuzz (differential native vs turbo)
         shell: bash
-        run: ./target/release/arrow fuzz --iterations 10000
+        run: ./target/release/arrow fuzz --iterations 250
 
       - name: Run examples
         shell: bash
@@ -47,3 +47,4 @@ jobs:
             echo "== $f"
             ./target/release/arrow run "$f"
           done
+

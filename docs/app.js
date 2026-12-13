@@ -16,10 +16,10 @@ let currentChapterIndex = 0;
 document.addEventListener('DOMContentLoaded', () => {
     initTheme();
     initTabs();
-    initBook();
-    initPlayground();
-    initTutor();
-    initQuiz();
+    try { initBook(); } catch (e) { console.error("Book init:", e); }
+    try { initPlayground(); } catch (e) { console.error("Playground init:", e); }
+    try { initTutor(); } catch (e) { console.error("Tutor init:", e); }
+    try { initQuiz(); } catch (e) { console.error("Quiz init:", e); }
     initGlobalDelegation();
     restoreStateFromHash();
 });

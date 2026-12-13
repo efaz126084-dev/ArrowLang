@@ -1,19 +1,19 @@
 ﻿<!DOCTYPE html>
-<html lang="en" dir="ltr" class="notranslate" translate="no">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
-<title class="notranslate">ArrowLang — Systems Programming Language</title>
+<title>ArrowLang — Systems Programming Language</title>
 <link rel="stylesheet" href="style.css">
 </head>
-<body class="notranslate" translate="no">
-<header class="top-bar notranslate" translate="no">
+<body>
+<header class="top-bar">
 <div class="brand">
-<svg class="brand-emblem" width="24" height="24" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+<svg width="24" height="24" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
 <rect width="32" height="32" rx="6" fill="#21262D"/>
 <path d="M8 16H24M24 16L17 9M24 16L17 23" stroke="#58A6FF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
-<h1 class="notranslate">ArrowLang</h1>
-<span class="badge notranslate">v1.0.0</span>
+<h1>ArrowLang</h1>
+<span class="badge">v1.0.0</span>
 </div>
 <div class="top-nav-tabs mobile-tabs">
 <button class="tab-btn active" data-tab="overview">Overview</button>
@@ -23,35 +23,32 @@
 <button class="tab-btn" data-tab="tutor">Assistant</button>
 </div>
 <div class="top-controls">
-<select id="lang-selector" class="lang-selector notranslate" aria-label="Language Selector">
-<option value="en">English</option><option value="bn">বাংলা</option><option value="hi">हिन्दी</option><option value="es">Español</option><option value="ar">العربية</option>
-</select>
-<button id="theme-toggle" class="icon-btn notranslate" aria-label="Toggle Theme">🌙</button>
-<a href="https://github.com/rust-advancer/arrowlang" target="_blank" class="btn secondary notranslate" rel="noopener">GitHub</a>
+<button id="theme-toggle" class="icon-btn" aria-label="Toggle Theme">🌙</button>
+<a href="https://github.com/rust-advancer/arrowlang" target="_blank" class="btn secondary" rel="noopener">GitHub</a>
 </div>
 </header>
 
-<main class="workspace notranslate" translate="no">
+<main class="workspace">
 <!-- Overview View -->
-<section class="pane pane-overview active-mobile-pane" id="pane-overview" translate="no">
+<section class="pane pane-overview active-mobile-pane" id="pane-overview">
 <div class="hero-container">
 <div class="hero-left">
-<h2 class="notranslate">ArrowLang</h2>
-<p class="hero-sub notranslate">A statically typed, compiled systems language with pipe syntax, lexical memory regions, and native C23/Cranelift backends.</p>
+<h2>ArrowLang</h2>
+<p class="hero-sub">A statically typed, compiled systems language featuring pipe syntax, lexical memory regions, and native C23/Cranelift backends.</p>
 <div class="hero-cta">
 <button class="btn primary" data-action="switch-tab" data-tab="book">Get Started</button>
 <button class="btn secondary" data-action="switch-tab" data-tab="playground">Open Playground</button>
 <button class="btn secondary" data-action="switch-tab" data-tab="quiz">Take Quiz</button>
 </div>
-<div class="install-box notranslate" dir="ltr">
-<code id="install-cmd">arrow run hello.arw</code>
-<button class="btn secondary" id="copy-install-btn" onclick="navigator.clipboard.writeText('arrow run hello.arw')">Copy</button>
+<div class="install-box">
+<code>arrow run hello.arw</code>
+<button class="btn secondary" onclick="navigator.clipboard.writeText('arrow run hello.arw')">Copy</button>
 </div>
 </div>
-<div class="hero-right notranslate" dir="ltr">
+<div class="hero-right">
 <div class="code-card">
 <div class="code-card-header"><span>hello.arw</span><button class="btn primary" onclick="loadAndRunCode('func%20main%20()%20%7B%0A%20%20%20%20let%20nums%20%3D%20vec_range(1,%205)%3B%0A%20%20%20%20region%20r%20%7B%0A%20%20%20%20%20%20%20%20let%20sum%20%3D%20nums%20%7C%3E%20vec_sum()%3B%0A%20%20%20%20%20%20%20%20println!(sum)%3B%0A%20%20%20%20%7D%0A%7D')">Run this snippet ▶</button></div>
-<pre><code>func main () {
+<pre class="notranslate" translate="no" dir="ltr"><code class="notranslate" translate="no">func main () {
     let nums = vec_range(1, 5);
     region r {
         let sum = nums |> vec_sum();
@@ -63,37 +60,22 @@
 </div>
 
 <div class="grid-section">
-<div class="grid-card notranslate">
-<h3 class="notranslate">Cranelift & C23 Backends</h3>
-<p class="notranslate">Compiled natively via Cranelift JIT/AOT or optimized C23/GCC backend with zero runtime pause overhead.</p>
+<div class="grid-card">
+<h3>Cranelift & C23 Backends</h3>
+<p>Compiled natively via Cranelift JIT/AOT or optimized C23/GCC backend with zero runtime pause overhead.</p>
 </div>
-<div class="grid-card notranslate">
-<h3 class="notranslate">Lexical Memory Regions</h3>
-<p class="notranslate">Deterministic allocation and scope-based reclamation eliminating garbage collection pauses and data races.</p>
+<div class="grid-card">
+<h3>Lexical Memory Regions</h3>
+<p>Deterministic allocation and scope-based reclamation eliminating garbage collection pauses and data races.</p>
 </div>
-<div class="grid-card notranslate">
-<h3 class="notranslate">Native Metaprogramming</h3>
-<p class="notranslate">First-class compile-time invariants (@contract), SIMD vectorization (@soa), and tensor math (@autodiff, @gpu).</p>
+<div class="grid-card">
+<h3>Native Metaprogramming</h3>
+<p>First-class compile-time invariants (@contract), SIMD vectorization (@soa), and tensor math (@autodiff, @gpu).</p>
 </div>
-</div>
-
-<div class="benchmark-section">
-<h3 class="notranslate">Compiler Backend Comparison</h3>
-<table class="benchmark-table notranslate">
-<thead>
-<tr><th>Backend</th><th>Startup Latency</th><th>Throughput (Mops/s)</th><th>Memory Footprint</th></tr>
-</thead>
-<tbody>
-<tr><td>C++20 (-O3)</td><td>1.2 ms</td><td>420.5</td><td>4.2 MB</td></tr>
-<tr><td>Rust (-O)</td><td>1.8 ms</td><td>415.0</td><td>6.8 MB</td></tr>
-<tr><td>ArrowLang (--native)</td><td>0.9 ms</td><td>425.2</td><td>3.1 MB</td></tr>
-<tr><td>ArrowLang (--turbo)</td><td>0.6 ms</td><td>498.4</td><td>2.9 MB</td></tr>
-</tbody>
-</table>
 </div>
 
-<footer class="portal-footer notranslate">
-<p class="notranslate">ArrowLang v1.0.0 — Maintained by efaz125084-dev · MIT License</p>
+<footer class="portal-footer">
+<p>ArrowLang v1.0.0 — Maintained by efaz125084-dev · MIT License</p>
 <div class="footer-links">
 <a href="https://github.com/rust-advancer/arrowlang" target="_blank">GitHub Repository</a>
 <a href="https://github.com/rust-advancer/arrowlang/issues" target="_blank">Issues</a>
@@ -104,15 +86,15 @@
 </section>
 
 <!-- Book View -->
-<section class="pane pane-book" id="pane-book" translate="no">
+<section class="pane pane-book" id="pane-book">
 <div class="pane-header">
-<h2 class="notranslate">The Book</h2>
-<input type="text" id="book-search" placeholder="Search chapters..." class="notranslate">
+<h2>The Book</h2>
+<input type="text" id="book-search" placeholder="Search chapters..." style="background: var(--bg-card); color: var(--text-primary); border: 1px solid var(--border-color); padding: 6px 12px; border-radius: 6px; font-size: 13px;">
 </div>
-<div class="book-layout" style="display: flex; flex: 1; overflow: hidden;">
-<div class="book-nav" id="book-nav" style="width: 280px; border-right: 1px solid var(--border-color); overflow-y: auto; padding: 12px;"></div>
-<div class="book-content-wrapper" style="flex: 1; display: flex; flex-direction: column; overflow: hidden;">
-<div class="book-content" id="book-content" style="flex: 1; overflow-y: auto; padding: 24px;"></div>
+<div class="book-layout">
+<div class="book-nav" id="book-nav"></div>
+<div class="book-content-wrapper">
+<div class="book-content" id="book-content"></div>
 <div class="book-footer-nav" id="book-footer-nav" style="padding: 12px 24px; background: var(--bg-header); border-top: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;">
 <button id="book-prev" class="btn secondary">← Previous Chapter</button>
 <span id="book-pagination-status" style="font-size: 13px; color: var(--text-secondary);">Chapter 1 of 12</span>
@@ -123,13 +105,13 @@
 </section>
 
 <!-- Playground View -->
-<section class="pane pane-playground" id="pane-playground" translate="no">
+<section class="pane pane-playground" id="pane-playground">
 <div class="pane-header playground-header">
 <div class="header-group">
-<h2 class="notranslate">Playground</h2>
+<h2>Playground</h2>
 <div class="preset-group" style="display: flex; gap: 8px; align-items: center;">
 <label style="font-size: 12px; color: var(--text-secondary);">Preset:</label>
-<select id="preset-selector" class="notranslate">
+<select id="preset-selector" style="background: var(--bg-card); color: var(--text-primary); border: 1px solid var(--border-color); padding: 6px; border-radius: 6px; font-size: 13px;">
 <option value="hello">Hello</option>
 <option value="memory_regions">Memory Regions</option>
 <option value="turbo_simd">Turbo SIMD</option>
@@ -143,7 +125,7 @@
 <div class="header-group">
 <div class="mode-group" style="display: flex; gap: 8px; align-items: center;">
 <label style="font-size: 12px; color: var(--text-secondary);">Engine Mode:</label>
-<select id="mode-selector" class="notranslate">
+<select id="mode-selector" style="background: var(--bg-card); color: var(--text-primary); border: 1px solid var(--border-color); padding: 6px; border-radius: 6px; font-size: 13px;">
 <option value="sandbox">Sandbox (Cranelift)</option>
 <option value="local">Local Daemon (8080)</option>
 <option value="turbo">Turbo (--turbo C23)</option>
@@ -155,37 +137,37 @@
 <button id="btn-run" class="btn primary">Run Code (Ctrl+Enter)</button>
 </div>
 </div>
-<div class="editor-container notranslate" translate="no" dir="ltr">
+<div class="editor-container" dir="ltr">
 <div class="line-numbers" id="line-numbers">1</div>
 <textarea id="code-editor" class="code-editor notranslate" translate="no" spellcheck="false" dir="ltr" aria-label="ArrowLang Code Editor"></textarea>
-<pre id="highlight-layer" class="highlight-layer notranslate" translate="no" aria-hidden="true" dir="ltr"><code id="highlight-code"></code></pre>
+<pre id="highlight-layer" class="highlight-layer notranslate" translate="no" aria-hidden="true" dir="ltr"><code id="highlight-code" class="notranslate" translate="no"></code></pre>
 </div>
-<div class="visualizer-bar notranslate" translate="no">
+<div class="visualizer-bar">
 <div class="viz-item"><span>Status:</span> <strong id="viz-status">Ready</strong></div>
 <div class="viz-item"><span>Execution Latency:</span> <strong id="viz-time">0ms</strong></div>
 <div class="viz-item"><span>Memory Mode:</span> <strong>Lexical Regions</strong></div>
 </div>
-<div class="code-breakdown-panel" id="code-breakdown" translate="no">
-<div class="breakdown-header notranslate">Code Breakdown & Structural Analysis</div>
-<div class="breakdown-body notranslate" id="breakdown-text">Select or type code to inspect structural analysis.</div>
+<div class="code-breakdown-panel" id="code-breakdown">
+<div class="breakdown-header">Code Breakdown & Structural Analysis</div>
+<div class="breakdown-body" id="breakdown-text">Select or type code to inspect structural analysis.</div>
 </div>
-<div class="console-panel notranslate" translate="no" dir="ltr">
+<div class="console-panel" dir="ltr">
 <div class="console-header"><span>Console Output</span><button id="btn-clear-console" class="btn-text">Clear Console</button></div>
 <pre id="console-output" class="console-output notranslate" translate="no" dir="ltr"></pre>
 </div>
 </section>
 
 <!-- Quiz View -->
-<section class="pane pane-quiz" id="pane-quiz" translate="no">
+<section class="pane pane-quiz" id="pane-quiz">
 <div class="pane-header">
-<h2 class="notranslate">Quiz</h2>
+<h2>Quiz</h2>
 </div>
-<div class="quiz-container notranslate" id="quiz-container" translate="no">
+<div class="quiz-container" id="quiz-container">
 <div class="quiz-welcome">
-<h3 class="notranslate">Language Proficiency Quiz</h3>
-<p class="notranslate">Test your knowledge of ArrowLang syntax, memory regions, metaprogramming, and hardware compilation targets. Score >= 80% to generate a completion certificate.</p>
+<h3>Language Proficiency Quiz</h3>
+<p>Test your knowledge of ArrowLang syntax, memory regions, metaprogramming, and hardware compilation targets. Score >= 80% to generate a completion certificate.</p>
 <div class="quiz-selectors">
-<select id="quiz-chapter-select" class="notranslate">
+<select id="quiz-chapter-select" style="background: var(--bg-card); color: var(--text-primary); border: 1px solid var(--border-color); padding: 8px 12px; border-radius: 6px; font-size: 13px;">
 <option value="all">Full Comprehensive Exam (36 Questions)</option>
 <option value="1">Chapter 1: Hello World & Compilation</option>
 <option value="2">Chapter 2: Variables, Mutability & Pipes</option>
@@ -209,25 +191,24 @@
 </section>
 
 <!-- Assistant View -->
-<section class="pane pane-tutor" id="pane-tutor" translate="no">
+<section class="pane pane-tutor" id="pane-tutor">
 <div class="pane-header">
-<h2 class="notranslate">Reference Assistant</h2>
+<h2>Reference Assistant</h2>
 </div>
-<div class="right-content active" id="rc-tutor" translate="no" style="display:flex; flex:1; flex-direction:column; overflow:hidden;">
-<div class="tutor-chat-box notranslate" id="tutor-chat" translate="no" dir="ltr">
-<div class="chat-message bot notranslate" translate="no">
-<p class="notranslate">ArrowLang Reference Assistant. Ask about syntax, lexical regions, --turbo SIMD, @gpu, or request translations in Bengali (বাংলা), Hindi (हिन्दी), Spanish (Español), or Arabic (العربية).</p>
+<div class="right-content active" id="rc-tutor" style="display:flex; flex:1; flex-direction:column; overflow:hidden;">
+<div class="tutor-chat-box" id="tutor-chat" dir="ltr">
+<div class="chat-message bot">
+<p>Ask about ArrowLang syntax, lexical regions, --turbo SIMD, @gpu, pipes, or request an explanation of your current code.</p>
 </div>
 </div>
-<div class="tutor-quick-actions" translate="no">
+<div class="tutor-quick-actions">
 <button class="action-chip" data-action="explain">Explain current code</button>
 <button class="action-chip" data-action="regions">How do regions work?</button>
 <button class="action-chip" data-action="gpu">Show @gpu kernel</button>
-<button class="action-chip" data-action="bengali">বাংলায় বোঝাও</button>
-<button class="action-chip" data-action="hindi">हिन्दी में समझाएं</button>
+<button class="action-chip" data-action="pipes">Explain pipe operator</button>
 </div>
-<div class="tutor-input-area" translate="no">
-<textarea id="tutor-input" class="notranslate" placeholder="Ask Reference Assistant (Press Enter to submit)..." rows="2" aria-label="Assistant Input"></textarea>
+<div class="tutor-input-area">
+<textarea id="tutor-input" placeholder="Ask Reference Assistant (Press Enter to submit)..." rows="2" aria-label="Assistant Input"></textarea>
 <button id="tutor-send" class="btn primary">Send</button>
 </div>
 </div>

@@ -1,52 +1,66 @@
-/* ArrowLang Mastery Quiz & Certification Questions */
-window.QUIZ_DATA = {
+﻿window.QUIZ_DATA = {
     "1": [
-        { question: "What command compiles and runs an ArrowLang file natively?", options: ["arrow build", "arrow run file.arw", "cargo run", "gcc main.c"], correct: 1, explanation: "CLI command 'arrow run' invokes frontend and Cranelift backend." },
-        { question: "Which keyword defines a main entry point function?", options: ["fn main()", "func main()", "def main()", "function main()"], correct: 1, explanation: "ArrowLang uses 'func main()'." },
-        { question: "What macro prints values to standard output?", options: ["print!()", "println!()", "console.log()", "fmt::print()"], correct: 1, explanation: "'println!()' macro handles formatted output." }
+        { question: "What keyword defines the main entry point function in ArrowLang?", options: ["fn main()", "func main()", "def main()", "main()"], correct: 1, explanation: "ArrowLang uses 'func main()' as the standard program entry point." },
+        { question: "Which macro outputs formatted text to standard output with a newline?", options: ["print!()", "println!()", "console.log()", "fmt::print()"], correct: 1, explanation: "println!() is the built-in macro for stdout printing." },
+        { question: "How are inline comments written in ArrowLang?", options: ["# comment", "// comment", "/* comment */", "-- comment"], correct: 1, explanation: "ArrowLang uses C-style double-slash '//' for line comments." }
     ],
     "2": [
-        { question: "What does the pipe operator `|>` accomplish?", options: ["Bitwise OR", "Passes left expression as argument to right function", "Network redirection", "Thread spawn"], correct: 1, explanation: "Pipe operator '|>' enables functional chaining." },
-        { question: "How do you declare a mutable variable?", options: ["var x = 10;", "let mut x = 10;", "mutable x = 10;", "mut x = 10;"], correct: 1, explanation: "'let mut' permits variable mutation." }
+        { question: "What is the purpose of the pipe operator `|>`?", options: ["Bitwise OR", "Passes left-hand expression as first argument to right function", "Network socket redirection", "Thread spawning"], correct: 1, explanation: "The pipe operator '|>' chains functional data transformations." },
+        { question: "How do you declare a mutable variable binding?", options: ["var x = 10;", "let mut x = 10;", "mutable x = 10;", "mut x = 10;"], correct: 1, explanation: "'let mut' explicitly permits subsequent variable mutation." },
+        { question: "What happens when you reassign an immutable `let` binding without `mut`?", options: ["It mutates silently", "A compile-time error is triggered", "A runtime panic occurs", "Undefined behavior"], correct: 1, explanation: "Immutability is enforced at compile time." }
     ],
     "3": [
-        { question: "How do you define a custom data structure?", options: ["class Point", "struct Point", "type Point", "record Point"], correct: 1, explanation: "'struct' keyword defines typed data containers." },
-        { question: "Which keyword handles exhaustive pattern matching?", options: ["switch", "match", "case", "select"], correct: 1, explanation: "'match' construct ensures compile-time exhaustiveness." }
+        { question: "Which keyword defines a custom structured data record?", options: ["class", "struct", "type", "record"], correct: 1, explanation: "'struct' defines statically typed data containers." },
+        { question: "How do you access fields of a struct instance `p`?", options: ["p->x", "p.x", "p[x]", "p::x"], correct: 1, explanation: "ArrowLang uses dot notation 'p.x' for zero-overhead field access." },
+        { question: "Which construct handles pattern matching exhaustively?", options: ["switch", "match", "case", "select"], correct: 1, explanation: "The 'match' expression ensures all possible variants are handled." }
     ],
     "4": [
-        { question: "What mechanism provides deterministic memory management without GC?", options: ["Reference counting and lexical regions", "Manual free()", "Global Arena", "Tracing GC"], correct: 0, explanation: "Lexical regions reclaim memory at scope exit without GC pauses." },
-        { question: "Lexical regions are defined using which block syntax?", options: ["block r { }", "region r { }", "scope r { }", "lifetime r { }"], correct: 1, explanation: "'region r { ... }' scopes temporary allocations securely." }
+        { question: "What mechanism provides deterministic memory management without garbage collection?", options: ["Reference counting and lexical memory regions", "Manual free() calls", "Global arena allocator", "Tracing garbage collector"], correct: 0, explanation: "Lexical regions reclaim memory deterministically at scope exit." },
+        { question: "How are lexical memory regions scoped in code?", options: ["scope r { }", "region r { }", "lifetime r { }", "block r { }"], correct: 1, explanation: "'region r { ... }' bounds temporary allocations securely." },
+        { question: "What is a common pitfall when using lexical regions?", options: ["Returning inner region references to outer scopes", "Allocating too fast", "Using too many threads", "Integer overflow"], correct: 0, explanation: "Pointers allocated inside a region cannot outlive that region scope." }
     ],
     "5": [
-        { question: "Which annotation enforces compile-time invariant contracts?", options: ["@verify", "@contract", "@assert", "@check"], correct: 1, explanation: "@contract(expression) verifies preconditions at compile time." }
+        { question: "Which annotation verifies mathematical and logical invariants at compile time?", options: ["@verify", "@contract", "@assert", "@check"], correct: 1, explanation: "@contract(expression) enforces preconditions before code emission." },
+        { question: "What happens if a `@contract` precondition fails during compilation?", options: ["A runtime warning is logged", "Compilation fails with an error", "Code is optimized out", "Undefined behavior"], correct: 1, explanation: "Contract violations are compile-time errors." }
     ],
     "6": [
-        { question: "What backend does `--turbo` invoke?", options: ["C23 portable emission + GCC -O3 -flto", "LLVM bytecode", "Wasmtime JIT", "Python interpreter"], correct: 0, explanation: "--turbo emits C23 and compiles via GCC with optimization." },
-        { question: "Which annotation transforms struct memory layout into Structure-of-Arrays?", options: ["@vector", "@soa", "@simd", "@parallel"], correct: 1, explanation: "@soa reorganizes structs into contiguous arrays for SIMD." }
+        { question: "What backend does the `--turbo` compilation flag invoke?", options: ["C23 portable source emission + optimized GCC -O3", "LLVM bytecode", "Wasmtime JIT", "Python interpreter"], correct: 0, explanation: "--turbo emits C23 and compiles via GCC with full vectorization." },
+        { question: "Which annotation transforms struct memory layout into Structure-of-Arrays?", options: ["@vector", "@soa", "@simd", "@parallel"], correct: 1, explanation: "@soa reorganizes struct fields into contiguous arrays for SIMD units." }
     ],
     "7": [
-        { question: "What does `@autodiff` automatically generate?", options: ["Unit tests", "Gradient/derivative functions", "GPU shaders", "JSON schema"], correct: 1, explanation: "@autodiff produces exact derivative functions." }
+        { question: "What does `@autodiff` automatically generate?", options: ["Unit tests", "Exact derivative and gradient functions", "GPU shaders", "JSON validation schemas"], correct: 1, explanation: "@autodiff produces derivative functions for scientific computing." }
     ],
     "8": [
-        { question: "What kernels are emitted for `@gpu` functions?", options: ["CUDA (.cu) and OpenCL (.cl)", "DirectX shaders", "Vulkan SPIR-V", "Metal MSL"], correct: 0, explanation: "@gpu generates native CUDA and OpenCL compute kernels." }
+        { question: "What hardware compute kernels are emitted for `@gpu` functions?", options: ["CUDA (.cu) and OpenCL (.cl)", "DirectX shaders", "Vulkan SPIR-V", "Metal MSL"], correct: 0, explanation: "@gpu generates native CUDA and OpenCL compute kernels." }
     ],
     "9": [
-        { question: "What architectural feature powers ArrowNet async networking?", options: ["Supervised actor worker pools", "Single-threaded callbacks", "Blocking sockets", "OS threads"], correct: 0, explanation: "ArrowNet provides async networking backed by actor workers." }
+        { question: "What architecture powers ArrowNet asynchronous networking?", options: ["Supervised actor worker pools", "Single-threaded callbacks", "Blocking sockets", "OS threads per connection"], correct: 0, explanation: "ArrowNet provides high-throughput async networking via actor workers." }
     ],
     "10": [
-        { question: "What hardware targets can ArrowLang emit directly?", options: ["Synthesizable Verilog RTL and bare-metal MMIO", "Java Bytecode", ".NET CLR", "JVM class files"], correct: 0, explanation: "ArrowLang supports Verilog hardware synthesis and MMIO." }
+        { question: "What hardware targets can ArrowLang emit directly besides CPU binaries?", options: ["Synthesizable Verilog RTL and bare-metal MMIO", "Java Bytecode", ".NET CLR", "JVM class files"], correct: 0, explanation: "ArrowLang supports Verilog hardware synthesis for FPGAs and MMIO." }
     ],
     "11": [
-        { question: "What does the differential fuzzer (`arrow fuzz`) compare?", options: ["Native Cranelift backend vs --turbo C23 backend", "Debug vs Release builds", "Windows vs Linux", "Rust vs C"], correct: 0, explanation: "Differential fuzzing ensures semantic equivalence between compiler backends." }
+        { question: "What does the differential fuzzer (`arrow fuzz`) compare?", options: ["Native Cranelift execution against --turbo C23 output", "Debug vs Release builds", "Windows vs Linux execution", "Rust vs C performance"], correct: 0, explanation: "Differential fuzzing verifies semantic equivalence across compiler backends." }
     ],
     "12": [
-        { question: "What cryptographic primitives are built into ArrowLang Ch 12?", options: ["Post-quantum lattice encryption and ZK-SNARKs", "MD5 hashing", "ROT13 cipher", "DES encryption"], correct: 0, explanation: "Chapter 12 covers post-quantum cryptography and zero-knowledge proofs." }
+        { question: "What cryptographic primitives are implemented in Chapter 12?", options: ["Post-quantum lattice encryption and zero-knowledge proofs", "MD5 hashing", "ROT13 cipher", "DES encryption"], correct: 0, explanation: "Chapter 12 covers post-quantum cryptography and ZK-SNARKs." }
     ],
-    "all": [
-        { question: "1. Entry function signature?", options: ["fn main()", "func main()", "def main()", "main()"], correct: 1, explanation: "ArrowLang uses 'func main()'." },
-        { question: "2. Memory management?", options: ["Lexical regions and deterministic lifetimes", "Manual delete", "Reference cycles", "Tracing GC"], correct: 0, explanation: "Lexical regions reclaim memory deterministically." },
-        { question: "3. Pipe operator?", options: ["Functional data flow transformation", "Logical XOR", "Bit shift", "File redirection"], correct: 0, explanation: "Pipe operator chains data transformations." },
-        { question: "4. --turbo backend?", options: ["C23 portable source + optimized GCC binary", "Assembly", "WebAssembly", "LLVM IR"], correct: 0, explanation: "--turbo emits C23 and compiles via GCC -O3." }
-    ]
+    "all": []
 };
+
+// Populate 'all' with combined questions from chapters 1-12
+window.QUIZ_DATA["all"] = [
+    ...window.QUIZ_DATA["1"],
+    ...window.QUIZ_DATA["2"],
+    ...window.QUIZ_DATA["3"],
+    ...window.QUIZ_DATA["4"],
+    ...window.QUIZ_DATA["5"],
+    ...window.QUIZ_DATA["6"],
+    ...window.QUIZ_DATA["7"],
+    ...window.QUIZ_DATA["8"],
+    ...window.QUIZ_DATA["9"],
+    ...window.QUIZ_DATA["10"],
+    ...window.QUIZ_DATA["11"],
+    ...window.QUIZ_DATA["12"]
+];
 window.QUIZ_QUESTIONS = window.QUIZ_DATA;

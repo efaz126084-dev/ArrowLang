@@ -85,6 +85,7 @@ const CHAPTERS = [
 
 let currentLanguage = localStorage.getItem('arrow_lang') || 'en';
 let currentTheme = localStorage.getItem('arrow_theme') || 'dark';
+let currentChapterIndex = 0;
 
 document.addEventListener('DOMContentLoaded', () => {
     initTheme();
@@ -94,7 +95,32 @@ document.addEventListener('DOMContentLoaded', () => {
     initPlayground();
     initTutor();
     initQuiz();
+    initGlobalDelegation();
+    restoreStateFromHash();
 });
+
+function restoreStateFromHash() {
+    const hash = window.location.hash;
+    if (hash.includes('#tab=')) {
+        const tab = hash.split('#tab=')[1].split('&')[0];
+        if (tab) switchTab(tab, false);
+    }
+}
+
+function initGlobalDelegation() {
+    document.addEventListener('click', (e) => {
+        const target = e.target.closest('[data-action], [data-tab], [data-preset]');
+        if (!target) return;
+
+        if (target.dataset.tab) {
+            switchTab(target.dataset.tab, true);
+        } else if (target.dataset.action === 'switch-tab' && target.dataset.tab) {
+            switchTab(target.dataset.tab, true);
+        } else if (target.dataset.preset) {
+            loadPresetAndPlay(target.dataset.preset);
+        }
+    });
+}
 
 function initTheme() {
     if (currentTheme === 'light') {
@@ -130,7 +156,7 @@ function initLanguage() {
     });
 }
 
-function switchTab(tab) {
+function switchTab(tab, updateHash = true) {
     document.querySelectorAll('.tab-btn').forEach(b => {
         if (b.dataset.tab === tab) b.classList.add('active');
         else b.classList.remove('active');
@@ -138,12 +164,15 @@ function switchTab(tab) {
     document.querySelectorAll('.pane').forEach(p => p.classList.remove('active-mobile-pane'));
     const pane = document.getElementById(`pane-${tab}`);
     if (pane) pane.classList.add('active-mobile-pane');
+    if (updateHash) {
+        window.location.hash = `#tab=${tab}`;
+    }
 }
 
 function initTabs() {
     document.querySelectorAll('.tab-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-            switchTab(btn.dataset.tab);
+            switchTab(btn.dataset.tab, true);
         });
     });
 }

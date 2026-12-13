@@ -256,8 +256,8 @@ function loadChapter(idx) {
                 <div class="example-unit" style="margin-bottom: 32px; border-bottom: 1px solid var(--border-subtle); padding-bottom: 24px;">
                     <h4 style="font-size: 14px; color: var(--accent); text-transform: uppercase; margin-bottom: 12px;">Example ${eIdx + 1}: ${escapeHtml(ex.name)}</h4>
                     <pre style="position: relative;"><code class="notranslate" translate="no">${escapeHtml(ex.content)}</code><div class="code-actions" style="position: absolute; top: 12px; right: 12px; display: flex; gap: 8px;">
-                        <button class="load-run-btn" style="position: static;" onclick="loadAndRunCode(\`${encodeURIComponent(ex.content)}\`)">Load & Run ▶</button>
-                        <button class="btn secondary" style="padding: 4px 8px; font-size: 11px;" onclick="downloadCode(\`${encodeURIComponent(ex.content)}\`, 'example_${idx+1}_${eIdx+1}.arw')">Download .arw</button>
+                        <button class="load-run-btn" style="position: static;" onclick="loadAndRunCode('${encodeURIComponent(ex.content)}')">Load & Run ▶</button>
+                        <button class="btn secondary" style="padding: 4px 8px; font-size: 11px;" onclick="downloadCode('${encodeURIComponent(ex.content)}', 'example_${idx+1}_${eIdx+1}.arw')">Download .arw</button>
                     </div></pre>
                     <div class="explanation-box">
                         <strong>Line-by-line Explanation</strong>
@@ -268,7 +268,7 @@ function loadChapter(idx) {
         });
     } else {
         examplesHtml = `
-            <pre><code class="notranslate" translate="no">${escapeHtml(ch.content)}</code><button class="load-run-btn" onclick="loadAndRunCode(\`${encodeURIComponent(ch.content)}\`)">Load & Run ▶</button></pre>
+            <pre><code class="notranslate" translate="no">${escapeHtml(ch.content)}</code><button class="load-run-btn" onclick="loadAndRunCode('${encodeURIComponent(ch.content)}')">Load & Run ▶</button></pre>
             <div class="explanation-box"><strong>Explanation</strong><p>${escapeHtml(ch.explanation)}</p></div>
         `;
     }
@@ -442,7 +442,7 @@ function initTutor() {
             if (html.includes('```')) {
                 html = html.replace(/```(?:arrow)?\n([\s\S]*?)```/g, (match, code) => {
                     const escaped = escapeHtml(code.trim());
-                    return `<pre style="position:relative;"><code class="notranslate">${escaped}</code><button class="load-run-btn" style="position:absolute; top:8px; right:8px;" onclick="loadAndRunCode(\`${encodeURIComponent(code.trim())}\`)">Load & Run ▶</button></pre>`;
+                    return `<pre style="position:relative;"><code class="notranslate">${escaped}</code><button class="load-run-btn" style="position:absolute; top:8px; right:8px;" onclick="loadAndRunCode('${encodeURIComponent(code.trim())}')">Load & Run ▶</button></pre>`;
                 });
             } else {
                 html = `<p>${html.replace(/`(.*?)`/g, '<code>$1</code>')}</p>`;

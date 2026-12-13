@@ -249,10 +249,33 @@ function loadChapter(idx) {
     const statusEl = document.getElementById('book-pagination-status');
     if (!contentEl) return;
 
+    let examplesHtml = '';
+    if (ch.examples) {
+        ch.examples.forEach((ex, eIdx) => {
+            examplesHtml += `
+                <div class="example-unit" style="margin-bottom: 32px; border-bottom: 1px solid var(--border-subtle); padding-bottom: 24px;">
+                    <h4 style="font-size: 14px; color: var(--accent); text-transform: uppercase; margin-bottom: 12px;">Example ${eIdx + 1}: ${escapeHtml(ex.name)}</h4>
+                    <pre style="position: relative;"><code class="notranslate" translate="no">${escapeHtml(ex.content)}</code><div class="code-actions" style="position: absolute; top: 12px; right: 12px; display: flex; gap: 8px;">
+                        <button class="load-run-btn" style="position: static;" onclick="loadAndRunCode(\`${encodeURIComponent(ex.content)}\`)">Load & Run ▶</button>
+                        <button class="btn secondary" style="padding: 4px 8px; font-size: 11px;" onclick="downloadCode(\`${encodeURIComponent(ex.content)}\`, 'example_${idx+1}_${eIdx+1}.arw')">Download .arw</button>
+                    </div></pre>
+                    <div class="explanation-box">
+                        <strong>Line-by-line Explanation</strong>
+                        <p style="white-space: pre-line;">${escapeHtml(ex.explanation)}</p>
+                    </div>
+                </div>
+            `;
+        });
+    } else {
+        examplesHtml = `
+            <pre><code class="notranslate" translate="no">${escapeHtml(ch.content)}</code><button class="load-run-btn" onclick="loadAndRunCode(\`${encodeURIComponent(ch.content)}\`)">Load & Run ▶</button></pre>
+            <div class="explanation-box"><strong>Explanation</strong><p>${escapeHtml(ch.explanation)}</p></div>
+        `;
+    }
+
     contentEl.innerHTML = `
         <h3>${escapeHtml(ch.title)}</h3>
-        <pre><code class="notranslate" translate="no">${escapeHtml(ch.content)}</code><button class="load-run-btn" onclick="loadAndRunCode(\`${encodeURIComponent(ch.content)}\`)">Load & Run ▶</button></pre>
-        <div class="explanation-box"><strong>Explanation</strong><p>${escapeHtml(ch.explanation)}</p></div>
+        ${examplesHtml}
         <div class="pitfall-box"><strong>Common Pitfall</strong><p>${escapeHtml(ch.pitfall)}</p></div>
     `;
 
@@ -350,6 +373,15 @@ function initPlayground() {
             }
         });
     }
+
+    const btnDownloadArw = document.getElementById('btn-download-arw');
+    if (btnDownloadArw) {
+        btnDownloadArw.addEventListener('click', () => {
+            if (editor) {
+                window.downloadCode(encodeURIComponent(editor.value), 'playground.arw');
+            }
+        });
+    }
 }
 
 function updateLineNumbers(text) {
@@ -396,11 +428,30 @@ function initTutor() {
     const input = document.getElementById('tutor-input');
     const sendBtn = document.getElementById('tutor-send');
 
+    let activeTopic = null;
+
     function appendMsg(sender, text) {
         if (!chatBox) return;
         const div = document.createElement('div');
         div.className = `chat-message ${sender}`;
-        div.innerHTML = `<p>${escapeHtml(text)}</p>`;
+        
+        let html = '';
+        if (sender === 'bot') {
+            // Render with <code> tags and "Load & Run" buttons
+            html = text;
+            if (html.includes('```')) {
+                html = html.replace(/```(?:arrow)?\n([\s\S]*?)```/g, (match, code) => {
+                    const escaped = escapeHtml(code.trim());
+                    return `<pre style="position:relative;"><code class="notranslate">${escaped}</code><button class="load-run-btn" style="position:absolute; top:8px; right:8px;" onclick="loadAndRunCode(\`${encodeURIComponent(code.trim())}\`)">Load & Run ▶</button></pre>`;
+                });
+            } else {
+                html = `<p>${html.replace(/`(.*?)`/g, '<code>$1</code>')}</p>`;
+            }
+        } else {
+            html = `<p>${escapeHtml(text)}</p>`;
+        }
+        
+        div.innerHTML = html;
         chatBox.appendChild(div);
         chatBox.scrollTop = chatBox.scrollHeight;
     }
@@ -410,34 +461,61 @@ function initTutor() {
         const lower = q.toLowerCase();
         let reply = "I can help with ArrowLang syntax, lexical memory regions, --turbo SIMD, @gpu kernels, and code explanations. Try asking about 'regions', 'pipes', '@gpu', or click 'Explain current code'.";
 
-        if (lower.includes('explain current code') || lower.includes('explain this code')) {
+        if (lower.includes('explain') && (lower.includes('current code') || lower.includes('this code'))) {
             const editor = document.getElementById('code-editor');
             const code = editor ? editor.value.trim() : "";
             if (!code) {
-                reply = "The code editor is currently empty.";
+                reply = "The code editor is currently empty. Please type or load some code first!";
             } else {
-                let analysis = "Line-by-line explanation of your current code:\n";
+                let analysis = "<strong>Line-by-line Explanation:</strong><br>";
                 const lines = code.split('\n');
                 lines.forEach((line, idx) => {
                     const l = line.trim();
-                    if (l.startsWith('func ')) analysis += `\nLine ${idx+1} (${l}): Defines a function entry point.`;
-                    else if (l.includes('region ')) analysis += `\nLine ${idx+1} (${l}): Opens a deterministic lexical memory region scope.`;
-                    else if (l.includes('let ')) analysis += `\nLine ${idx+1} (${l}): Binds a variable immutably or mutably.`;
-                    else if (l.includes('|>')) analysis += `\nLine ${idx+1} (${l}): Pipes data through a functional transformation.`;
-                    else if (l.includes('println!')) analysis += `\nLine ${idx+1} (${l}): Prints formatted output to stdout.`;
-                    else if (l.startsWith('@')) analysis += `\nLine ${idx+1} (${l}): Compile-time annotation directive.`;
-                    else if (l) analysis += `\nLine ${idx+1} (${l}): Statement execution.`;
+                    if (!l) return;
+                    let desc = "Statement execution.";
+                    if (l.startsWith('func ')) desc = "Defines a function entry point.";
+                    else if (l.includes('region ')) desc = "Opens a deterministic lexical memory region scope.";
+                    else if (l.includes('let ')) desc = "Binds a variable immutably or mutably.";
+                    else if (l.includes('|&gt;') || l.includes('|>')) desc = "Pipes data through a functional transformation.";
+                    else if (l.includes('println!')) desc = "Prints formatted output to stdout.";
+                    else if (l.startsWith('@')) desc = "Compile-time annotation directive.";
+                    analysis += `<div style="margin-bottom:4px;"><code>Line ${idx+1}</code>: ${desc}</div>`;
                 });
                 reply = analysis;
             }
+        } else if (lower.includes('find bugs') || lower.includes('debug')) {
+             const editor = document.getElementById('code-editor');
+             const code = editor ? editor.value.trim() : "";
+             if (!code) {
+                 reply = "Load some code first so I can look for bugs!";
+             } else if (!code.includes('func main')) {
+                 reply = "<strong>Bug Found:</strong> Missing <code>func main()</code> entry point. Every ArrowLang program needs one.";
+             } else {
+                 reply = "Your code structure looks semantically valid for the ArrowLang backend. Ensure all <code>region</code> blocks are properly closed.";
+             }
+        } else if (lower.startsWith('write') || lower.includes('create') || lower.includes('show me')) {
+            if (lower.includes('hello')) {
+                reply = "Here is a Hello World example:\n```arrow\nfunc main() {\n    println!(\"Hello from ArrowLang!\");\n}\n```";
+            } else if (lower.includes('region')) {
+                reply = "Here is how you use lexical regions:\n```arrow\nfunc main() {\n    region r {\n        let x = 42;\n        println!(x);\n    }\n}\n```";
+            } else {
+                reply = "I can synthesize ArrowLang code for you. What specific feature (regions, pipes, @gpu) would you like to see?";
+            }
         } else if (typeof TUTOR_KB !== 'undefined') {
+            let found = false;
             for (const [key, val] of Object.entries(TUTOR_KB)) {
                 if (lower.includes(key)) {
                     reply = val;
+                    activeTopic = key;
+                    found = true;
                     break;
                 }
             }
+            if (!found && activeTopic && (lower.includes('tell me more') || lower.includes('elaborate') || lower.includes('more info'))) {
+                reply = `Elaborating on ${activeTopic}: ArrowLang optimizes this feature using the ${activeTopic === 'turbo' ? 'C23/GCC' : 'Cranelift'} backend for maximum performance.`;
+            }
         }
+        
         setTimeout(() => appendMsg('bot', reply), 150);
     }
 
@@ -591,3 +669,15 @@ function initQuiz() {
         quizBody.appendChild(submitBtn);
     });
 }
+
+window.downloadCode = function(encodedCode, filename = 'code.arw') {
+    const code = decodeURIComponent(encodedCode);
+    const blob = new Blob([code], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
+};
+

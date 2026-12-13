@@ -9,5 +9,7 @@
     "soa": "Structure-of-Arrays (`@soa`) transforms struct memory layouts into contiguous parallel arrays for cache-friendly SIMD vectorization.",
     "loop": "ArrowLang supports standard `for` and `while` loops alongside high-performance vector iterator methods like `vec_map` and `vec_filter`.",
     "func": "Functions are declared using `func name(param: type) -> return_type { ... }` with static type checking and zero runtime abstraction penalty.",
-    "বাংলা": "অ্যারোলাং (ArrowLang) একটি স্ট্যাটিক্যালি টাইপড সিস্টেম ল্যাঙ্গুয়েজ যা লেক্সিক্যাল রিজিয়ন ও পাইপ সিনট্যাক্স সমর্থন করে।"
+    "বাংলা": "অ্যারোলাং (ArrowLang) একটি স্ট্যাটিক্যালি টাইপড সিস্টেম ল্যাঙ্গুয়েজ যা লেক্সিক্যাল রিজিয়ন ও পাইপ সিনট্যাক্স সমর্থন করে।",
+    "explain": "I can analyze your code line-by-line to explain its structural behavior and memory safety characteristics.",
+    "bug": "I can help identify syntax errors and potential logical flaws in your ArrowLang code."
 };

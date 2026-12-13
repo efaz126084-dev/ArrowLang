@@ -1,7 +1,7 @@
-﻿:root {
-    --bg-base: #111318;
-    --bg-card: #181b22;
-    --bg-header: #1a1e27;
+:root {
+    --bg-base: #0d1117;
+    --bg-card: #161b22;
+    --bg-header: #010409;
     --bg-editor: #0d0f14;
     --border-color: #2a2f3a;
     --border-subtle: #212631;
@@ -15,15 +15,23 @@
 }
 
 [data-theme="light"] {
-    --bg-base: #f8fafc;
+    --bg-base: #ffffff;
     --bg-card: #ffffff;
-    --bg-header: #f1f5f9;
+    --bg-header: #f6f8fa;
     --bg-editor: #ffffff;
     --border-color: #e2e8f0;
     --border-subtle: #cbd5e1;
-    --text-primary: #0f172a;
-    --text-secondary: #64748b;
+    --text-primary: #1f2328;
+    --text-secondary: #656d76;
 }
+
+/* Force dark theme for code areas regardless of global theme */
+pre, .code-editor, .highlight-layer, .console-panel, .code-card, .line-numbers, .code-card-header, .console-header {
+    background-color: #0d1117 !important;
+    color: #c9d1d9 !important;
+}
+.line-numbers { border-right: 1px solid #30363d !important; }
+.code-card-header, .console-header { background-color: #161b22 !important; border-bottom: 1px solid #30363d !important; color: #8b949e !important; }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body { background: var(--bg-base); color: var(--text-primary); font-family: var(--font-sans); height: 100vh; display: flex; flex-direction: column; overflow: hidden; line-height: 1.65; }

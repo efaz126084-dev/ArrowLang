@@ -1,8 +1,8 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>ArrowLang — Systems Programming Language</title>
+<title>ArrowLang � Systems Programming Language</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -23,7 +23,7 @@
 <button class="tab-btn" data-tab="tutor">Assistant</button>
 </div>
 <div class="top-controls">
-<button id="theme-toggle" class="icon-btn" aria-label="Toggle Theme">🌙</button>
+<button id="theme-toggle" class="icon-btn" aria-label="Toggle Theme">??</button>
 <a href="https://github.com/rust-advancer/arrowlang" target="_blank" class="btn secondary" rel="noopener">GitHub</a>
 </div>
 </header>
@@ -36,9 +36,9 @@
 <h2>ArrowLang</h2>
 <p class="hero-sub">A statically typed, compiled systems language featuring pipe syntax, lexical memory regions, and native C23/Cranelift backends.</p>
 <div class="hero-cta">
-<button class="btn primary" data-action="switch-tab" data-tab="book">Get Started</button>
-<button class="btn secondary" data-action="switch-tab" data-tab="playground">Open Playground</button>
-<button class="btn secondary" data-action="switch-tab" data-tab="quiz">Take Quiz</button>
+    <button class="btn primary" data-action="switch-tab" data-tab="book">Get Started</button>
+    <a href="https://github.com/efaz125084-dev/ArrowLang/releases/latest" target="_blank" class="btn secondary" rel="noopener">Download CLI (v1.0.0)</a>
+    <button class="btn secondary" data-action="switch-tab" data-tab="playground">Open Playground</button>
 </div>
 <div class="install-box">
 <code>arrow run hello.arw</code>
@@ -47,7 +47,7 @@
 </div>
 <div class="hero-right">
 <div class="code-card">
-<div class="code-card-header"><span>hello.arw</span><button class="btn primary" onclick="loadAndRunCode('func%20main%20()%20%7B%0A%20%20%20%20let%20nums%20%3D%20vec_range(1,%205)%3B%0A%20%20%20%20region%20r%20%7B%0A%20%20%20%20%20%20%20%20let%20sum%20%3D%20nums%20%7C%3E%20vec_sum()%3B%0A%20%20%20%20%20%20%20%20println!(sum)%3B%0A%20%20%20%20%7D%0A%7D')">Run this snippet ▶</button></div>
+<div class="code-card-header"><span>hello.arw</span><button class="btn primary" onclick="loadAndRunCode('func%20main%20()%20%7B%0A%20%20%20%20let%20nums%20%3D%20vec_range(1,%205)%3B%0A%20%20%20%20region%20r%20%7B%0A%20%20%20%20%20%20%20%20let%20sum%20%3D%20nums%20%7C%3E%20vec_sum()%3B%0A%20%20%20%20%20%20%20%20println!(sum)%3B%0A%20%20%20%20%7D%0A%7D')">Run this snippet ?</button></div>
 <pre class="notranslate" translate="no" dir="ltr"><code class="notranslate" translate="no">func main () {
     let nums = vec_range(1, 5);
     region r {
@@ -75,7 +75,7 @@
 </div>
 
 <footer class="portal-footer">
-<p>ArrowLang v1.0.0 — Maintained by efaz125084-dev · MIT License</p>
+<p>ArrowLang v1.0.0 � Maintained by efaz125084-dev � MIT License</p>
 <div class="footer-links">
 <a href="https://github.com/rust-advancer/arrowlang" target="_blank">GitHub Repository</a>
 <a href="https://github.com/rust-advancer/arrowlang/issues" target="_blank">Issues</a>
@@ -96,9 +96,9 @@
 <div class="book-content-wrapper">
 <div class="book-content" id="book-content"></div>
 <div class="book-footer-nav" id="book-footer-nav" style="padding: 12px 24px; background: var(--bg-header); border-top: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;">
-<button id="book-prev" class="btn secondary">← Previous Chapter</button>
+<button id="book-prev" class="btn secondary">? Previous Chapter</button>
 <span id="book-pagination-status" style="font-size: 13px; color: var(--text-secondary);">Chapter 1 of 12</span>
-<button id="book-next" class="btn primary">Next Chapter →</button>
+<button id="book-next" class="btn primary">Next Chapter ?</button>
 </div>
 </div>
 </div>
@@ -133,6 +133,7 @@
 <option value="verilog">Verilog RTL Synthesis</option>
 </select>
 </div>
+<button id="btn-download-arw" class="btn secondary">Download .arw</button>
 <button id="btn-share" class="btn secondary">Share</button>
 <button id="btn-run" class="btn primary">Run Code (Ctrl+Enter)</button>
 </div>

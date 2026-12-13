@@ -1,12 +1,4 @@
 (function () {
-  function findAssistantEls() {
-    const view = document.querySelector("#tab-assistant, #view-assistant, .assistant-pane") || document;
-    const input = view.querySelector("#tutor-input, #chat-input, #assistant-input, textarea, input[type='text']");
-    const box = view.querySelector("#tutor-messages, #chat-messages, .chat-messages, .messages");
-    const ed = document.querySelector("#code-editor, #playground-editor, .code-textarea");
-    return { view, input, box, ed };
-  }
-
   function replyFor(q, edCode) {
     const low = q.toLowerCase();
     const isBn = /[\u0980-\u09FF]/.test(q);
@@ -21,7 +13,7 @@
     if (low.includes("explain") || low.includes("bug") || low.includes("fix") || low.includes("?????")) {
       const lines = (edCode || "").split("\n").map(l => l.trim()).filter(l => l && !l.startsWith("//"));
       const steps = lines.length ? lines.map((l, i) => `<strong>Line ${i+1}:</strong> <code>${l}</code>`).join("<br>") : "Open the Playground to inspect code.";
-      return { html: "<strong>Step-by-step explanation:</strong><br>" + steps, code: edCode };
+      return { html: "<strong>Step-by-step explanation of your code:</strong><br>" + steps, code: edCode };
     }
     if (low.includes("loop") || low.includes("while") || low.includes("???")) {
       return {
@@ -50,21 +42,27 @@
   }
 
   function sendMessage(overrideText) {
-    const { input, box, ed } = findAssistantEls();
-    if (!input || !box) return;
+    const pane = document.getElementById("pane-tutor");
+    const box = document.getElementById("tutor-chat");
+    if (!pane || !box) return;
+    const input = pane.querySelector("textarea, input[type='text']");
+    const ed = document.querySelector("#code-editor, #playground-editor, textarea:not(#pane-tutor textarea)");
+    if (!input) return;
+
     const q = (overrideText !== undefined ? overrideText : input.value).trim();
     if (!q) return;
     input.value = "";
 
     const u = document.createElement("div");
-    u.className = "msg user";
-    u.textContent = q;
+    u.className = "chat-message user";
+    u.innerHTML = `<p></p>`;
+    u.querySelector("p").textContent = q;
     box.appendChild(u);
 
     const res = replyFor(q, ed ? ed.value : "");
     const b = document.createElement("div");
-    b.className = "msg bot";
-    b.innerHTML = res.html;
+    b.className = "chat-message bot";
+    b.innerHTML = `<p>${res.html}</p>`;
 
     if (res.code) {
       const pre = document.createElement("pre");
@@ -75,12 +73,12 @@
 
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "btn btn-primary btn-sm";
+      btn.className = "btn primary";
       btn.style.marginTop = "6px";
       btn.textContent = "Load & Run in Playground";
       btn.onclick = () => {
         if (ed) { ed.value = res.code; ed.dispatchEvent(new Event("input")); }
-        const tab = document.querySelector("[data-tab='playground'], [data-view='playground']");
+        const tab = document.querySelector("[data-tab='playground']");
         if (tab) tab.click();
         const run = document.querySelector("#btn-run, #run-btn");
         if (run) run.click();
@@ -92,24 +90,21 @@
   }
 
   document.addEventListener("click", (e) => {
-    const btn = e.target.closest("button");
+    const btn = e.target.closest("#pane-tutor button");
     if (!btn) return;
-    const inAssistant = btn.closest("#tab-assistant, #view-assistant, .assistant-pane");
-    if (!inAssistant) return;
-
+    e.preventDefault();
+    e.stopImmediatePropagation();
     if (btn.classList.contains("chip") || btn.dataset.prompt || btn.dataset.q) {
-      e.preventDefault();
       sendMessage(btn.dataset.prompt || btn.dataset.q || btn.textContent);
-    } else if (/send|submit|ask/i.test(btn.textContent) || btn.type === "submit") {
-      e.preventDefault();
+    } else {
       sendMessage();
     }
   }, true);
 
   document.addEventListener("keydown", (e) => {
-    const inAssistant = e.target.closest("#tab-assistant, #view-assistant, .assistant-pane");
-    if (inAssistant && e.key === "Enter" && !e.shiftKey) {
+    if (e.target.closest("#pane-tutor") && e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
+      e.stopImmediatePropagation();
       sendMessage();
     }
   }, true);

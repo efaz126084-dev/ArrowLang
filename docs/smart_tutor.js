@@ -1,4 +1,12 @@
 (function () {
+  function findAssistantEls() {
+    const view = document.querySelector("#tab-assistant, #view-assistant, .assistant-pane") || document;
+    const input = view.querySelector("#tutor-input, #chat-input, #assistant-input, textarea, input[type='text']");
+    const box = view.querySelector("#tutor-messages, #chat-messages, .chat-messages, .messages");
+    const ed = document.querySelector("#code-editor, #playground-editor, .code-textarea");
+    return { view, input, box, ed };
+  }
+
   function replyFor(q, edCode) {
     const low = q.toLowerCase();
     const isBn = /[\u0980-\u09FF]/.test(q);
@@ -11,9 +19,9 @@
       };
     }
     if (low.includes("explain") || low.includes("bug") || low.includes("fix") || low.includes("?????")) {
-      const lines = edCode.split("\n").map(l => l.trim()).filter(l => l && !l.startsWith("//"));
-      const steps = lines.map((l, i) => `<strong>Line ${i+1}:</strong> <code>${l}</code>`).join("<br>");
-      return { html: "<strong>Step-by-step explanation of your editor code:</strong><br>" + steps, code: edCode };
+      const lines = (edCode || "").split("\n").map(l => l.trim()).filter(l => l && !l.startsWith("//"));
+      const steps = lines.length ? lines.map((l, i) => `<strong>Line ${i+1}:</strong> <code>${l}</code>`).join("<br>") : "Open the Playground to inspect code.";
+      return { html: "<strong>Step-by-step explanation:</strong><br>" + steps, code: edCode };
     }
     if (low.includes("loop") || low.includes("while") || low.includes("???")) {
       return {
@@ -23,7 +31,7 @@
     }
     if (low.includes("pipe") || low.includes("|>") || low.includes("????")) {
       return {
-        html: "<strong>Pipe Operator (<code>|&gt;</code>):</strong><br>Sends the left value directly into the next function.",
+        html: "<strong>Pipe Operator (<code>|&gt;</code>):</strong><br>Passes the left value directly into the next function.",
         code: "func double(x: i64) -> i64 { return x * 2; }\nfunc main() {\n    println!(\"Result = {}\", 12 |> double());\n}"
       };
     }
@@ -41,59 +49,68 @@
     };
   }
 
-  window.addEventListener("load", () => {
-    const input = document.querySelector("#tutor-input, #chat-input, aside textarea, #tab-assistant textarea, #tab-assistant input[type='text']");
-    const sendBtn = document.querySelector("#tutor-send, #btn-send-chat, #tab-assistant button[type='submit']");
-    const box = document.querySelector("#tutor-messages, #chat-messages");
-    const ed = document.querySelector("#code-editor, textarea");
+  function sendMessage(overrideText) {
+    const { input, box, ed } = findAssistantEls();
     if (!input || !box) return;
+    const q = (overrideText !== undefined ? overrideText : input.value).trim();
+    if (!q) return;
+    input.value = "";
 
-    box.innerHTML = '<div class="msg bot"><strong>Hi! I am your ArrowLang Tutor.</strong><br>Ask me anything ? try <em>"Make a guessing game"</em>, <em>"Explain current code"</em>, or <em>"How do loops work?"</em></div>';
+    const u = document.createElement("div");
+    u.className = "msg user";
+    u.textContent = q;
+    box.appendChild(u);
 
-    function send(e) {
-      if (e) e.preventDefault();
-      const q = input.value.trim();
-      if (!q) return;
-      input.value = "";
+    const res = replyFor(q, ed ? ed.value : "");
+    const b = document.createElement("div");
+    b.className = "msg bot";
+    b.innerHTML = res.html;
 
-      const u = document.createElement("div");
-      u.className = "msg user";
-      u.textContent = q;
-      box.appendChild(u);
+    if (res.code) {
+      const pre = document.createElement("pre");
+      pre.className = "notranslate";
+      pre.setAttribute("translate", "no");
+      pre.textContent = res.code;
+      b.appendChild(pre);
 
-      const res = replyFor(q, ed ? ed.value : "");
-      const b = document.createElement("div");
-      b.className = "msg bot";
-      b.innerHTML = res.html;
-
-      if (res.code) {
-        const pre = document.createElement("pre");
-        pre.className = "notranslate";
-        pre.setAttribute("translate", "no");
-        pre.textContent = res.code;
-        b.appendChild(pre);
-
-        const btn = document.createElement("button");
-        btn.className = "btn btn-primary btn-sm";
-        btn.style.marginTop = "6px";
-        btn.textContent = "Load & Run in Playground";
-        btn.onclick = () => {
-          if (ed) { ed.value = res.code; ed.dispatchEvent(new Event("input")); }
-          const tab = document.querySelector("[data-tab='playground'], [data-view='playground']");
-          if (tab) tab.click();
-          const run = document.querySelector("#btn-run, #run-btn");
-          if (run) run.click();
-        };
-        b.appendChild(btn);
-      }
-      box.appendChild(b);
-      box.scrollTop = box.scrollHeight;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn btn-primary btn-sm";
+      btn.style.marginTop = "6px";
+      btn.textContent = "Load & Run in Playground";
+      btn.onclick = () => {
+        if (ed) { ed.value = res.code; ed.dispatchEvent(new Event("input")); }
+        const tab = document.querySelector("[data-tab='playground'], [data-view='playground']");
+        if (tab) tab.click();
+        const run = document.querySelector("#btn-run, #run-btn");
+        if (run) run.click();
+      };
+      b.appendChild(btn);
     }
+    box.appendChild(b);
+    box.scrollTop = box.scrollHeight;
+  }
 
-    if (sendBtn) sendBtn.onclick = send;
-    input.onkeydown = (e) => { if (e.key === "Enter" && !e.shiftKey) send(e); };
-    document.querySelectorAll(".chip, [data-prompt]").forEach(c => {
-      c.onclick = () => { input.value = c.dataset.prompt || c.dataset.q || c.textContent; send(); };
-    });
-  });
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest("button");
+    if (!btn) return;
+    const inAssistant = btn.closest("#tab-assistant, #view-assistant, .assistant-pane");
+    if (!inAssistant) return;
+
+    if (btn.classList.contains("chip") || btn.dataset.prompt || btn.dataset.q) {
+      e.preventDefault();
+      sendMessage(btn.dataset.prompt || btn.dataset.q || btn.textContent);
+    } else if (/send|submit|ask/i.test(btn.textContent) || btn.type === "submit") {
+      e.preventDefault();
+      sendMessage();
+    }
+  }, true);
+
+  document.addEventListener("keydown", (e) => {
+    const inAssistant = e.target.closest("#tab-assistant, #view-assistant, .assistant-pane");
+    if (inAssistant && e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
+  }, true);
 })();

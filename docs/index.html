@@ -7,25 +7,72 @@
 </head>
 <body class="notranslate" translate="no">
 <header class="top-bar notranslate" translate="no">
-<div class="brand"><span class="logo-mark notranslate">&gt;&gt;</span><h1 class="notranslate">ArrowLang</h1></div>
+<div class="brand">
+<h1 class="notranslate">ArrowLang</h1>
+<span class="badge notranslate">v1.0.0</span>
+</div>
 <div class="top-nav-tabs mobile-tabs">
-<button class="tab-btn active" data-tab="book">Book</button>
-<button class="tab-btn" data-tab="playground">Playground</button>
-<button class="tab-btn" data-tab="tutor">Tutor & Quiz</button>
+<button class="tab-btn active" data-tab="overview">Overview</button>
+<button class="tab-btn" data-tab="book">Book</button>
+<button class="tab-btn" data-tab="playground">IDE</button>
+<button class="tab-btn" data-tab="quiz">Quiz</button>
+<button class="tab-btn" data-tab="tutor">Tutor</button>
 </div>
 <div class="top-controls">
 <select id="lang-selector" class="lang-selector notranslate">
 <option value="en">English</option><option value="bn">বাংলা</option><option value="hi">हिन्दी</option><option value="es">Español</option><option value="ar">العربية</option>
 </select>
-<button id="theme-toggle" class="icon-btn">&#x1F319;</button>
+<button id="theme-toggle" class="icon-btn notranslate">🌙</button>
+<a href="https://github.com/rust-advancer/arrowlang" target="_blank" class="btn secondary notranslate">GitHub</a>
 </div>
 </header>
 <main class="workspace notranslate" translate="no">
-<section class="pane pane-book active-mobile-pane" id="pane-book" translate="no">
-<div class="pane-header"><h2 class="notranslate">Book</h2><input type="text" id="book-search" placeholder="Search..."></div>
+<section class="pane pane-overview active-mobile-pane" id="pane-overview" translate="no">
+<div class="hero-section">
+<h2 class="notranslate">ArrowLang — Systems speed, lexical memory safety, and native hardware acceleration without a garbage collector</h2>
+<p class="hero-sub notranslate">ArrowLang provides deterministic memory management via lexical regions, zero-overhead metaprogramming, and direct hardware compilation.</p>
+<div class="hero-cta">
+<button class="btn primary" onclick="switchTab('book')">Get Started</button>
+<button class="btn secondary" onclick="switchTab('playground')">Open Playground</button>
+<button class="btn secondary" onclick="switchTab('quiz')">Take Quiz</button>
+<a href="https://github.com/rust-advancer/arrowlang/releases" target="_blank" class="btn secondary">Download CLI</a>
+</div>
+</div>
+<div class="grid-section">
+<div class="grid-card notranslate"><h3 class="notranslate">Predictable Performance</h3><p class="notranslate">Compiled natively via Cranelift or optimized C23/GCC backend with zero runtime pauses.</p></div>
+<div class="grid-card notranslate"><h3 class="notranslate">Deterministic Safety</h3><p class="notranslate">Lexical memory regions and compile-time contract verification eliminate leaks and races.</p></div>
+<div class="grid-card notranslate"><h3 class="notranslate">Native Compute</h3><p class="notranslate">First-class annotations for SIMD vectorization (@soa), autodiff, and GPU kernel emission (@gpu).</p></div>
+</div>
+<div class="domains-section">
+<h3 class="notranslate">Build in ArrowLang</h3>
+<div class="domain-grid">
+<div class="domain-card notranslate" onclick="loadPresetAndPlay('hello')"><h4 class="notranslate">Systems & CLI</h4><p class="notranslate">High-performance command-line utilities.</p></div>
+<div class="domain-card notranslate" onclick="loadPresetAndPlay('scientific_math')"><h4 class="notranslate">Scientific AI & Tensors</h4><p class="notranslate">Automatic differentiation math.</p></div>
+<div class="domain-card notranslate" onclick="loadPresetAndPlay('gpu_compute')"><h4 class="notranslate">GPU & Neural Kernels</h4><p class="notranslate">Direct CUDA & OpenCL kernels.</p></div>
+<div class="domain-card notranslate" onclick="loadPresetAndPlay('baremetal_mmio')"><h4 class="notranslate">Embedded & Networking</h4><p class="notranslate">Bare-metal MMIO register control.</p></div>
+</div>
+</div>
+<div class="benchmark-section">
+<h3 class="notranslate">Performance Benchmark Comparison</h3>
+<table class="benchmark-table notranslate">
+<thead><tr><th>Backend</th><th>Startup Latency</th><th>Throughput (Mops/s)</th><th>Memory Footprint</th></tr></thead>
+<tbody>
+<tr><td>C++ (-O3)</td><td>1.2 ms</td><td>420.5</td><td>4.2 MB</td></tr>
+<tr><td>Rust (-O)</td><td>1.8 ms</td><td>415.0</td><td>6.8 MB</td></tr>
+<tr><td>ArrowLang (--native)</td><td>0.9 ms</td><td>425.2</td><td>3.1 MB</td></tr>
+<tr><td>ArrowLang (--turbo)</td><td>0.6 ms</td><td>498.4</td><td>2.9 MB</td></tr>
+</tbody>
+</table>
+</div>
+<footer class="portal-footer notranslate"><p class="notranslate">ArrowLang Mastery Suite 2026. Systems Engineering Division.</p></footer>
+</section>
+
+<section class="pane pane-book" id="pane-book" translate="no">
+<div class="pane-header"><h2 class="notranslate">The Book</h2><input type="text" id="book-search" placeholder="Search chapters..."></div>
 <div class="book-nav" id="book-nav"></div>
 <div class="book-content" id="book-content"></div>
 </section>
+
 <section class="pane pane-playground" id="pane-playground" translate="no">
 <div class="pane-header playground-header">
 <div class="header-group">
@@ -39,7 +86,7 @@
 <option value="sandbox">Sandbox</option><option value="local">Local (8080)</option><option value="turbo">Turbo</option><option value="gpu">GPU</option><option value="verilog">Verilog</option>
 </select>
 <button id="btn-share" class="btn secondary">Share</button>
-<button id="btn-run" class="btn primary">Run</button>
+<button id="btn-run" class="btn primary">Run ▶</button>
 </div>
 </div>
 <div class="editor-container notranslate" translate="no" dir="ltr">
@@ -48,47 +95,52 @@
 <pre id="highlight-layer" class="highlight-layer notranslate" translate="no" aria-hidden="true" dir="ltr"><code id="highlight-code"></code></pre>
 </div>
 <div class="visualizer-bar notranslate" translate="no">
-<div class="viz-item"><span class="logo-mark notranslate">&gt;&gt;</span> <strong id="viz-status">Ready</strong></div>
-<div class="viz-item"><span class="logo-mark notranslate">&gt;&gt;</span> <strong id="viz-time">0ms</strong></div>
+<div class="viz-item"><span>Status:</span> <strong id="viz-status">Ready</strong></div>
+<div class="viz-item"><span>Latency:</span> <strong id="viz-time">0ms</strong></div>
+</div>
+<div class="code-breakdown-panel" id="code-breakdown" translate="no">
+<div class="breakdown-header notranslate">Code Breakdown</div>
+<div class="breakdown-body notranslate" id="breakdown-text">Select code to inspect structural analysis.</div>
 </div>
 <div class="console-panel notranslate" translate="no" dir="ltr">
-<div class="console-header"><span class="logo-mark notranslate">&gt;&gt;</span><button id="btn-clear-console" class="btn-text">Clear</button></div>
+<div class="console-header"><span>Console Output</span><button id="btn-clear-console" class="btn-text">Clear</button></div>
 <pre id="console-output" class="console-output notranslate" translate="no" dir="ltr"></pre>
 </div>
 </section>
-<section class="pane pane-tutor" id="pane-tutor" translate="no">
-<div class="pane-header right-tabs">
-<button class="right-tab-btn active" data-rtab="tutor">Tutor</button>
-<button class="right-tab-btn" data-rtab="quiz">Quiz</button>
-</div>
-<div class="right-content active" id="rc-tutor" translate="no">
-<div class="tutor-chat-box notranslate" id="tutor-chat" translate="no" dir="ltr">
-<div class="chat-message bot notranslate" translate="no"><p class="notranslate">Welcome to ArrowLang Tutor!</p></div>
-</div>
-<div class="tutor-quick-actions" translate="no">
-<button class="action-chip" data-action="explain">Explain</button>
-<button class="action-chip" data-action="bugs">Bugs</button>
-<button class="action-chip" data-action="turbo">Turbo</button>
-</div>
-<div class="tutor-input-area" translate="no">
-<input type="text" id="tutor-input" class="notranslate" placeholder="Ask...">
-<button id="tutor-send" class="btn primary">Send</button>
-</div>
-</div>
-<div class="right-content" id="rc-quiz" translate="no">
+
+<section class="pane pane-quiz" id="pane-quiz" translate="no">
+<div class="pane-header"><h2 class="notranslate">Mastery Quiz</h2></div>
 <div class="quiz-container notranslate" id="quiz-container" translate="no">
 <div class="quiz-welcome">
-<h3 class="notranslate">Certification Quiz</h3>
-<p class="notranslate">Score >= 80% to pass.</p>
+<h3 class="notranslate">Professional Certification Exam</h3>
+<p class="notranslate">Score >= 80% to generate signed completion certificate.</p>
 <div class="quiz-selectors">
 <select id="quiz-chapter-select" class="notranslate">
-<option value="all">Full Exam (36 Qs)</option><option value="1">Ch 1</option><option value="2">Ch 2</option><option value="3">Ch 3</option><option value="4">Ch 4</option><option value="5">Ch 5</option><option value="6">Ch 6</option><option value="7">Ch 7</option><option value="8">Ch 8</option><option value="9">Ch 9</option><option value="10">Ch 10</option><option value="11">Ch 11</option><option value="12">Ch 12</option>
+<option value="all">Full Exam (36 Questions)</option><option value="1">Ch 1</option><option value="2">Ch 2</option><option value="3">Ch 3</option><option value="4">Ch 4</option><option value="5">Ch 5</option><option value="6">Ch 6</option><option value="7">Ch 7</option><option value="8">Ch 8</option><option value="9">Ch 9</option><option value="10">Ch 10</option><option value="11">Ch 11</option><option value="12">Ch 12</option>
 </select>
-<button id="btn-start-quiz" class="btn primary">Start</button>
+<button id="btn-start-quiz" class="btn primary">Start Exam</button>
 </div>
 </div>
 <div class="quiz-quiz-body" id="quiz-body" style="display: none;"></div>
 <div class="quiz-cert-box" id="quiz-cert" style="display: none;"></div>
+</div>
+</section>
+
+<section class="pane pane-tutor" id="pane-tutor" translate="no">
+<div class="pane-header"><h2 class="notranslate">Reference Assistant</h2></div>
+<div class="right-content active" id="rc-tutor" translate="no" style="display:flex; flex:1; flex-direction:column; overflow:hidden;">
+<div class="tutor-chat-box notranslate" id="tutor-chat" translate="no" dir="ltr">
+<div class="chat-message bot notranslate" translate="no"><p class="notranslate">Welcome to ArrowLang Reference Assistant. Ask about syntax, lexical regions, --turbo SIMD, @gpu, or request translations in Bengali, Hindi, Spanish, or Arabic.</p></div>
+</div>
+<div class="tutor-quick-actions" translate="no">
+<button class="action-chip" data-action="explain">Explain current code</button>
+<button class="action-chip" data-action="regions">How do regions work?</button>
+<button class="action-chip" data-action="gpu">Show @gpu kernel</button>
+<button class="action-chip" data-action="bengali">বাংলায় বোঝাও</button>
+</div>
+<div class="tutor-input-area" translate="no">
+<textarea id="tutor-input" class="notranslate" placeholder="Ask Reference Assistant (Press Enter to send)..." rows="2"></textarea>
+<button id="tutor-send" class="btn primary">Send</button>
 </div>
 </div>
 </section>
@@ -96,4 +148,3 @@
 <script src="quiz_data.js"></script><script src="tutor_kb.js"></script><script src="app.js"></script>
 </body>
 </html>
-

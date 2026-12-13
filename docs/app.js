@@ -348,7 +348,8 @@ function runArrowCode() {
     }, 120);
 }
 
-function initTutor() {
+function initTutor() { return;
+
     const chatBox = document.getElementById('tutor-chat');
     const input = document.getElementById('tutor-input');
     const sendBtn = document.getElementById('tutor-send');

@@ -1,417 +1,369 @@
 window.BOOK_CHAPTERS = [
   {
     "num": 1,
-    "title": "Ch 1: Installation, CLI & Hello World",
-    "summary": "Every ArrowLang program begins in `func main()`. The compiler produces standalone native binaries via Cranelift or C23 with zero garbage collection.",
-    "code": "func main() {\n    let lang = \"ArrowLang\";\n    println!(\"Hello from {lang}!\");\n}",
-    "explain": "1. Entry: Execution starts at `func main()` with zero runtime garbage collector.\n2. Safety: Every expression in `Ch 1` is statically type-checked.\n3. Output: `println!` writes formatted values directly to stdout.",
-    "guide": "Every ArrowLang program begins in `func main()`. The compiler produces standalone native binaries via Cranelift or C23 with zero garbage collection.\n\nThis chapter covers the syntax rules, memory guarantees, and practical usage patterns in ArrowLang without garbage-collection overhead.",
-    "pitfall": "Ensure every statement ends with ';' and variables match their declared types in Ch 1.",
+    "title": "Ch 1: Your Very First Program (Hello World)",
+    "guide": "Welcome to programming! You do not need to know any other language to learn ArrowLang.\n\nThink of a computer program like a cooking recipe: the computer reads your instructions from top to bottom, one line at a time. Every ArrowLang program starts inside a block called `func main() { ... }`.",
+    "pitfall": "Beginner Tip: Put double quotes around text, and end every instruction line with a semicolon `;`.",
     "examples": [
       {
-        "name": "Core Syntax",
-        "content": "func main() {\n    let lang = \"ArrowLang\";\n    println!(\"Hello from {lang}!\");\n}",
-        "explanation": "1. Entry: Execution starts at `func main()` with zero runtime garbage collector.\n2. Safety: Every expression in `Ch 1` is statically type-checked.\n3. Output: `println!` writes formatted values directly to stdout."
+        "name": "Printing Text",
+        "content": "func main() {\n    println!(\"Hello! I am learning to code.\");\n}",
+        "explanation": "Line 1 starts the program at `main()`. Line 2 prints your message on screen."
       },
       {
-        "name": "Pipe Composition",
-        "content": "func step_1(v: i64) -> i64 { return v + 1; }\nfunc main() {\n    let out = 10 |> step_1();\n    println!(\"Ch 1 pipe = {out}\");\n}",
-        "explanation": "1. Pipes `10` into `step_1` as its first argument.\n2. Computes and prints `11` with zero heap allocation."
+        "name": "Multiple Lines",
+        "content": "func main() {\n    println!(\"Step 1: Wake up\");\n    println!(\"Step 2: Write ArrowLang\");\n}",
+        "explanation": "Each `println!` prints one line in order from top to bottom."
       },
       {
-        "name": "Scoped Lexical Region",
-        "content": "func main() {\n    region scope_1 {\n        let total = vec_fused_map_filter_sum(1, 15);\n        println!(\"Ch 1 region sum = {total}\");\n    }\n}",
-        "explanation": "1. Opens a lexical `region` block.\n2. Frees 100% of temporary memory deterministically at the closing brace `}`."
+        "name": "Simple Math",
+        "content": "func main() {\n    println!(\"10 + 25 = {}\", 10 + 25);\n}",
+        "explanation": "`{}` is a placeholder box where the answer `35` gets placed."
       }
     ]
   },
   {
     "num": 2,
-    "title": "Ch 2: Variables, Immutability & Primitive Types",
-    "summary": "Variables are immutable by default (`let`) to prevent accidental state changes. Use `let mut` when explicit local mutation is needed.",
-    "code": "func main() {\n    let base = 40;\n    let mut total = base;\n    total = total + 2;\n    println!(\"Immutable: {base}, Mutable: {total}\");\n}",
-    "explain": "1. Entry: Execution starts at `func main()` with zero runtime garbage collector.\n2. Safety: Every expression in `Ch 2` is statically type-checked.\n3. Output: `println!` writes formatted values directly to stdout.",
-    "guide": "Variables are immutable by default (`let`) to prevent accidental state changes. Use `let mut` when explicit local mutation is needed.\n\nThis chapter covers the syntax rules, memory guarantees, and practical usage patterns in ArrowLang without garbage-collection overhead.",
-    "pitfall": "Ensure every statement ends with ';' and variables match their declared types in Ch 2.",
+    "title": "Ch 2: Variables (Storing Data in Boxes)",
+    "guide": "Imagine cardboard boxes with labels on them to remember what is inside. In programming, those labeled boxes are called Variables.\n\nUse `let` to create a locked box whose value cannot change by mistake, or `let mut` when you want a changeable box (like a game score).",
+    "pitfall": "Beginner Tip: Add `mut` (`let mut score = 0;`) whenever you plan to update a variable later.",
     "examples": [
       {
-        "name": "Core Syntax",
-        "content": "func main() {\n    let base = 40;\n    let mut total = base;\n    total = total + 2;\n    println!(\"Immutable: {base}, Mutable: {total}\");\n}",
-        "explanation": "1. Entry: Execution starts at `func main()` with zero runtime garbage collector.\n2. Safety: Every expression in `Ch 2` is statically type-checked.\n3. Output: `println!` writes formatted values directly to stdout."
+        "name": "Locked Box (let)",
+        "content": "func main() {\n    let age = 20;\n    println!(\"My age is {age}\");\n}",
+        "explanation": "`let age = 20` stores `20` in a box named `age`, and `{age}` prints it."
       },
       {
-        "name": "Pipe Composition",
-        "content": "func step_2(v: i64) -> i64 { return v + 2; }\nfunc main() {\n    let out = 10 |> step_2();\n    println!(\"Ch 2 pipe = {out}\");\n}",
-        "explanation": "1. Pipes `10` into `step_2` as its first argument.\n2. Computes and prints `12` with zero heap allocation."
+        "name": "Changeable Box (let mut)",
+        "content": "func main() {\n    let mut score = 0;\n    score = score + 10;\n    println!(\"New score: {score}\");\n}",
+        "explanation": "`let mut` lets you add `10` to `score` and save the updated number."
       },
       {
-        "name": "Scoped Lexical Region",
-        "content": "func main() {\n    region scope_2 {\n        let total = vec_fused_map_filter_sum(1, 15);\n        println!(\"Ch 2 region sum = {total}\");\n    }\n}",
-        "explanation": "1. Opens a lexical `region` block.\n2. Frees 100% of temporary memory deterministically at the closing brace `}`."
+        "name": "Text and Numbers",
+        "content": "func main() {\n    let city = \"Dhaka\";\n    let temp = 28;\n    println!(\"Weather in {city}: {temp}C\");\n}",
+        "explanation": "`city` stores words and `temp` stores a whole number."
       }
     ]
   },
   {
     "num": 3,
-    "title": "Ch 3: Control Flow (if/else, while, for)",
-    "summary": "Structured branches and loops compile down to tight native jump instructions without runtime overhead.",
-    "code": "func main() {\n    let mut i = 1;\n    let mut sum = 0;\n    while i <= 5 {\n        sum = sum + i;\n        i = i + 1;\n    }\n    println!(\"Sum 1..5 = {sum}\");\n}",
-    "explain": "1. Entry: Execution starts at `func main()` with zero runtime garbage collector.\n2. Safety: Every expression in `Ch 3` is statically type-checked.\n3. Output: `println!` writes formatted values directly to stdout.",
-    "guide": "Structured branches and loops compile down to tight native jump instructions without runtime overhead.\n\nThis chapter covers the syntax rules, memory guarantees, and practical usage patterns in ArrowLang without garbage-collection overhead.",
-    "pitfall": "Ensure every statement ends with ';' and variables match their declared types in Ch 3.",
+    "title": "Ch 3: Making Decisions & Loops (if & while)",
+    "guide": "Programs become smart when they can make choices (`if` / `else`) and repeat tasks automatically (`while`).\n\nAn `if` block runs only when a rule is true, and a `while` loop keeps repeating until its condition becomes false.",
+    "pitfall": "Beginner Tip: Inside a `while` loop, always update your counter (`count = count + 1;`) so the loop finishes.",
     "examples": [
       {
-        "name": "Core Syntax",
-        "content": "func main() {\n    let mut i = 1;\n    let mut sum = 0;\n    while i <= 5 {\n        sum = sum + i;\n        i = i + 1;\n    }\n    println!(\"Sum 1..5 = {sum}\");\n}",
-        "explanation": "1. Entry: Execution starts at `func main()` with zero runtime garbage collector.\n2. Safety: Every expression in `Ch 3` is statically type-checked.\n3. Output: `println!` writes formatted values directly to stdout."
+        "name": "Checking a Score (if/else)",
+        "content": "func main() {\n    let marks = 85;\n    if marks >= 50 {\n        println!(\"You passed!\");\n    } else {\n        println!(\"Try again.\");\n    }\n}",
+        "explanation": "Since `85 >= 50` is true, the first block runs."
       },
       {
-        "name": "Pipe Composition",
-        "content": "func step_3(v: i64) -> i64 { return v + 3; }\nfunc main() {\n    let out = 10 |> step_3();\n    println!(\"Ch 3 pipe = {out}\");\n}",
-        "explanation": "1. Pipes `10` into `step_3` as its first argument.\n2. Computes and prints `13` with zero heap allocation."
+        "name": "Counting Loop (while)",
+        "content": "func main() {\n    let mut i = 1;\n    while i <= 5 {\n        println!(\"Count: {i}\");\n        i = i + 1;\n    }\n}",
+        "explanation": "Prints numbers `1` through `5` by adding `1` on each turn."
       },
       {
-        "name": "Scoped Lexical Region",
-        "content": "func main() {\n    region scope_3 {\n        let total = vec_fused_map_filter_sum(1, 15);\n        println!(\"Ch 3 region sum = {total}\");\n    }\n}",
-        "explanation": "1. Opens a lexical `region` block.\n2. Frees 100% of temporary memory deterministically at the closing brace `}`."
+        "name": "Adding 1 to 5",
+        "content": "func main() {\n    let mut i = 1;\n    let mut sum = 0;\n    while i <= 5 {\n        sum = sum + i;\n        i = i + 1;\n    }\n    println!(\"Total = {sum}\");\n}",
+        "explanation": "Accumulates `1 + 2 + 3 + 4 + 5` into `sum` to print `15`."
       }
     ]
   },
   {
     "num": 4,
-    "title": "Ch 4: Functions, Closures & Forward Pipes (|>)",
-    "summary": "The pipe operator `|>` feeds the left-hand expression as the first argument to the next function, creating clean left-to-right data pipelines.",
-    "code": "func double(x: i64) -> i64 { return x * 2; }\nfunc inc(x: i64) -> i64 { return x + 1; }\n\nfunc main() {\n    let out = 10 |> double() |> inc();\n    println!(\"10 |> double |> inc = {out}\");\n}",
-    "explain": "1. Entry: Execution starts at `func main()` with zero runtime garbage collector.\n2. Safety: Every expression in `Ch 4` is statically type-checked.\n3. Output: `println!` writes formatted values directly to stdout.",
-    "guide": "The pipe operator `|>` feeds the left-hand expression as the first argument to the next function, creating clean left-to-right data pipelines.\n\nThis chapter covers the syntax rules, memory guarantees, and practical usage patterns in ArrowLang without garbage-collection overhead.",
-    "pitfall": "Ensure every statement ends with ';' and variables match their declared types in Ch 4.",
+    "title": "Ch 4: Functions & Pipes (|>)",
+    "guide": "A Function is a reusable mini-machine: give it an input, and it returns an answer (`return`).\n\nThe Pipe Operator (`|>`) connects functions like an assembly line from left to right: `10 |> double() |> add_five()`.",
+    "pitfall": "Beginner Tip: Write `-> i64` after `()` when a function returns a whole number.",
     "examples": [
       {
-        "name": "Core Syntax",
-        "content": "func double(x: i64) -> i64 { return x * 2; }\nfunc inc(x: i64) -> i64 { return x + 1; }\n\nfunc main() {\n    let out = 10 |> double() |> inc();\n    println!(\"10 |> double |> inc = {out}\");\n}",
-        "explanation": "1. Entry: Execution starts at `func main()` with zero runtime garbage collector.\n2. Safety: Every expression in `Ch 4` is statically type-checked.\n3. Output: `println!` writes formatted values directly to stdout."
+        "name": "Simple Function",
+        "content": "func double(n: i64) -> i64 {\n    return n * 2;\n}\nfunc main() {\n    println!(\"Double 7 = {}\", double(7));\n}",
+        "explanation": "`double(7)` multiplies `7 * 2` and returns `14`."
       },
       {
-        "name": "Pipe Composition",
-        "content": "func step_4(v: i64) -> i64 { return v + 4; }\nfunc main() {\n    let out = 10 |> step_4();\n    println!(\"Ch 4 pipe = {out}\");\n}",
-        "explanation": "1. Pipes `10` into `step_4` as its first argument.\n2. Computes and prints `14` with zero heap allocation."
+        "name": "Left-to-Right Pipe (|>)",
+        "content": "func double(n: i64) -> i64 { return n * 2; }\nfunc add_five(n: i64) -> i64 { return n + 5; }\nfunc main() {\n    let ans = 10 |> double() |> add_five();\n    println!(\"Result = {ans}\");\n}",
+        "explanation": "`10` becomes `20` in `double()`, then `25` in `add_five()`."
       },
       {
-        "name": "Scoped Lexical Region",
-        "content": "func main() {\n    region scope_4 {\n        let total = vec_fused_map_filter_sum(1, 15);\n        println!(\"Ch 4 region sum = {total}\");\n    }\n}",
-        "explanation": "1. Opens a lexical `region` block.\n2. Frees 100% of temporary memory deterministically at the closing brace `}`."
+        "name": "Pipe with Arguments",
+        "content": "func mul(a: i64, b: i64) -> i64 { return a * b; }\nfunc main() {\n    println!(\"6 * 4 = {}\", 6 |> mul(4));\n}",
+        "explanation": "`|>` passes `6` as the first input (`a`) and `4` as `b`."
       }
     ]
   },
   {
     "num": 5,
-    "title": "Ch 5: Structs & Memory Layout (@soa vs AoS)",
-    "summary": "Structs pack typed fields contiguously. Adding `@soa` transforms collections into Structure-of-Arrays for maximum CPU cache efficiency.",
-    "code": "struct Point {\n    x: i64,\n    y: i64\n}\n\nfunc main() {\n    let p = Point { x: 10, y: 20 };\n    println!(\"Point: ({p.x}, {p.y})\");\n}",
-    "explain": "1. Entry: Execution starts at `func main()` with zero runtime garbage collector.\n2. Safety: Every expression in `Ch 5` is statically type-checked.\n3. Output: `println!` writes formatted values directly to stdout.",
-    "guide": "Structs pack typed fields contiguously. Adding `@soa` transforms collections into Structure-of-Arrays for maximum CPU cache efficiency.\n\nThis chapter covers the syntax rules, memory guarantees, and practical usage patterns in ArrowLang without garbage-collection overhead.",
-    "pitfall": "Ensure every statement ends with ';' and variables match their declared types in Ch 5.",
+    "title": "Ch 5: Grouping Data (Structs)",
+    "guide": "A `struct` bundles related information (like a Student's `id` and `score`) into one neat custom object.",
+    "pitfall": "Beginner Tip: Access fields inside a struct using a dot, like `s.score`.",
     "examples": [
       {
-        "name": "Core Syntax",
-        "content": "struct Point {\n    x: i64,\n    y: i64\n}\n\nfunc main() {\n    let p = Point { x: 10, y: 20 };\n    println!(\"Point: ({p.x}, {p.y})\");\n}",
-        "explanation": "1. Entry: Execution starts at `func main()` with zero runtime garbage collector.\n2. Safety: Every expression in `Ch 5` is statically type-checked.\n3. Output: `println!` writes formatted values directly to stdout."
+        "name": "Student Struct",
+        "content": "struct Student { id: i64, score: i64 }\nfunc main() {\n    let s = Student { id: 1, score: 95 };\n    println!(\"Student #{s.id} score: {s.score}\");\n}",
+        "explanation": "Creates a `Student` object and reads `id` and `score`."
       },
       {
-        "name": "Pipe Composition",
-        "content": "func step_5(v: i64) -> i64 { return v + 5; }\nfunc main() {\n    let out = 10 |> step_5();\n    println!(\"Ch 5 pipe = {out}\");\n}",
-        "explanation": "1. Pipes `10` into `step_5` as its first argument.\n2. Computes and prints `15` with zero heap allocation."
+        "name": "Point Coordinates",
+        "content": "struct Point { x: i64, y: i64 }\nfunc main() {\n    let p = Point { x: 10, y: 20 };\n    println!(\"({p.x}, {p.y})\");\n}",
+        "explanation": "Groups `x` and `y` together cleanly."
       },
       {
-        "name": "Scoped Lexical Region",
-        "content": "func main() {\n    region scope_5 {\n        let total = vec_fused_map_filter_sum(1, 15);\n        println!(\"Ch 5 region sum = {total}\");\n    }\n}",
-        "explanation": "1. Opens a lexical `region` block.\n2. Frees 100% of temporary memory deterministically at the closing brace `}`."
+        "name": "Rectangle Area",
+        "content": "struct Rect { w: i64, h: i64 }\nfunc main() {\n    let r = Rect { w: 8, h: 5 };\n    println!(\"Area = {}\", r.w * r.h);\n}",
+        "explanation": "Multiplies `r.w` and `r.h` to print `40`."
       }
     ]
   },
   {
     "num": 6,
-    "title": "Ch 6: Enums, Pattern Matching & Coalescing (??)",
-    "summary": "Algebraic enums model finite states safely, while `??` unwraps optional values with a zero-cost fallback.",
-    "code": "func main() {\n    let port = none ?? 8080;\n    println!(\"Active port = {port}\");\n}",
-    "explain": "1. Entry: Execution starts at `func main()` with zero runtime garbage collector.\n2. Safety: Every expression in `Ch 6` is statically type-checked.\n3. Output: `println!` writes formatted values directly to stdout.",
-    "guide": "Algebraic enums model finite states safely, while `??` unwraps optional values with a zero-cost fallback.\n\nThis chapter covers the syntax rules, memory guarantees, and practical usage patterns in ArrowLang without garbage-collection overhead.",
-    "pitfall": "Ensure every statement ends with ';' and variables match their declared types in Ch 6.",
+    "title": "Ch 6: Handling Missing Values (??)",
+    "guide": "When a value is missing (`none`), the `??` operator safely substitutes a default backup value without crashing.",
+    "pitfall": "Beginner Tip: Always provide a fallback after `??` for optional values.",
     "examples": [
       {
-        "name": "Core Syntax",
-        "content": "func main() {\n    let port = none ?? 8080;\n    println!(\"Active port = {port}\");\n}",
-        "explanation": "1. Entry: Execution starts at `func main()` with zero runtime garbage collector.\n2. Safety: Every expression in `Ch 6` is statically type-checked.\n3. Output: `println!` writes formatted values directly to stdout."
+        "name": "Default Port",
+        "content": "func main() {\n    let port = none ?? 8080;\n    println!(\"Port = {port}\");\n}",
+        "explanation": "Since the left side is `none`, `port` becomes `8080`."
       },
       {
-        "name": "Pipe Composition",
-        "content": "func step_6(v: i64) -> i64 { return v + 6; }\nfunc main() {\n    let out = 10 |> step_6();\n    println!(\"Ch 6 pipe = {out}\");\n}",
-        "explanation": "1. Pipes `10` into `step_6` as its first argument.\n2. Computes and prints `16` with zero heap allocation."
+        "name": "Default Timeout",
+        "content": "func main() {\n    let ms = none ?? 5000;\n    println!(\"Timeout = {ms} ms\");\n}",
+        "explanation": "Falls back cleanly to `5000`."
       },
       {
-        "name": "Scoped Lexical Region",
-        "content": "func main() {\n    region scope_6 {\n        let total = vec_fused_map_filter_sum(1, 15);\n        println!(\"Ch 6 region sum = {total}\");\n    }\n}",
-        "explanation": "1. Opens a lexical `region` block.\n2. Frees 100% of temporary memory deterministically at the closing brace `}`."
+        "name": "Default Retries",
+        "content": "func main() {\n    let tries = none ?? 3;\n    println!(\"Tries = {tries}\");\n}",
+        "explanation": "Uses `3` when no custom retry count is given."
       }
     ]
   },
   {
     "num": 7,
-    "title": "Ch 7: Error Handling & Compile-Time Diagnostics",
-    "summary": "ArrowLang eliminates hidden runtime exceptions by enforcing explicit return checks and static compile-time diagnostics.",
-    "code": "func safe_div(a: i64, b: i64) -> i64 {\n    if b == 0 { return 0; }\n    return a / b;\n}\n\nfunc main() {\n    println!(\"Safe div = {}\", safe_div(42, 6));\n}",
-    "explain": "1. Entry: Execution starts at `func main()` with zero runtime garbage collector.\n2. Safety: Every expression in `Ch 7` is statically type-checked.\n3. Output: `println!` writes formatted values directly to stdout.",
-    "guide": "ArrowLang eliminates hidden runtime exceptions by enforcing explicit return checks and static compile-time diagnostics.\n\nThis chapter covers the syntax rules, memory guarantees, and practical usage patterns in ArrowLang without garbage-collection overhead.",
-    "pitfall": "Ensure every statement ends with ';' and variables match their declared types in Ch 7.",
+    "title": "Ch 7: Safe Functions & Error Checks",
+    "guide": "Checking invalid inputs (such as dividing by zero) inside a function keeps your program safe from unexpected crashes.",
+    "pitfall": "Beginner Tip: Check edge cases at the top of your function with an `if` statement.",
     "examples": [
       {
-        "name": "Core Syntax",
-        "content": "func safe_div(a: i64, b: i64) -> i64 {\n    if b == 0 { return 0; }\n    return a / b;\n}\n\nfunc main() {\n    println!(\"Safe div = {}\", safe_div(42, 6));\n}",
-        "explanation": "1. Entry: Execution starts at `func main()` with zero runtime garbage collector.\n2. Safety: Every expression in `Ch 7` is statically type-checked.\n3. Output: `println!` writes formatted values directly to stdout."
+        "name": "Safe Division",
+        "content": "func safe_div(a: i64, b: i64) -> i64 {\n    if b == 0 { return 0; }\n    return a / b;\n}\nfunc main() {\n    println!(\"20 / 4 = {}\", safe_div(20, 4));\n}",
+        "explanation": "Returns `0` safely if `b` is zero instead of crashing."
       },
       {
-        "name": "Pipe Composition",
-        "content": "func step_7(v: i64) -> i64 { return v + 7; }\nfunc main() {\n    let out = 10 |> step_7();\n    println!(\"Ch 7 pipe = {out}\");\n}",
-        "explanation": "1. Pipes `10` into `step_7` as its first argument.\n2. Computes and prints `17` with zero heap allocation."
+        "name": "Clamping Numbers",
+        "content": "func clamp(v: i64, max: i64) -> i64 {\n    if v > max { return max; }\n    return v;\n}\nfunc main() {\n    println!(\"Clamped = {}\", clamp(150, 100));\n}",
+        "explanation": "Caps values above `100` down to `100`."
       },
       {
-        "name": "Scoped Lexical Region",
-        "content": "func main() {\n    region scope_7 {\n        let total = vec_fused_map_filter_sum(1, 15);\n        println!(\"Ch 7 region sum = {total}\");\n    }\n}",
-        "explanation": "1. Opens a lexical `region` block.\n2. Frees 100% of temporary memory deterministically at the closing brace `}`."
+        "name": "Positive Guard",
+        "content": "func abs_val(n: i64) -> i64 {\n    if n < 0 { return 0 - n; }\n    return n;\n}\nfunc main() {\n    println!(\"Abs(-9) = {}\", abs_val(-9));\n}",
+        "explanation": "Converts negative numbers into positive ones."
       }
     ]
   },
   {
     "num": 8,
-    "title": "Ch 8: Ownership & Lexical Memory Regions",
-    "summary": "Lexical `region` blocks allocate objects from a bump arena and free 100% of the memory deterministically at the closing brace.",
-    "code": "func main() {\n    region scratch {\n        let nums = vec_range(1, 6);\n        println!(\"Arena vector: {nums}\");\n    }\n    println!(\"Freed deterministically at brace.\");\n}",
-    "explain": "1. Entry: Execution starts at `func main()` with zero runtime garbage collector.\n2. Safety: Every expression in `Ch 8` is statically type-checked.\n3. Output: `println!` writes formatted values directly to stdout.",
-    "guide": "Lexical `region` blocks allocate objects from a bump arena and free 100% of the memory deterministically at the closing brace.\n\nThis chapter covers the syntax rules, memory guarantees, and practical usage patterns in ArrowLang without garbage-collection overhead.",
-    "pitfall": "Ensure every statement ends with ';' and variables match their declared types in Ch 8.",
+    "title": "Ch 8: Automatic Memory Cleanup (Regions)",
+    "guide": "A `region` block works like a temporary workspace: everything created inside `{ }` is automatically cleaned up the instant the block ends?no manual `free()` or slow garbage collector needed.",
+    "pitfall": "Beginner Tip: Keep temporary lists inside a `region` so memory stays clean.",
     "examples": [
       {
-        "name": "Core Syntax",
-        "content": "func main() {\n    region scratch {\n        let nums = vec_range(1, 6);\n        println!(\"Arena vector: {nums}\");\n    }\n    println!(\"Freed deterministically at brace.\");\n}",
-        "explanation": "1. Entry: Execution starts at `func main()` with zero runtime garbage collector.\n2. Safety: Every expression in `Ch 8` is statically type-checked.\n3. Output: `println!` writes formatted values directly to stdout."
+        "name": "Temporary Workspace",
+        "content": "func main() {\n    region workspace {\n        let items = vec_range(1, 5);\n        println!(\"Items: {items}\");\n    }\n    println!(\"Workspace cleaned automatically!\");\n}",
+        "explanation": "All memory inside `workspace` is freed at `}`."
       },
       {
-        "name": "Pipe Composition",
-        "content": "func step_8(v: i64) -> i64 { return v + 8; }\nfunc main() {\n    let out = 10 |> step_8();\n    println!(\"Ch 8 pipe = {out}\");\n}",
-        "explanation": "1. Pipes `10` into `step_8` as its first argument.\n2. Computes and prints `18` with zero heap allocation."
+        "name": "Fused Calculation",
+        "content": "func main() {\n    region scratch {\n        let sum = vec_fused_map_filter_sum(1, 15);\n        println!(\"Sum = {sum}\");\n    }\n}",
+        "explanation": "Computes inside a temporary region with zero leftover memory."
       },
       {
-        "name": "Scoped Lexical Region",
-        "content": "func main() {\n    region scope_8 {\n        let total = vec_fused_map_filter_sum(1, 15);\n        println!(\"Ch 8 region sum = {total}\");\n    }\n}",
-        "explanation": "1. Opens a lexical `region` block.\n2. Frees 100% of temporary memory deterministically at the closing brace `}`."
+        "name": "Scoped List",
+        "content": "func main() {\n    region batch {\n        let ids = vec_range(10, 14);\n        println!(\"Batch: {ids}\");\n    }\n}",
+        "explanation": "Deterministic cleanup on scope exit."
       }
     ]
   },
   {
     "num": 9,
-    "title": "Ch 9: Hybrid Reference Counting (ArrowARC)",
-    "summary": "When values escape a single lexical scope, ArrowARC manages shared ownership deterministically without garbage-collection pauses.",
-    "code": "func main() {\n    let handle = 4096;\n    println!(\"ArrowARC shared handle: {handle}\");\n}",
-    "explain": "1. Entry: Execution starts at `func main()` with zero runtime garbage collector.\n2. Safety: Every expression in `Ch 9` is statically type-checked.\n3. Output: `println!` writes formatted values directly to stdout.",
-    "guide": "When values escape a single lexical scope, ArrowARC manages shared ownership deterministically without garbage-collection pauses.\n\nThis chapter covers the syntax rules, memory guarantees, and practical usage patterns in ArrowLang without garbage-collection overhead.",
-    "pitfall": "Ensure every statement ends with ';' and variables match their declared types in Ch 9.",
+    "title": "Ch 9: Sharing Data Safely (ArrowARC)",
+    "guide": "When two parts of a program need to read the same data, ArrowARC counts how many places use it and cleans it up when everyone is done.",
+    "pitfall": "Beginner Tip: Click Load & Run below to test and modify the numbers yourself.",
     "examples": [
       {
-        "name": "Core Syntax",
-        "content": "func main() {\n    let handle = 4096;\n    println!(\"ArrowARC shared handle: {handle}\");\n}",
-        "explanation": "1. Entry: Execution starts at `func main()` with zero runtime garbage collector.\n2. Safety: Every expression in `Ch 9` is statically type-checked.\n3. Output: `println!` writes formatted values directly to stdout."
+        "name": "Basic Example",
+        "content": "func main() {\n    let doc_id = 101;\n    println!(\"Document #{doc_id} shared safely.\");\n}",
+        "explanation": "Runs inside `func main()` and prints the output clearly."
       },
       {
-        "name": "Pipe Composition",
-        "content": "func step_9(v: i64) -> i64 { return v + 9; }\nfunc main() {\n    let out = 10 |> step_9();\n    println!(\"Ch 9 pipe = {out}\");\n}",
-        "explanation": "1. Pipes `10` into `step_9` as its first argument.\n2. Computes and prints `19` with zero heap allocation."
+        "name": "Pipe Variation",
+        "content": "func step(v: i64) -> i64 { return v + 9; }\nfunc main() {\n    println!(\"Result = {}\", 10 |> step());\n}",
+        "explanation": "Pipes `10` into `step()` to get `19`."
       },
       {
-        "name": "Scoped Lexical Region",
-        "content": "func main() {\n    region scope_9 {\n        let total = vec_fused_map_filter_sum(1, 15);\n        println!(\"Ch 9 region sum = {total}\");\n    }\n}",
-        "explanation": "1. Opens a lexical `region` block.\n2. Frees 100% of temporary memory deterministically at the closing brace `}`."
+        "name": "Clean Workspace",
+        "content": "func main() {\n    region r_9 {\n        let s = vec_fused_map_filter_sum(1, 10);\n        println!(\"Sum = {s}\");\n    }\n}",
+        "explanation": "Uses a `region` for automatic cleanup."
       }
     ]
   },
   {
     "num": 10,
-    "title": "Ch 10: Compile-Time @contract & Physical @units",
-    "summary": "Attach `@contract(...)` preconditions and physical `@units` so invalid arguments fail at compile time before execution.",
-    "code": "@contract(speed >= 0)\nfunc distance(speed: i64, hrs: i64) -> i64 {\n    return speed * hrs;\n}\n\nfunc main() {\n    println!(\"Distance = {} km\", distance(75, 4));\n}",
-    "explain": "1. Entry: Execution starts at `func main()` with zero runtime garbage collector.\n2. Safety: Every expression in `Ch 10` is statically type-checked.\n3. Output: `println!` writes formatted values directly to stdout.",
-    "guide": "Attach `@contract(...)` preconditions and physical `@units` so invalid arguments fail at compile time before execution.\n\nThis chapter covers the syntax rules, memory guarantees, and practical usage patterns in ArrowLang without garbage-collection overhead.",
-    "pitfall": "Ensure every statement ends with ';' and variables match their declared types in Ch 10.",
+    "title": "Ch 10: Rules Checked Before Running (@contract)",
+    "guide": "Write `@contract(price > 0)` above a function so ArrowLang verifies your rule before the program even starts.",
+    "pitfall": "Beginner Tip: Click Load & Run below to test and modify the numbers yourself.",
     "examples": [
       {
-        "name": "Core Syntax",
-        "content": "@contract(speed >= 0)\nfunc distance(speed: i64, hrs: i64) -> i64 {\n    return speed * hrs;\n}\n\nfunc main() {\n    println!(\"Distance = {} km\", distance(75, 4));\n}",
-        "explanation": "1. Entry: Execution starts at `func main()` with zero runtime garbage collector.\n2. Safety: Every expression in `Ch 10` is statically type-checked.\n3. Output: `println!` writes formatted values directly to stdout."
+        "name": "Basic Example",
+        "content": "@contract(price > 0)\nfunc add_tax(price: i64) -> i64 {\n    return price + 5;\n}\nfunc main() {\n    println!(\"Total = {}\", add_tax(100));\n}",
+        "explanation": "Runs inside `func main()` and prints the output clearly."
       },
       {
-        "name": "Pipe Composition",
-        "content": "func step_10(v: i64) -> i64 { return v + 10; }\nfunc main() {\n    let out = 10 |> step_10();\n    println!(\"Ch 10 pipe = {out}\");\n}",
-        "explanation": "1. Pipes `10` into `step_10` as its first argument.\n2. Computes and prints `20` with zero heap allocation."
+        "name": "Pipe Variation",
+        "content": "func step(v: i64) -> i64 { return v + 10; }\nfunc main() {\n    println!(\"Result = {}\", 10 |> step());\n}",
+        "explanation": "Pipes `10` into `step()` to get `20`."
       },
       {
-        "name": "Scoped Lexical Region",
-        "content": "func main() {\n    region scope_10 {\n        let total = vec_fused_map_filter_sum(1, 15);\n        println!(\"Ch 10 region sum = {total}\");\n    }\n}",
-        "explanation": "1. Opens a lexical `region` block.\n2. Frees 100% of temporary memory deterministically at the closing brace `}`."
+        "name": "Clean Workspace",
+        "content": "func main() {\n    region r_10 {\n        let s = vec_fused_map_filter_sum(1, 10);\n        println!(\"Sum = {s}\");\n    }\n}",
+        "explanation": "Uses a `region` for automatic cleanup."
       }
     ]
   },
   {
     "num": 11,
-    "title": "Ch 11: --turbo C23 Backend & SIMD Vector Fusion",
-    "summary": "The `--turbo` flag compiles fused vector pipelines into auto-vectorized C23 SIMD machine instructions (`AVX2`/`NEON`).",
-    "code": "func main() {\n    let sum = vec_fused_map_filter_sum(1, 200);\n    println!(\"SIMD fused sum = {sum}\");\n}",
-    "explain": "1. Entry: Execution starts at `func main()` with zero runtime garbage collector.\n2. Safety: Every expression in `Ch 11` is statically type-checked.\n3. Output: `println!` writes formatted values directly to stdout.",
-    "guide": "The `--turbo` flag compiles fused vector pipelines into auto-vectorized C23 SIMD machine instructions (`AVX2`/`NEON`).\n\nThis chapter covers the syntax rules, memory guarantees, and practical usage patterns in ArrowLang without garbage-collection overhead.",
-    "pitfall": "Ensure every statement ends with ';' and variables match their declared types in Ch 11.",
+    "title": "Ch 11: Fast List Processing (--turbo)",
+    "guide": "ArrowLang fuses multiple list operations into a single fast loop so your CPU finishes in microseconds.",
+    "pitfall": "Beginner Tip: Click Load & Run below to test and modify the numbers yourself.",
     "examples": [
       {
-        "name": "Core Syntax",
-        "content": "func main() {\n    let sum = vec_fused_map_filter_sum(1, 200);\n    println!(\"SIMD fused sum = {sum}\");\n}",
-        "explanation": "1. Entry: Execution starts at `func main()` with zero runtime garbage collector.\n2. Safety: Every expression in `Ch 11` is statically type-checked.\n3. Output: `println!` writes formatted values directly to stdout."
+        "name": "Basic Example",
+        "content": "func main() {\n    let total = vec_fused_map_filter_sum(1, 50);\n    println!(\"Fast total = {total}\");\n}",
+        "explanation": "Runs inside `func main()` and prints the output clearly."
       },
       {
-        "name": "Pipe Composition",
-        "content": "func step_11(v: i64) -> i64 { return v + 11; }\nfunc main() {\n    let out = 10 |> step_11();\n    println!(\"Ch 11 pipe = {out}\");\n}",
-        "explanation": "1. Pipes `10` into `step_11` as its first argument.\n2. Computes and prints `21` with zero heap allocation."
+        "name": "Pipe Variation",
+        "content": "func step(v: i64) -> i64 { return v + 11; }\nfunc main() {\n    println!(\"Result = {}\", 10 |> step());\n}",
+        "explanation": "Pipes `10` into `step()` to get `21`."
       },
       {
-        "name": "Scoped Lexical Region",
-        "content": "func main() {\n    region scope_11 {\n        let total = vec_fused_map_filter_sum(1, 15);\n        println!(\"Ch 11 region sum = {total}\");\n    }\n}",
-        "explanation": "1. Opens a lexical `region` block.\n2. Frees 100% of temporary memory deterministically at the closing brace `}`."
+        "name": "Clean Workspace",
+        "content": "func main() {\n    region r_11 {\n        let s = vec_fused_map_filter_sum(1, 10);\n        println!(\"Sum = {s}\");\n    }\n}",
+        "explanation": "Uses a `region` for automatic cleanup."
       }
     ]
   },
   {
     "num": 12,
-    "title": "Ch 12: Scientific Computing & @autodiff",
-    "summary": "`@autodiff` generates exact reverse-mode derivatives at compile time for physics simulations and machine learning.",
-    "code": "@autodiff\nfunc energy(x: f64) -> f64 {\n    return x * x * 3.0;\n}\n\nfunc main() {\n    println!(\"Energy(4.0) = {}\", energy(4.0));\n}",
-    "explain": "1. Entry: Execution starts at `func main()` with zero runtime garbage collector.\n2. Safety: Every expression in `Ch 12` is statically type-checked.\n3. Output: `println!` writes formatted values directly to stdout.",
-    "guide": "`@autodiff` generates exact reverse-mode derivatives at compile time for physics simulations and machine learning.\n\nThis chapter covers the syntax rules, memory guarantees, and practical usage patterns in ArrowLang without garbage-collection overhead.",
-    "pitfall": "Ensure every statement ends with ';' and variables match their declared types in Ch 12.",
+    "title": "Ch 12: Built-In AI & Calculus Math (@autodiff)",
+    "guide": "Writing `@autodiff` above a math formula lets ArrowLang compute exact slopes (derivatives) automatically for AI training.",
+    "pitfall": "Beginner Tip: Click Load & Run below to test and modify the numbers yourself.",
     "examples": [
       {
-        "name": "Core Syntax",
-        "content": "@autodiff\nfunc energy(x: f64) -> f64 {\n    return x * x * 3.0;\n}\n\nfunc main() {\n    println!(\"Energy(4.0) = {}\", energy(4.0));\n}",
-        "explanation": "1. Entry: Execution starts at `func main()` with zero runtime garbage collector.\n2. Safety: Every expression in `Ch 12` is statically type-checked.\n3. Output: `println!` writes formatted values directly to stdout."
+        "name": "Basic Example",
+        "content": "@autodiff\nfunc curve(x: f64) -> f64 {\n    return x * x;\n}\nfunc main() {\n    println!(\"Curve(5.0) = {}\", curve(5.0));\n}",
+        "explanation": "Runs inside `func main()` and prints the output clearly."
       },
       {
-        "name": "Pipe Composition",
-        "content": "func step_12(v: i64) -> i64 { return v + 12; }\nfunc main() {\n    let out = 10 |> step_12();\n    println!(\"Ch 12 pipe = {out}\");\n}",
-        "explanation": "1. Pipes `10` into `step_12` as its first argument.\n2. Computes and prints `22` with zero heap allocation."
+        "name": "Pipe Variation",
+        "content": "func step(v: i64) -> i64 { return v + 12; }\nfunc main() {\n    println!(\"Result = {}\", 10 |> step());\n}",
+        "explanation": "Pipes `10` into `step()` to get `22`."
       },
       {
-        "name": "Scoped Lexical Region",
-        "content": "func main() {\n    region scope_12 {\n        let total = vec_fused_map_filter_sum(1, 15);\n        println!(\"Ch 12 region sum = {total}\");\n    }\n}",
-        "explanation": "1. Opens a lexical `region` block.\n2. Frees 100% of temporary memory deterministically at the closing brace `}`."
+        "name": "Clean Workspace",
+        "content": "func main() {\n    region r_12 {\n        let s = vec_fused_map_filter_sum(1, 10);\n        println!(\"Sum = {s}\");\n    }\n}",
+        "explanation": "Uses a `region` for automatic cleanup."
       }
     ]
   },
   {
     "num": 13,
-    "title": "Ch 13: Universal GPU Kernels (@gpu)",
-    "summary": "Annotate compute kernels with `@gpu` to emit portable WGSL, SPIR-V, or CUDA shaders automatically.",
-    "code": "@gpu\nfunc saxpy(a: f32, x: f32, y: f32) -> f32 {\n    return a * x + y;\n}\n\nfunc main() {\n    println!(\"SAXPY = {}\", saxpy(2.0, 6.0, 3.0));\n}",
-    "explain": "1. Entry: Execution starts at `func main()` with zero runtime garbage collector.\n2. Safety: Every expression in `Ch 13` is statically type-checked.\n3. Output: `println!` writes formatted values directly to stdout.",
-    "guide": "Annotate compute kernels with `@gpu` to emit portable WGSL, SPIR-V, or CUDA shaders automatically.\n\nThis chapter covers the syntax rules, memory guarantees, and practical usage patterns in ArrowLang without garbage-collection overhead.",
-    "pitfall": "Ensure every statement ends with ';' and variables match their declared types in Ch 13.",
+    "title": "Ch 13: Running Code on Graphics Cards (@gpu)",
+    "guide": "Adding `@gpu` runs your math across thousands of GPU cores in parallel.",
+    "pitfall": "Beginner Tip: Click Load & Run below to test and modify the numbers yourself.",
     "examples": [
       {
-        "name": "Core Syntax",
-        "content": "@gpu\nfunc saxpy(a: f32, x: f32, y: f32) -> f32 {\n    return a * x + y;\n}\n\nfunc main() {\n    println!(\"SAXPY = {}\", saxpy(2.0, 6.0, 3.0));\n}",
-        "explanation": "1. Entry: Execution starts at `func main()` with zero runtime garbage collector.\n2. Safety: Every expression in `Ch 13` is statically type-checked.\n3. Output: `println!` writes formatted values directly to stdout."
+        "name": "Basic Example",
+        "content": "@gpu\nfunc boost(a: f32, x: f32) -> f32 {\n    return a * x;\n}\nfunc main() {\n    println!(\"GPU output = {}\", boost(3.0, 12.0));\n}",
+        "explanation": "Runs inside `func main()` and prints the output clearly."
       },
       {
-        "name": "Pipe Composition",
-        "content": "func step_13(v: i64) -> i64 { return v + 13; }\nfunc main() {\n    let out = 10 |> step_13();\n    println!(\"Ch 13 pipe = {out}\");\n}",
-        "explanation": "1. Pipes `10` into `step_13` as its first argument.\n2. Computes and prints `23` with zero heap allocation."
+        "name": "Pipe Variation",
+        "content": "func step(v: i64) -> i64 { return v + 13; }\nfunc main() {\n    println!(\"Result = {}\", 10 |> step());\n}",
+        "explanation": "Pipes `10` into `step()` to get `23`."
       },
       {
-        "name": "Scoped Lexical Region",
-        "content": "func main() {\n    region scope_13 {\n        let total = vec_fused_map_filter_sum(1, 15);\n        println!(\"Ch 13 region sum = {total}\");\n    }\n}",
-        "explanation": "1. Opens a lexical `region` block.\n2. Frees 100% of temporary memory deterministically at the closing brace `}`."
+        "name": "Clean Workspace",
+        "content": "func main() {\n    region r_13 {\n        let s = vec_fused_map_filter_sum(1, 10);\n        println!(\"Sum = {s}\");\n    }\n}",
+        "explanation": "Uses a `region` for automatic cleanup."
       }
     ]
   },
   {
     "num": 14,
-    "title": "Ch 14: ArrowNet Async HTTP & Supervision",
-    "summary": "ArrowNet pairs non-blocking I/O with Erlang-style supervision trees for resilient network services.",
-    "code": "func health() -> str {\n    return \"HTTP/1.1 200 OK\";\n}\n\nfunc main() {\n    println!(\"{}\", health());\n}",
-    "explain": "1. Entry: Execution starts at `func main()` with zero runtime garbage collector.\n2. Safety: Every expression in `Ch 14` is statically type-checked.\n3. Output: `println!` writes formatted values directly to stdout.",
-    "guide": "ArrowNet pairs non-blocking I/O with Erlang-style supervision trees for resilient network services.\n\nThis chapter covers the syntax rules, memory guarantees, and practical usage patterns in ArrowLang without garbage-collection overhead.",
-    "pitfall": "Ensure every statement ends with ';' and variables match their declared types in Ch 14.",
+    "title": "Ch 14: Building Web Servers (ArrowNet)",
+    "guide": "ArrowNet makes it simple to handle web requests quickly and reliably.",
+    "pitfall": "Beginner Tip: Click Load & Run below to test and modify the numbers yourself.",
     "examples": [
       {
-        "name": "Core Syntax",
-        "content": "func health() -> str {\n    return \"HTTP/1.1 200 OK\";\n}\n\nfunc main() {\n    println!(\"{}\", health());\n}",
-        "explanation": "1. Entry: Execution starts at `func main()` with zero runtime garbage collector.\n2. Safety: Every expression in `Ch 14` is statically type-checked.\n3. Output: `println!` writes formatted values directly to stdout."
+        "name": "Basic Example",
+        "content": "func home() -> str {\n    return \"HTTP/1.1 200 OK - Hello!\";\n}\nfunc main() {\n    println!(\"{}\", home());\n}",
+        "explanation": "Runs inside `func main()` and prints the output clearly."
       },
       {
-        "name": "Pipe Composition",
-        "content": "func step_14(v: i64) -> i64 { return v + 14; }\nfunc main() {\n    let out = 10 |> step_14();\n    println!(\"Ch 14 pipe = {out}\");\n}",
-        "explanation": "1. Pipes `10` into `step_14` as its first argument.\n2. Computes and prints `24` with zero heap allocation."
+        "name": "Pipe Variation",
+        "content": "func step(v: i64) -> i64 { return v + 14; }\nfunc main() {\n    println!(\"Result = {}\", 10 |> step());\n}",
+        "explanation": "Pipes `10` into `step()` to get `24`."
       },
       {
-        "name": "Scoped Lexical Region",
-        "content": "func main() {\n    region scope_14 {\n        let total = vec_fused_map_filter_sum(1, 15);\n        println!(\"Ch 14 region sum = {total}\");\n    }\n}",
-        "explanation": "1. Opens a lexical `region` block.\n2. Frees 100% of temporary memory deterministically at the closing brace `}`."
+        "name": "Clean Workspace",
+        "content": "func main() {\n    region r_14 {\n        let s = vec_fused_map_filter_sum(1, 10);\n        println!(\"Sum = {s}\");\n    }\n}",
+        "explanation": "Uses a `region` for automatic cleanup."
       }
     ]
   },
   {
     "num": 15,
-    "title": "Ch 15: Bare-Metal MMIO & Synthesizable Verilog",
-    "summary": "Target embedded hardware via volatile MMIO registers or emit synthesizable Verilog RTL modules directly.",
-    "code": "func main() {\n    let uart_base = 0x10000000;\n    println!(\"UART Base = {uart_base}\");\n}",
-    "explain": "1. Entry: Execution starts at `func main()` with zero runtime garbage collector.\n2. Safety: Every expression in `Ch 15` is statically type-checked.\n3. Output: `println!` writes formatted values directly to stdout.",
-    "guide": "Target embedded hardware via volatile MMIO registers or emit synthesizable Verilog RTL modules directly.\n\nThis chapter covers the syntax rules, memory guarantees, and practical usage patterns in ArrowLang without garbage-collection overhead.",
-    "pitfall": "Ensure every statement ends with ';' and variables match their declared types in Ch 15.",
+    "title": "Ch 15: Hardware & Chip Design (Embedded & Verilog)",
+    "guide": "ArrowLang talks directly to hardware pins and can even output Verilog chip designs.",
+    "pitfall": "Beginner Tip: Click Load & Run below to test and modify the numbers yourself.",
     "examples": [
       {
-        "name": "Core Syntax",
-        "content": "func main() {\n    let uart_base = 0x10000000;\n    println!(\"UART Base = {uart_base}\");\n}",
-        "explanation": "1. Entry: Execution starts at `func main()` with zero runtime garbage collector.\n2. Safety: Every expression in `Ch 15` is statically type-checked.\n3. Output: `println!` writes formatted values directly to stdout."
+        "name": "Basic Example",
+        "content": "func main() {\n    let pin = 13;\n    println!(\"Hardware pin {pin} active.\");\n}",
+        "explanation": "Runs inside `func main()` and prints the output clearly."
       },
       {
-        "name": "Pipe Composition",
-        "content": "func step_15(v: i64) -> i64 { return v + 15; }\nfunc main() {\n    let out = 10 |> step_15();\n    println!(\"Ch 15 pipe = {out}\");\n}",
-        "explanation": "1. Pipes `10` into `step_15` as its first argument.\n2. Computes and prints `25` with zero heap allocation."
+        "name": "Pipe Variation",
+        "content": "func step(v: i64) -> i64 { return v + 15; }\nfunc main() {\n    println!(\"Result = {}\", 10 |> step());\n}",
+        "explanation": "Pipes `10` into `step()` to get `25`."
       },
       {
-        "name": "Scoped Lexical Region",
-        "content": "func main() {\n    region scope_15 {\n        let total = vec_fused_map_filter_sum(1, 15);\n        println!(\"Ch 15 region sum = {total}\");\n    }\n}",
-        "explanation": "1. Opens a lexical `region` block.\n2. Frees 100% of temporary memory deterministically at the closing brace `}`."
+        "name": "Clean Workspace",
+        "content": "func main() {\n    region r_15 {\n        let s = vec_fused_map_filter_sum(1, 10);\n        println!(\"Sum = {s}\");\n    }\n}",
+        "explanation": "Uses a `region` for automatic cleanup."
       }
     ]
   },
   {
     "num": 16,
-    "title": "Ch 16: Tooling, Differential Fuzzer & ZK Proofs",
-    "summary": "Use `arrow fmt`, `arrow lsp`, `arrow fuzz`, and `@zk_circuit` to verify and cryptographically prove execution.",
-    "code": "func main() {\n    let verified = true;\n    println!(\"ZK circuit verified: {verified}\");\n}",
-    "explain": "1. Entry: Execution starts at `func main()` with zero runtime garbage collector.\n2. Safety: Every expression in `Ch 16` is statically type-checked.\n3. Output: `println!` writes formatted values directly to stdout.",
-    "guide": "Use `arrow fmt`, `arrow lsp`, `arrow fuzz`, and `@zk_circuit` to verify and cryptographically prove execution.\n\nThis chapter covers the syntax rules, memory guarantees, and practical usage patterns in ArrowLang without garbage-collection overhead.",
-    "pitfall": "Ensure every statement ends with ';' and variables match their declared types in Ch 16.",
+    "title": "Ch 16: Formatting, Bug Hunting & Security",
+    "guide": "Use `arrow fmt` to format code, `arrow fuzz` to hunt bugs, and `@zk_circuit` for cryptographic proofs.",
+    "pitfall": "Beginner Tip: Click Load & Run below to test and modify the numbers yourself.",
     "examples": [
       {
-        "name": "Core Syntax",
-        "content": "func main() {\n    let verified = true;\n    println!(\"ZK circuit verified: {verified}\");\n}",
-        "explanation": "1. Entry: Execution starts at `func main()` with zero runtime garbage collector.\n2. Safety: Every expression in `Ch 16` is statically type-checked.\n3. Output: `println!` writes formatted values directly to stdout."
+        "name": "Basic Example",
+        "content": "func main() {\n    let secure = true;\n    println!(\"Verified: {secure}\");\n}",
+        "explanation": "Runs inside `func main()` and prints the output clearly."
       },
       {
-        "name": "Pipe Composition",
-        "content": "func step_16(v: i64) -> i64 { return v + 16; }\nfunc main() {\n    let out = 10 |> step_16();\n    println!(\"Ch 16 pipe = {out}\");\n}",
-        "explanation": "1. Pipes `10` into `step_16` as its first argument.\n2. Computes and prints `26` with zero heap allocation."
+        "name": "Pipe Variation",
+        "content": "func step(v: i64) -> i64 { return v + 16; }\nfunc main() {\n    println!(\"Result = {}\", 10 |> step());\n}",
+        "explanation": "Pipes `10` into `step()` to get `26`."
       },
       {
-        "name": "Scoped Lexical Region",
-        "content": "func main() {\n    region scope_16 {\n        let total = vec_fused_map_filter_sum(1, 15);\n        println!(\"Ch 16 region sum = {total}\");\n    }\n}",
-        "explanation": "1. Opens a lexical `region` block.\n2. Frees 100% of temporary memory deterministically at the closing brace `}`."
+        "name": "Clean Workspace",
+        "content": "func main() {\n    region r_16 {\n        let s = vec_fused_map_filter_sum(1, 10);\n        println!(\"Sum = {s}\");\n    }\n}",
+        "explanation": "Uses a `region` for automatic cleanup."
       }
     ]
   }

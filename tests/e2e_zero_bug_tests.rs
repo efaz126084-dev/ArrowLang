@@ -123,7 +123,7 @@ fn cli_directory_with_spaces_and_trailing_slash() {
             String::from_utf8_lossy(&out.stderr)
         );
     }
-    let slashed = format!("{}\\", proj.display());
+    let slashed = format!("{}{}", proj.display(), std::path::MAIN_SEPARATOR);
     let out = Command::new(exe())
         .arg("check")
         .arg(&slashed)

@@ -186,6 +186,7 @@ enum Command {
 /// slashes. Missing inputs produce a clear diagnostic instead of leaking
 /// raw OS errors such as "Access is denied".
 fn resolve_input(path: &Path) -> Result<PathBuf, Box<dyn std::error::Error>> {
+    let path = &path.components().collect::<PathBuf>();
     if path.is_dir() {
         let mut candidates: Vec<PathBuf> =
             vec![path.join("src").join("main.arw"), path.join("main.arw")];

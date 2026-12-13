@@ -94,3 +94,17 @@ body { background: var(--bg-base); color: var(--text-primary); font-family: sans
 .action-chip { background: var(--bg-pane); border: 1px solid var(--border-color); color: var(--text-primary); padding: 4px 8px; border-radius: 12px; font-size: 11px; cursor: pointer; }
 .tutor-input-area { padding: 10px; display: flex; gap: 8px; border-top: 1px solid var(--border-color); background: var(--bg-pane); align-items: flex-end; }
 .tutor-input-area textarea { flex: 1; resize: none; height: 44px; }
+
+.hero-container { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: center; background: var(--bg-header); border: 1px solid var(--border-color); padding: 40px; border-radius: 8px; margin-bottom: 24px; }
+@media (max-width: 800px) { .hero-container { grid-template-columns: 1fr; padding: 20px; } }
+.hero-left { display: flex; flex-direction: column; gap: 16px; text-align: left; }
+.hero-left h2 { font-size: 36px; font-weight: 700; color: var(--text-primary); letter-spacing: -0.5px; }
+.hero-sub { font-size: 16px; color: var(--text-secondary); line-height: 1.6; max-width: 520px; }
+.hero-cta { display: flex; gap: 10px; flex-wrap: wrap; }
+.install-box { display: flex; align-items: center; justify-content: space-between; background: var(--bg-editor); border: 1px solid var(--border-color); padding: 8px 12px; border-radius: 6px; font-family: var(--font-mono); font-size: 13px; max-width: 400px; }
+.code-card { background: var(--bg-editor); border: 1px solid var(--border-color); border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; }
+.code-card-header { background: var(--bg-header); padding: 8px 12px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 600; color: var(--text-secondary); }
+.code-card pre { padding: 16px; font-size: 13px; line-height: 1.5; overflow-x: auto; color: var(--text-primary); margin: 0; }
+.footer-links { display: flex; gap: 16px; justify-content: center; margin-top: 8px; flex-wrap: wrap; }
+.footer-links a { color: var(--accent-blue); text-decoration: none; font-size: 13px; }
+.footer-links a:hover { text-decoration: underline; }

@@ -1,4 +1,4 @@
-﻿window.TUTOR_KB = {
+window.TUTOR_KB = {
     "hello": "ArrowLang entry point programs start with `func main()`. The `println!` macro prints formatted text to stdout with a trailing newline.",
     "region": "Lexical regions (`region r { ... }`) scope memory allocations deterministically. When the region block exits, all contained memory is instantly reclaimed without garbage collection pauses.",
     "pipe": "The pipe operator (`|>`) passes the left-hand expression as the first argument to the right-hand function, enabling clean functional chaining like `nums |> vec_sum()`.",
@@ -9,7 +9,12 @@
     "soa": "Structure-of-Arrays (`@soa`) transforms struct memory layouts into contiguous parallel arrays for cache-friendly SIMD vectorization.",
     "loop": "ArrowLang supports standard `for` and `while` loops alongside high-performance vector iterator methods like `vec_map` and `vec_filter`.",
     "func": "Functions are declared using `func name(param: type) -> return_type { ... }` with static type checking and zero runtime abstraction penalty.",
-    "বাংলা": "অ্যারোলাং (ArrowLang) একটি স্ট্যাটিক্যালি টাইপড সিস্টেম ল্যাঙ্গুয়েজ যা লেক্সিক্যাল রিজিয়ন ও পাইপ সিনট্যাক্স সমর্থন করে।",
+    "struct": "Structs define statically typed record layouts with zero runtime overhead and direct field dot notation access.",
+    "async": "ArrowNet asynchronous networking uses supervised actor worker pools for high-throughput message passing.",
+    "mmio": "Direct memory-mapped I/O pointer intrinsics and Verilog RTL synthesis allow bare-metal microcontrollers and FPGAs programming.",
+    "fuzzer": "Differential fuzzing compares Cranelift native execution against --turbo C23 output to ensure semantic equivalence.",
+    "crypto": "Post-quantum lattice-based cryptography and zero-knowledge proof verification intrinsics provide quantum-secure operations.",
+    "বাংলা": "অ্যারোলাং (ArrowLang) একটি স্ট্যাটিক্যালি টাইপড সিস্টেম ল্যাঙ্গুয়েজ যা লেক্সিক্যাল রিজিয়ন ও পাইপ সিনট্যাক্স সমর্থন করে। আপনি কোড লিখতে ও বুঝতে আমাকে প্রশ্ন করতে পারেন।",
     "explain": "I can analyze your code line-by-line to explain its structural behavior and memory safety characteristics.",
     "bug": "I can help identify syntax errors and potential logical flaws in your ArrowLang code."
 };

@@ -159,10 +159,12 @@
 
   new MutationObserver(() => {
     const gb = document.querySelector("#book-content .guide-box");
-    if (!gb || gb.dataset.styledCards === "1") return;
+    if (!gb) return;
     const raw = gb.textContent || "";
     if (!raw.includes("[Branch ")) return;
-    gb.dataset.styledCards = "1";
+    const sig = raw.slice(0, 40);
+    if (gb.dataset.styledSig === sig) return;
+    gb.dataset.styledSig = sig;
     gb.style.cssText = "background: transparent !important; border: none !important; padding: 0 !important;";
 
     const parts = raw.split(/(?=\[Branch \d+\.\d+\])/g).map(s => s.trim()).filter(Boolean);

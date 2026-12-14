@@ -1,0 +1,8 @@
+func mux2(sel: i64, a: i64, b: i64) -> i64 {
+    if sel == 0 { return a; }
+    return b;
+}
+func nand_gate(a: i64, b: i64) -> i64 {
+    if a == 1 { if b == 1 { return 0; } }
+    return 1;
+}

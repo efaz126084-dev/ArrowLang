@@ -1,0 +1,9 @@
+func sim_tick(state: i64, delta: i64, max_limit: i64) -> i64 {
+    let next = state + delta;
+    if next > max_limit { return max_limit; }
+    if next < 0 { return 0; }
+    return next;
+}
+func sys_checksum(a: i64, b: i64) -> i64 {
+    return (a * 31) + b;
+}

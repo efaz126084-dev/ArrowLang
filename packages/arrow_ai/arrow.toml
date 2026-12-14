@@ -1,0 +1,4 @@
+[package]
+name = "arrow_ai"
+version = "1.0.0"
+description = "Official 1.58-Bit Ternary Neural Network Primitives"

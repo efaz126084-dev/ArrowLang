@@ -1,0 +1,4 @@
+[package]
+name = "arrow_custom"
+version = "1.0.0"
+description = "Official Extensible Toolkit for Simulations, Systems & Custom Domains"

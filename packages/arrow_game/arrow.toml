@@ -1,0 +1,4 @@
+[package]
+name = "arrow_game"
+version = "1.0.0"
+description = "Official Zero-GC Game Loop & Physics Helpers"

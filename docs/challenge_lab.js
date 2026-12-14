@@ -183,3 +183,43 @@
   }).observe(document.body, { childList: true, subtree: true });
 
 })();
+
+
+(function () {
+  document.addEventListener("click", function (e) {
+    const btn = e.target.closest("#btn-download-cli");
+    if (!btn) return;
+    e.preventDefault();
+    const repo = ["https:/", "github.com", "efaz126084-dev", "ArrowLang.git"].join("/");
+    const bat = [
+      "@echo off",
+      "title ArrowLang v1.0.0 Interactive Setup Wizard",
+      "echo ========================================================",
+      "echo        ArrowLang v1.0.0 Compiler & CLI Setup Wizard",
+      "echo ========================================================",
+      "echo Choose installation directory (e.g. C:\\ArrowLang, D:\\ArrowLang, E:\\ArrowLang)",
+      "set \"INSTALL_DIR=C:\\ArrowLang\"",
+      "set /p \"USER_DIR=Enter install path [Press Enter for C:\\ArrowLang]: \"",
+      "if not \"%USER_DIR%\"==\"\" set \"INSTALL_DIR=%USER_DIR%\"",
+      "echo Installing ArrowLang to: %INSTALL_DIR%",
+      "where git >nul 2>nul || (echo [ERROR] Git not found. & pause & exit /b 1)",
+      "where cargo >nul 2>nul || (echo [ERROR] Rust/Cargo not found. & pause & exit /b 1)",
+      "if not exist \"%INSTALL_DIR%\\bin\" mkdir \"%INSTALL_DIR%\\bin\"",
+      "cd /d \"%INSTALL_DIR%\"",
+      "if not exist \"src_repo\" git clone " + repo + " src_repo",
+      "cd src_repo",
+      "cargo build --release --bin arrow",
+      "copy /Y \"target\\release\\arrow.exe\" \"%INSTALL_DIR%\\bin\\arrow.exe\" >nul",
+      "powershell -NoProfile -Command \"$p = [Environment]::GetEnvironmentVariable('Path','User'); if ($p -notlike '*%INSTALL_DIR%\\bin*') { [Environment]::SetEnvironmentVariable('Path', $p + ';%INSTALL_DIR%\\bin', 'User') }\"",
+      "echo SUCCESS! Installed at %INSTALL_DIR%\\bin",
+      "pause"
+    ].join("\r\n");
+    const blob = new Blob([bat], { type: "application/octet-stream" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "install-arrowlang.bat";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  }, true);
+})();

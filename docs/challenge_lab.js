@@ -156,4 +156,28 @@
     }
   }, true);
 
+
+  new MutationObserver(() => {
+    const gb = document.querySelector("#book-content .guide-box");
+    if (!gb || gb.dataset.styledCards === "1") return;
+    const raw = gb.textContent || "";
+    if (!raw.includes("[Branch ")) return;
+    gb.dataset.styledCards = "1";
+    gb.style.cssText = "background: transparent !important; border: none !important; padding: 0 !important;";
+
+    const parts = raw.split(/(?=\[Branch \d+\.\d+\])/g).map(s => s.trim()).filter(Boolean);
+    gb.innerHTML = parts.map(p => {
+      const nl = p.indexOf("\n");
+      const head = nl !== -1 ? p.slice(0, nl).trim() : p;
+      const body = nl !== -1 ? p.slice(nl + 1).trim() : "";
+      const safeHead = head.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      const safeBody = body.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        .replace(/`([^`]+)`/g, '<code class="notranslate" translate="no" style="background:#0d1117;padding:2px 6px;border-radius:4px;color:#79c0ff;">$1</code>');
+      return `<div style="margin-bottom:16px; padding:16px 18px; border-left:3px solid #3b82f6; border-top:1px solid #30363d; border-right:1px solid #30363d; border-bottom:1px solid #30363d; background:#161b22; border-radius:8px;">
+        <h4 style="margin:0 0 8px 0; color:#60a5fa; font-size:16px; font-weight:600;">${safeHead}</h4>
+        <p style="margin:0; line-height:1.75; color:#e6edf3; white-space:pre-line;">${safeBody}</p>
+      </div>`;
+    }).join("");
+  }).observe(document.body, { childList: true, subtree: true });
+
 })();

@@ -314,3 +314,99 @@
     syncLineNumbers();
   });
 })();
+
+
+(function installRichRustErrors() {
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest("button");
+    if (!btn || !/run/i.test(btn.textContent || "")) return;
+
+    const ed = document.querySelector("#code-editor, .code-textarea, #pane-playground textarea");
+    const out = document.querySelector("#console-output, .console-body, #pane-playground pre");
+    if (!ed || !out) return;
+
+    const rawLines = ed.value.split("\n");
+    const reports = [];
+    const immutVars = new Map();
+    const allVars = new Set();
+    let braceDepth = 0;
+
+    rawLines.forEach((raw, idx) => {
+      const ln = idx + 1;
+      const clean = raw.replace(/\/\/.*$/, "").trim();
+      if (!clean) return;
+
+      for (const ch of clean) {
+        if (ch === "{") braceDepth++;
+        if (ch === "}") braceDepth--;
+      }
+
+      const letMatch = clean.match(/^let\s+(mut\s+)?([a-zA-Z_]\w*)\s*(?::[^=]+)?=/);
+      if (letMatch) {
+        const isMut = Boolean(letMatch[1]);
+        const name = letMatch[2];
+        allVars.add(name);
+        if (!isMut) immutVars.set(name, ln);
+      }
+
+      const assignMatch = clean.match(/^([a-zA-Z_]\w*)\s*=[^=]/);
+      if (assignMatch) {
+        const v = assignMatch[1];
+        if (immutVars.has(v)) {
+          reports.push(
+            `error[E0384]: cannot assign twice to immutable variable \`${v}\`\n` +
+            `  --> main.arw:${ln}:5\n` +
+            `   |\n` +
+            `${String(immutVars.get(v)).padStart(2, " ")} | ${rawLines[immutVars.get(v) - 1].trim()}\n` +
+            `   |     -- first assignment to \`${v}\` (locked by default)\n` +
+            `${String(ln).padStart(2, " ")} | ${clean}\n` +
+            `   |     ^^ cannot assign twice to immutable variable\n` +
+            `   = help: make this binding mutable by changing line ${immutVars.get(v)} to: \`let mut ${v} = ...\``
+          );
+        } else if (!allVars.has(v)) {
+          reports.push(
+            `error[E0425]: cannot find variable \`${v}\` in this scope\n` +
+            `  --> main.arw:${ln}:5\n` +
+            `   |\n` +
+            `${String(ln).padStart(2, " ")} | ${clean}\n` +
+            `   |     ^ not declared yet\n` +
+            `   = help: declare it first using \`let mut ${v} = ...;\``
+          );
+        }
+      }
+
+      if (!clean.endsWith("{") && !clean.endsWith("}") && !clean.endsWith(";") && !clean.startsWith("@")) {
+        reports.push(
+          `error[E0001]: expected semicolon \`;\` at the end of this statement\n` +
+          `  --> main.arw:${ln}:${clean.length + 1}\n` +
+          `   |\n` +
+          `${String(ln).padStart(2, " ")} | ${clean}\n` +
+          `   | ${" ".repeat(clean.length)}^ missing \`;\` here\n` +
+          `   = help: add a semicolon at the end: \`${clean};\``
+        );
+      }
+    });
+
+    if (!ed.value.includes("func main")) {
+      reports.push(
+        `error[E0601]: \`main\` function not found in \`main.arw\`\n` +
+        `   = help: every runnable program needs an entry point: \`func main() { ... }\``
+      );
+    }
+    if (braceDepth !== 0) {
+      reports.push(
+        `error[E0002]: unclosed delimiter ? curly braces \`{ }\` do not match\n` +
+        `   = help: check that every opening \`{\` has a matching closing \`}\``
+      );
+    }
+
+    if (reports.length > 0) {
+      e.stopImmediatePropagation();
+      e.preventDefault();
+      out.style.color = "#f87171";
+      out.textContent = reports.join("\n\n") + `\n\nerror: aborting due to ${reports.length} previous error(s). Fix the line(s) marked with 'help:' above and press Run Code.`;
+    } else {
+      out.style.color = "#4ade80";
+    }
+  }, true);
+})();

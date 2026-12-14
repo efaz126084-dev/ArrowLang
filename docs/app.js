@@ -8,7 +8,7 @@
     scientific_math: `func main() {\n    let x = 3.14159;\n    println!(x);\n}`
 };
 
-const CHAPTERS = (window.BOOK_CHAPTERS && window.BOOK_CHAPTERS.length) &mdash; window.BOOK_CHAPTERS : [];
+const CHAPTERS = (window.BOOK_CHAPTERS && window.BOOK_CHAPTERS.length) ? window.BOOK_CHAPTERS : [];
 
 let currentTheme = localStorage.getItem('arrow_theme') || 'dark';
 let currentChapterIndex = 0;
@@ -58,7 +58,7 @@ function initTheme() {
     }
     if (toggle) {
         toggle.onclick = () => {
-            currentTheme = currentTheme === 'dark' &mdash; 'light' : 'dark';
+            currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
             localStorage.setItem('arrow_theme', currentTheme);
             initTheme();
         };
@@ -148,7 +148,7 @@ function initBook() {
             if (currentChapterIndex > 0) {
                 currentChapterIndex--;
                 loadChapter(currentChapterIndex);
-                renderChapters(search &mdash; search.value : '');
+                renderChapters(search ? search.value : '');
             }
         });
     }
@@ -158,7 +158,7 @@ function initBook() {
             if (currentChapterIndex < CHAPTERS.length - 1) {
                 currentChapterIndex++;
                 loadChapter(currentChapterIndex);
-                renderChapters(search &mdash; search.value : '');
+                renderChapters(search ? search.value : '');
             }
         });
     }
@@ -390,7 +390,7 @@ function initTutor() { return;
 
         if (lower.includes('explain') && (lower.includes('current code') || lower.includes('this code') || lower.includes('explain'))) {
             const editor = document.getElementById('code-editor');
-            const code = editor &mdash; editor.value.trim() : "";
+            const code = editor ? editor.value.trim() : "";
             lastCode = code;
             if (!code) {
                 reply = "The code editor is currently empty. Please type or load some code first!";
@@ -428,7 +428,7 @@ function initTutor() { return;
             }
         } else if (lower.includes('find bugs') || lower.includes('debug') || lower.includes('fix')) {
              const editor = document.getElementById('code-editor');
-             const code = editor &mdash; editor.value.trim() : "";
+             const code = editor ? editor.value.trim() : "";
              lastCode = code;
              if (!code) {
                  reply = "Load some code in the editor first so I can inspect for bugs and optimizations!";
@@ -477,7 +477,7 @@ function initTutor() { return;
                 }
             }
             if (!found && activeTopic && (lower.includes('tell me more') || lower.includes('elaborate') || lower.includes('more info'))) {
-                reply = `Elaborating on ${activeTopic}: ArrowLang optimizes this feature using the ${activeTopic === 'turbo' &mdash; 'C23/GCC' : 'Cranelift'} backend for maximum performance.`;
+                reply = `Elaborating on ${activeTopic}: ArrowLang optimizes this feature using the ${activeTopic === 'turbo' ? 'C23/GCC' : 'Cranelift'} backend for maximum performance.`;
             }
         }
         
@@ -535,8 +535,8 @@ function initQuiz() { return;
     if (!startBtn) return;
 
     startBtn.addEventListener('click', () => {
-        const ch = chapterSel &mdash; chapterSel.value : 'all';
-        const rawQuestions = (typeof QUIZ_DATA !== 'undefined' && QUIZ_DATA[ch]) &mdash; QUIZ_DATA[ch] : (QUIZ_DATA['all'] || []);
+        const ch = chapterSel ? chapterSel.value : 'all';
+        const rawQuestions = (typeof QUIZ_DATA !== 'undefined' && QUIZ_DATA[ch]) ? QUIZ_DATA[ch] : (QUIZ_DATA['all'] || []);
         
         // Fisher-Yates shuffle questions and options
         const questions = shuffleArray(rawQuestions).map(q => {
@@ -670,7 +670,7 @@ window.downloadCode = function(encodedCode, filename = 'code.arw') {
       if (m[1] !== "main") {
         const params = m[2].split(",").map(p => p.trim().split(":")[0].trim()).filter(Boolean);
         const ret = m[3].match(/return\s+([^;]+);/);
-        funcs[m[1]] = { params, expr: ret &mdash; ret[1].trim() : "0" };
+        funcs[m[1]] = { params, expr: ret ? ret[1].trim() : "0" };
       }
     }
 
@@ -683,7 +683,7 @@ window.downloadCode = function(encodedCode, filename = 'code.arw') {
           const c = parts[i].match(/^([a-zA-Z_]\w*)\s*\((.*)\)$/);
           if (c) {
             const args = c[2].trim();
-            acc = evalExpr(`${c[1]}(${args &mdash; acc + ", " + args : acc})`);
+            acc = evalExpr(`${c[1]}(${args ? acc + ", " + args : acc})`);
           }
         }
         return acc;
@@ -691,17 +691,17 @@ window.downloadCode = function(encodedCode, filename = 'code.arw') {
       const call = ex.match(/^([a-zA-Z_]\w*)\s*\((.*)\)$/);
       if (call && funcs[call[1]]) {
         const fn = funcs[call[1]];
-        const args = call[2].trim() &mdash; call[2].split(",").map(a => evalExpr(a)) : [];
+        const args = call[2].trim() ? call[2].split(",").map(a => evalExpr(a)) : [];
         let body = fn.expr;
         fn.params.forEach((p, idx) => { body = body.replace(new RegExp("\\b" + p + "\\b", "g"), JSON.stringify(args[idx])); });
         return evalExpr(body);
       }
-      let jsEx = ex.replace(/\b[a-zA-Z_]\w*\b/g, tok => Object.prototype.hasOwnProperty.call(env, tok) &mdash; JSON.stringify(env[tok]) : tok);
+      let jsEx = ex.replace(/\b[a-zA-Z_]\w*\b/g, tok => Object.prototype.hasOwnProperty.call(env, tok) ? JSON.stringify(env[tok]) : tok);
       try { return Function('"use strict";return (' + jsEx + ')')(); } catch (_) { return ex.replace(/^"|"$/g, ""); }
     }
 
     const mainIdx = src.indexOf("func main");
-    const lines = (mainIdx >= 0 &mdash; src.slice(mainIdx) : src).split("\n");
+    const lines = (mainIdx >= 0 ? src.slice(mainIdx) : src).split("\n");
     for (const raw of lines) {
       const line = raw.replace(/\/\/.*$/, "").trim();
       if (!line) continue;
@@ -711,12 +711,12 @@ window.downloadCode = function(encodedCode, filename = 'code.arw') {
       if (am && Object.prototype.hasOwnProperty.call(env, am[1])) { env[am[1]] = evalExpr(am[2]); continue; }
       const pm = line.match(/^println!\(\s*"([^"]*)"(?:\s*,\s*(.+))?\s*\);$/);
       if (pm) {
-        const extra = pm[2] &mdash; pm[2].split(",").map(a => evalExpr(a)) : [];
+        const extra = pm[2] ? pm[2].split(",").map(a => evalExpr(a)) : [];
         let idx = 0;
-        out.push(pm[1].replace(/\{([^}]*)\}/g, (_, k) => k.trim() &mdash; (env[k.trim()] ?? "") : (extra[idx++] ?? "")));
+        out.push(pm[1].replace(/\{([^}]*)\}/g, (_, k) => k.trim() ? (env[k.trim()] ?? "") : (extra[idx++] ?? "")));
       }
     }
-    outEl.textContent = out.length &mdash; out.join("\n") : "[Executed cleanly]";
+    outEl.textContent = out.length ? out.join("\n") : "[Executed cleanly]";
   }
 
   document.addEventListener("click", runLiveCodeNow, true);

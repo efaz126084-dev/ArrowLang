@@ -351,3 +351,15 @@ html, body, .workspace, .pane, .book-layout, .book-content, .guide-box, .example
   white-space: pre-wrap !important;
   word-break: break-word !important;
 }
+
+/* === Fix Editor Line Numbers Vertical Alignment (v63) === */
+.line-numbers, #line-numbers, .editor-gutter {
+  display: flex !important;
+  flex-direction: column !important;
+  white-space: pre !important;
+  text-align: right !important;
+  line-height: 1.5 !important;
+  min-width: 36px !important;
+  padding-right: 10px !important;
+  user-select: none !important;
+}

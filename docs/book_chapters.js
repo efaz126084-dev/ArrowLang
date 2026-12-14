@@ -2,7 +2,7 @@ window.BOOK_CHAPTERS = [
   {
     "num": 1,
     "title": "Ch 1: Getting Started & Project Structure",
-    "guide": "Chapter 1 covers Getting Started & Project Structure in depth across 4 structured branches (1.1 to 1.4).",
+    "guide": "Branch 1.1 ? What This Chapter Is About:\nIn this chapter, you will learn Getting Started & Project Structure from scratch. We start with why real software needs this concept before looking at any code.\n\nBranch 1.2 ? How the Syntax Works:\nEvery ArrowLang program begins inside `func main() { ... }`. Values are stored in `let` (locked) or `let mut` (changeable) variables, and each instruction ends with `;`.\n\nBranch 1.3 ? Where You Use It in Real Projects:\nDevelopers use Getting Started & Project Structure when building games, calculators, web APIs, and AI systems so data flows predictably without crashes.\n\nBranch 1.4 ? Step-by-Step Practice:\nRead the annotated examples below, click 'Load & Run ?' to test them live, and then solve the Interactive Challenge at the bottom!",
     "pitfall": "Hands-On Challenge: Load Example 1 into the Playground, change the values, and test edge cases like 0 or negative numbers.",
     "sections": [
       {
@@ -49,7 +49,7 @@ window.BOOK_CHAPTERS = [
   {
     "num": 2,
     "title": "Ch 2: Building a Number Guessing Game",
-    "guide": "Chapter 2 covers Building a Number Guessing Game in depth across 4 structured branches (2.1 to 2.4).",
+    "guide": "Branch 2.1 ? What This Chapter Is About:\nIn this chapter, you will learn Building a Number Guessing Game from scratch. We start with why real software needs this concept before looking at any code.\n\nBranch 2.2 ? How the Syntax Works:\nEvery ArrowLang program begins inside `func main() { ... }`. Values are stored in `let` (locked) or `let mut` (changeable) variables, and each instruction ends with `;`.\n\nBranch 2.3 ? Where You Use It in Real Projects:\nDevelopers use Building a Number Guessing Game when building games, calculators, web APIs, and AI systems so data flows predictably without crashes.\n\nBranch 2.4 ? Step-by-Step Practice:\nRead the annotated examples below, click 'Load & Run ?' to test them live, and then solve the Interactive Challenge at the bottom!",
     "pitfall": "Hands-On Challenge: Load Example 1 into the Playground, change the values, and test edge cases like 0 or negative numbers.",
     "sections": [
       {
@@ -96,7 +96,7 @@ window.BOOK_CHAPTERS = [
   {
     "num": 3,
     "title": "Ch 3: Variables, Mutability & Shadowing",
-    "guide": "Chapter 3 covers Variables, Mutability & Shadowing in depth across 4 structured branches (3.1 to 3.4).",
+    "guide": "Branch 3.1 ? What This Chapter Is About:\nIn this chapter, you will learn Variables, Mutability & Shadowing from scratch. We start with why real software needs this concept before looking at any code.\n\nBranch 3.2 ? How the Syntax Works:\nEvery ArrowLang program begins inside `func main() { ... }`. Values are stored in `let` (locked) or `let mut` (changeable) variables, and each instruction ends with `;`.\n\nBranch 3.3 ? Where You Use It in Real Projects:\nDevelopers use Variables, Mutability & Shadowing when building games, calculators, web APIs, and AI systems so data flows predictably without crashes.\n\nBranch 3.4 ? Step-by-Step Practice:\nRead the annotated examples below, click 'Load & Run ?' to test them live, and then solve the Interactive Challenge at the bottom!",
     "pitfall": "Hands-On Challenge: Load Example 1 into the Playground, change the values, and test edge cases like 0 or negative numbers.",
     "sections": [
       {
@@ -143,7 +143,7 @@ window.BOOK_CHAPTERS = [
   {
     "num": 4,
     "title": "Ch 4: Scalar & Compound Data Types",
-    "guide": "Chapter 4 covers Scalar & Compound Data Types in depth across 4 structured branches (4.1 to 4.4).",
+    "guide": "Branch 4.1 ? What This Chapter Is About:\nIn this chapter, you will learn Scalar & Compound Data Types from scratch. We start with why real software needs this concept before looking at any code.\n\nBranch 4.2 ? How the Syntax Works:\nEvery ArrowLang program begins inside `func main() { ... }`. Values are stored in `let` (locked) or `let mut` (changeable) variables, and each instruction ends with `;`.\n\nBranch 4.3 ? Where You Use It in Real Projects:\nDevelopers use Scalar & Compound Data Types when building games, calculators, web APIs, and AI systems so data flows predictably without crashes.\n\nBranch 4.4 ? Step-by-Step Practice:\nRead the annotated examples below, click 'Load & Run ?' to test them live, and then solve the Interactive Challenge at the bottom!",
     "pitfall": "Hands-On Challenge: Load Example 1 into the Playground, change the values, and test edge cases like 0 or negative numbers.",
     "sections": [
       {
@@ -190,7 +190,7 @@ window.BOOK_CHAPTERS = [
   {
     "num": 5,
     "title": "Ch 5: Conditional Logic (if / else)",
-    "guide": "Chapter 5 covers Conditional Logic (if / else) in depth across 4 structured branches (5.1 to 5.4).",
+    "guide": "Branch 5.1 ? What This Chapter Is About:\nIn this chapter, you will learn Conditional Logic (if / else) from scratch. We start with why real software needs this concept before looking at any code.\n\nBranch 5.2 ? How the Syntax Works:\nEvery ArrowLang program begins inside `func main() { ... }`. Values are stored in `let` (locked) or `let mut` (changeable) variables, and each instruction ends with `;`.\n\nBranch 5.3 ? Where You Use It in Real Projects:\nDevelopers use Conditional Logic (if / else) when building games, calculators, web APIs, and AI systems so data flows predictably without crashes.\n\nBranch 5.4 ? Step-by-Step Practice:\nRead the annotated examples below, click 'Load & Run ?' to test them live, and then solve the Interactive Challenge at the bottom!",
     "pitfall": "Hands-On Challenge: Load Example 1 into the Playground, change the values, and test edge cases like 0 or negative numbers.",
     "sections": [
       {
@@ -237,7 +237,7 @@ window.BOOK_CHAPTERS = [
   {
     "num": 6,
     "title": "Ch 6: Loops & Iteration (while & Ranges)",
-    "guide": "Chapter 6 covers Loops & Iteration (while & Ranges) in depth across 4 structured branches (6.1 to 6.4).",
+    "guide": "Branch 6.1 ? What This Chapter Is About:\nIn this chapter, you will learn Loops & Iteration (while & Ranges) from scratch. We start with why real software needs this concept before looking at any code.\n\nBranch 6.2 ? How the Syntax Works:\nEvery ArrowLang program begins inside `func main() { ... }`. Values are stored in `let` (locked) or `let mut` (changeable) variables, and each instruction ends with `;`.\n\nBranch 6.3 ? Where You Use It in Real Projects:\nDevelopers use Loops & Iteration (while & Ranges) when building games, calculators, web APIs, and AI systems so data flows predictably without crashes.\n\nBranch 6.4 ? Step-by-Step Practice:\nRead the annotated examples below, click 'Load & Run ?' to test them live, and then solve the Interactive Challenge at the bottom!",
     "pitfall": "Hands-On Challenge: Load Example 1 into the Playground, change the values, and test edge cases like 0 or negative numbers.",
     "sections": [
       {
@@ -284,7 +284,7 @@ window.BOOK_CHAPTERS = [
   {
     "num": 7,
     "title": "Ch 7: Functions, Parameters & Return Values",
-    "guide": "Chapter 7 covers Functions, Parameters & Return Values in depth across 4 structured branches (7.1 to 7.4).",
+    "guide": "Branch 7.1 ? What This Chapter Is About:\nIn this chapter, you will learn Functions, Parameters & Return Values from scratch. We start with why real software needs this concept before looking at any code.\n\nBranch 7.2 ? How the Syntax Works:\nEvery ArrowLang program begins inside `func main() { ... }`. Values are stored in `let` (locked) or `let mut` (changeable) variables, and each instruction ends with `;`.\n\nBranch 7.3 ? Where You Use It in Real Projects:\nDevelopers use Functions, Parameters & Return Values when building games, calculators, web APIs, and AI systems so data flows predictably without crashes.\n\nBranch 7.4 ? Step-by-Step Practice:\nRead the annotated examples below, click 'Load & Run ?' to test them live, and then solve the Interactive Challenge at the bottom!",
     "pitfall": "Hands-On Challenge: Load Example 1 into the Playground, change the values, and test edge cases like 0 or negative numbers.",
     "sections": [
       {
@@ -331,7 +331,7 @@ window.BOOK_CHAPTERS = [
   {
     "num": 8,
     "title": "Ch 8: Forward Pipes (|>) & Data Flow",
-    "guide": "Chapter 8 covers Forward Pipes (|>) & Data Flow in depth across 4 structured branches (8.1 to 8.4).",
+    "guide": "Branch 8.1 ? What This Chapter Is About:\nIn this chapter, you will learn Forward Pipes (|>) & Data Flow from scratch. We start with why real software needs this concept before looking at any code.\n\nBranch 8.2 ? How the Syntax Works:\nEvery ArrowLang program begins inside `func main() { ... }`. Values are stored in `let` (locked) or `let mut` (changeable) variables, and each instruction ends with `;`.\n\nBranch 8.3 ? Where You Use It in Real Projects:\nDevelopers use Forward Pipes (|>) & Data Flow when building games, calculators, web APIs, and AI systems so data flows predictably without crashes.\n\nBranch 8.4 ? Step-by-Step Practice:\nRead the annotated examples below, click 'Load & Run ?' to test them live, and then solve the Interactive Challenge at the bottom!",
     "pitfall": "Hands-On Challenge: Load Example 1 into the Playground, change the values, and test edge cases like 0 or negative numbers.",
     "sections": [
       {
@@ -378,7 +378,7 @@ window.BOOK_CHAPTERS = [
   {
     "num": 9,
     "title": "Ch 9: Structs & Domain Modeling",
-    "guide": "Chapter 9 covers Structs & Domain Modeling in depth across 4 structured branches (9.1 to 9.4).",
+    "guide": "Branch 9.1 ? What This Chapter Is About:\nIn this chapter, you will learn Structs & Domain Modeling from scratch. We start with why real software needs this concept before looking at any code.\n\nBranch 9.2 ? How the Syntax Works:\nEvery ArrowLang program begins inside `func main() { ... }`. Values are stored in `let` (locked) or `let mut` (changeable) variables, and each instruction ends with `;`.\n\nBranch 9.3 ? Where You Use It in Real Projects:\nDevelopers use Structs & Domain Modeling when building games, calculators, web APIs, and AI systems so data flows predictably without crashes.\n\nBranch 9.4 ? Step-by-Step Practice:\nRead the annotated examples below, click 'Load & Run ?' to test them live, and then solve the Interactive Challenge at the bottom!",
     "pitfall": "Hands-On Challenge: Load Example 1 into the Playground, change the values, and test edge cases like 0 or negative numbers.",
     "sections": [
       {
@@ -425,7 +425,7 @@ window.BOOK_CHAPTERS = [
   {
     "num": 10,
     "title": "Ch 10: Enums, Pattern Matching & Coalescing (??)",
-    "guide": "Chapter 10 covers Enums, Pattern Matching & Coalescing (??) in depth across 4 structured branches (10.1 to 10.4).",
+    "guide": "Branch 10.1 ? What This Chapter Is About:\nIn this chapter, you will learn Enums, Pattern Matching & Coalescing (??) from scratch. We start with why real software needs this concept before looking at any code.\n\nBranch 10.2 ? How the Syntax Works:\nEvery ArrowLang program begins inside `func main() { ... }`. Values are stored in `let` (locked) or `let mut` (changeable) variables, and each instruction ends with `;`.\n\nBranch 10.3 ? Where You Use It in Real Projects:\nDevelopers use Enums, Pattern Matching & Coalescing (??) when building games, calculators, web APIs, and AI systems so data flows predictably without crashes.\n\nBranch 10.4 ? Step-by-Step Practice:\nRead the annotated examples below, click 'Load & Run ?' to test them live, and then solve the Interactive Challenge at the bottom!",
     "pitfall": "Hands-On Challenge: Load Example 1 into the Playground, change the values, and test edge cases like 0 or negative numbers.",
     "sections": [
       {
@@ -472,7 +472,7 @@ window.BOOK_CHAPTERS = [
   {
     "num": 11,
     "title": "Ch 11: Defensive Error Handling",
-    "guide": "Chapter 11 covers Defensive Error Handling in depth across 4 structured branches (11.1 to 11.4).",
+    "guide": "Branch 11.1 ? What This Chapter Is About:\nIn this chapter, you will learn Defensive Error Handling from scratch. We start with why real software needs this concept before looking at any code.\n\nBranch 11.2 ? How the Syntax Works:\nEvery ArrowLang program begins inside `func main() { ... }`. Values are stored in `let` (locked) or `let mut` (changeable) variables, and each instruction ends with `;`.\n\nBranch 11.3 ? Where You Use It in Real Projects:\nDevelopers use Defensive Error Handling when building games, calculators, web APIs, and AI systems so data flows predictably without crashes.\n\nBranch 11.4 ? Step-by-Step Practice:\nRead the annotated examples below, click 'Load & Run ?' to test them live, and then solve the Interactive Challenge at the bottom!",
     "pitfall": "Hands-On Challenge: Load Example 1 into the Playground, change the values, and test edge cases like 0 or negative numbers.",
     "sections": [
       {
@@ -519,7 +519,7 @@ window.BOOK_CHAPTERS = [
   {
     "num": 12,
     "title": "Ch 12: Ownership & Lexical Memory Regions",
-    "guide": "Chapter 12 covers Ownership & Lexical Memory Regions in depth across 4 structured branches (12.1 to 12.4).",
+    "guide": "Branch 12.1 ? What This Chapter Is About:\nIn this chapter, you will learn Ownership & Lexical Memory Regions from scratch. We start with why real software needs this concept before looking at any code.\n\nBranch 12.2 ? How the Syntax Works:\nEvery ArrowLang program begins inside `func main() { ... }`. Values are stored in `let` (locked) or `let mut` (changeable) variables, and each instruction ends with `;`.\n\nBranch 12.3 ? Where You Use It in Real Projects:\nDevelopers use Ownership & Lexical Memory Regions when building games, calculators, web APIs, and AI systems so data flows predictably without crashes.\n\nBranch 12.4 ? Step-by-Step Practice:\nRead the annotated examples below, click 'Load & Run ?' to test them live, and then solve the Interactive Challenge at the bottom!",
     "pitfall": "Hands-On Challenge: Load Example 1 into the Playground, change the values, and test edge cases like 0 or negative numbers.",
     "sections": [
       {
@@ -566,7 +566,7 @@ window.BOOK_CHAPTERS = [
   {
     "num": 13,
     "title": "Ch 13: Shared Ownership with ArrowARC",
-    "guide": "Chapter 13 covers Shared Ownership with ArrowARC in depth across 4 structured branches (13.1 to 13.4).",
+    "guide": "Branch 13.1 ? What This Chapter Is About:\nIn this chapter, you will learn Shared Ownership with ArrowARC from scratch. We start with why real software needs this concept before looking at any code.\n\nBranch 13.2 ? How the Syntax Works:\nEvery ArrowLang program begins inside `func main() { ... }`. Values are stored in `let` (locked) or `let mut` (changeable) variables, and each instruction ends with `;`.\n\nBranch 13.3 ? Where You Use It in Real Projects:\nDevelopers use Shared Ownership with ArrowARC when building games, calculators, web APIs, and AI systems so data flows predictably without crashes.\n\nBranch 13.4 ? Step-by-Step Practice:\nRead the annotated examples below, click 'Load & Run ?' to test them live, and then solve the Interactive Challenge at the bottom!",
     "pitfall": "Hands-On Challenge: Load Example 1 into the Playground, change the values, and test edge cases like 0 or negative numbers.",
     "sections": [
       {
@@ -613,7 +613,7 @@ window.BOOK_CHAPTERS = [
   {
     "num": 14,
     "title": "Ch 14: Structure-of-Arrays (@soa) Layouts",
-    "guide": "Chapter 14 covers Structure-of-Arrays (@soa) Layouts in depth across 4 structured branches (14.1 to 14.4).",
+    "guide": "Branch 14.1 ? What This Chapter Is About:\nIn this chapter, you will learn Structure-of-Arrays (@soa) Layouts from scratch. We start with why real software needs this concept before looking at any code.\n\nBranch 14.2 ? How the Syntax Works:\nEvery ArrowLang program begins inside `func main() { ... }`. Values are stored in `let` (locked) or `let mut` (changeable) variables, and each instruction ends with `;`.\n\nBranch 14.3 ? Where You Use It in Real Projects:\nDevelopers use Structure-of-Arrays (@soa) Layouts when building games, calculators, web APIs, and AI systems so data flows predictably without crashes.\n\nBranch 14.4 ? Step-by-Step Practice:\nRead the annotated examples below, click 'Load & Run ?' to test them live, and then solve the Interactive Challenge at the bottom!",
     "pitfall": "Hands-On Challenge: Load Example 1 into the Playground, change the values, and test edge cases like 0 or negative numbers.",
     "sections": [
       {
@@ -660,7 +660,7 @@ window.BOOK_CHAPTERS = [
   {
     "num": 15,
     "title": "Ch 15: Compile-Time Contracts (@contract)",
-    "guide": "Chapter 15 covers Compile-Time Contracts (@contract) in depth across 4 structured branches (15.1 to 15.4).",
+    "guide": "Branch 15.1 ? What This Chapter Is About:\nIn this chapter, you will learn Compile-Time Contracts (@contract) from scratch. We start with why real software needs this concept before looking at any code.\n\nBranch 15.2 ? How the Syntax Works:\nEvery ArrowLang program begins inside `func main() { ... }`. Values are stored in `let` (locked) or `let mut` (changeable) variables, and each instruction ends with `;`.\n\nBranch 15.3 ? Where You Use It in Real Projects:\nDevelopers use Compile-Time Contracts (@contract) when building games, calculators, web APIs, and AI systems so data flows predictably without crashes.\n\nBranch 15.4 ? Step-by-Step Practice:\nRead the annotated examples below, click 'Load & Run ?' to test them live, and then solve the Interactive Challenge at the bottom!",
     "pitfall": "Hands-On Challenge: Load Example 1 into the Playground, change the values, and test edge cases like 0 or negative numbers.",
     "sections": [
       {
@@ -707,7 +707,7 @@ window.BOOK_CHAPTERS = [
   {
     "num": 16,
     "title": "Ch 16: C23 --turbo Backend & SIMD Fusion",
-    "guide": "Chapter 16 covers C23 --turbo Backend & SIMD Fusion in depth across 4 structured branches (16.1 to 16.4).",
+    "guide": "Branch 16.1 ? What This Chapter Is About:\nIn this chapter, you will learn C23 --turbo Backend & SIMD Fusion from scratch. We start with why real software needs this concept before looking at any code.\n\nBranch 16.2 ? How the Syntax Works:\nEvery ArrowLang program begins inside `func main() { ... }`. Values are stored in `let` (locked) or `let mut` (changeable) variables, and each instruction ends with `;`.\n\nBranch 16.3 ? Where You Use It in Real Projects:\nDevelopers use C23 --turbo Backend & SIMD Fusion when building games, calculators, web APIs, and AI systems so data flows predictably without crashes.\n\nBranch 16.4 ? Step-by-Step Practice:\nRead the annotated examples below, click 'Load & Run ?' to test them live, and then solve the Interactive Challenge at the bottom!",
     "pitfall": "Hands-On Challenge: Load Example 1 into the Playground, change the values, and test edge cases like 0 or negative numbers.",
     "sections": [
       {
@@ -754,7 +754,7 @@ window.BOOK_CHAPTERS = [
   {
     "num": 17,
     "title": "Ch 17: Automatic Differentiation (@autodiff)",
-    "guide": "Chapter 17 covers Automatic Differentiation (@autodiff) in depth across 4 structured branches (17.1 to 17.4).",
+    "guide": "Branch 17.1 ? What This Chapter Is About:\nIn this chapter, you will learn Automatic Differentiation (@autodiff) from scratch. We start with why real software needs this concept before looking at any code.\n\nBranch 17.2 ? How the Syntax Works:\nEvery ArrowLang program begins inside `func main() { ... }`. Values are stored in `let` (locked) or `let mut` (changeable) variables, and each instruction ends with `;`.\n\nBranch 17.3 ? Where You Use It in Real Projects:\nDevelopers use Automatic Differentiation (@autodiff) when building games, calculators, web APIs, and AI systems so data flows predictably without crashes.\n\nBranch 17.4 ? Step-by-Step Practice:\nRead the annotated examples below, click 'Load & Run ?' to test them live, and then solve the Interactive Challenge at the bottom!",
     "pitfall": "Hands-On Challenge: Load Example 1 into the Playground, change the values, and test edge cases like 0 or negative numbers.",
     "sections": [
       {
@@ -801,7 +801,7 @@ window.BOOK_CHAPTERS = [
   {
     "num": 18,
     "title": "Ch 18: Universal GPU Kernels (@gpu)",
-    "guide": "Chapter 18 covers Universal GPU Kernels (@gpu) in depth across 4 structured branches (18.1 to 18.4).",
+    "guide": "Branch 18.1 ? What This Chapter Is About:\nIn this chapter, you will learn Universal GPU Kernels (@gpu) from scratch. We start with why real software needs this concept before looking at any code.\n\nBranch 18.2 ? How the Syntax Works:\nEvery ArrowLang program begins inside `func main() { ... }`. Values are stored in `let` (locked) or `let mut` (changeable) variables, and each instruction ends with `;`.\n\nBranch 18.3 ? Where You Use It in Real Projects:\nDevelopers use Universal GPU Kernels (@gpu) when building games, calculators, web APIs, and AI systems so data flows predictably without crashes.\n\nBranch 18.4 ? Step-by-Step Practice:\nRead the annotated examples below, click 'Load & Run ?' to test them live, and then solve the Interactive Challenge at the bottom!",
     "pitfall": "Hands-On Challenge: Load Example 1 into the Playground, change the values, and test edge cases like 0 or negative numbers.",
     "sections": [
       {
@@ -848,7 +848,7 @@ window.BOOK_CHAPTERS = [
   {
     "num": 19,
     "title": "Ch 19: Concurrent Networking (ArrowNet)",
-    "guide": "Chapter 19 covers Concurrent Networking (ArrowNet) in depth across 4 structured branches (19.1 to 19.4).",
+    "guide": "Branch 19.1 ? What This Chapter Is About:\nIn this chapter, you will learn Concurrent Networking (ArrowNet) from scratch. We start with why real software needs this concept before looking at any code.\n\nBranch 19.2 ? How the Syntax Works:\nEvery ArrowLang program begins inside `func main() { ... }`. Values are stored in `let` (locked) or `let mut` (changeable) variables, and each instruction ends with `;`.\n\nBranch 19.3 ? Where You Use It in Real Projects:\nDevelopers use Concurrent Networking (ArrowNet) when building games, calculators, web APIs, and AI systems so data flows predictably without crashes.\n\nBranch 19.4 ? Step-by-Step Practice:\nRead the annotated examples below, click 'Load & Run ?' to test them live, and then solve the Interactive Challenge at the bottom!",
     "pitfall": "Hands-On Challenge: Load Example 1 into the Playground, change the values, and test edge cases like 0 or negative numbers.",
     "sections": [
       {
@@ -895,7 +895,7 @@ window.BOOK_CHAPTERS = [
   {
     "num": 20,
     "title": "Ch 20: Bare-Metal MMIO, Verilog & ZK Proofs",
-    "guide": "Chapter 20 covers Bare-Metal MMIO, Verilog & ZK Proofs in depth across 4 structured branches (20.1 to 20.4).",
+    "guide": "Branch 20.1 ? What This Chapter Is About:\nIn this chapter, you will learn Bare-Metal MMIO, Verilog & ZK Proofs from scratch. We start with why real software needs this concept before looking at any code.\n\nBranch 20.2 ? How the Syntax Works:\nEvery ArrowLang program begins inside `func main() { ... }`. Values are stored in `let` (locked) or `let mut` (changeable) variables, and each instruction ends with `;`.\n\nBranch 20.3 ? Where You Use It in Real Projects:\nDevelopers use Bare-Metal MMIO, Verilog & ZK Proofs when building games, calculators, web APIs, and AI systems so data flows predictably without crashes.\n\nBranch 20.4 ? Step-by-Step Practice:\nRead the annotated examples below, click 'Load & Run ?' to test them live, and then solve the Interactive Challenge at the bottom!",
     "pitfall": "Hands-On Challenge: Load Example 1 into the Playground, change the values, and test edge cases like 0 or negative numbers.",
     "sections": [
       {
@@ -942,7 +942,7 @@ window.BOOK_CHAPTERS = [
   {
     "num": 21,
     "title": "Ch 21: Capstone Lab ? Random Projects & Bug Hunts",
-    "guide": "Welcome to the Capstone Lab! Here you put everything together by building real prototypes (AI Neurons, Games, Apps, Chip Prototypes) and fixing broken production bugs.",
+    "guide": "Branch 21.1 ? What This Chapter Is About:\nIn this chapter, you will learn Capstone Lab ? Random Projects & Bug Hunts from scratch. We start with why real software needs this concept before looking at any code.\n\nBranch 21.2 ? How the Syntax Works:\nEvery ArrowLang program begins inside `func main() { ... }`. Values are stored in `let` (locked) or `let mut` (changeable) variables, and each instruction ends with `;`.\n\nBranch 21.3 ? Where You Use It in Real Projects:\nDevelopers use Capstone Lab ? Random Projects & Bug Hunts when building games, calculators, web APIs, and AI systems so data flows predictably without crashes.\n\nBranch 21.4 ? Step-by-Step Practice:\nRead the annotated examples below, click 'Load & Run ?' to test them live, and then solve the Interactive Challenge at the bottom!",
     "pitfall": "Click 'Generate Random Mission' below to get a fresh build or debugging challenge, then solve it in the Playground!",
     "sections": [
       {

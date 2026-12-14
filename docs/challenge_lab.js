@@ -12,7 +12,7 @@
         task: `Fix \`compute_${n}\` to calculate \`x * ${a} + ${b}\` for \`x = 10\` and print: Result ${n}: ${10 * a + b}`,
         starter: `func compute_${n}(x: i64) -> i64 {\n    // BUG: Currently adds instead of multiplying by ${a} and adding ${b}\n    return x + ${a};\n}\nfunc main() {\n    let ans = 10 |> compute_${n}();\n    println!("Result ${n}: {ans}");\n}`,
         solution: `func compute_${n}(x: i64) -> i64 {\n    return x * ${a} + ${b};\n}\nfunc main() {\n    let ans = 10 |> compute_${n}();\n    println!("Result ${n}: {ans}");\n}`,
-        hint: `Line 3 inside \`compute_${n}\`: replace \`return x + ${a};\` with \`return x * ${a} + ${b};\`.`,
+        hint: `Check the math operator inside compute_${n}: the task asks for multiplication by ${a} and addition of ${b}, not just addition.`,
         expected: `Result ${n}: ${10 * a + b}`
       },
       {
@@ -20,7 +20,7 @@
         task: `Fix 2 bugs: (1) make \`total\` mutable (\`let mut\`), and (2) loop while \`i <= ${b + 2}\` to print: Total ${n}: ${(b + 2) * (b + 3) / 2}`,
         starter: `func main() {\n    let total = 0;\n    let mut i = 1;\n    while i <= 2 {\n        total = total + i;\n        i = i + 1;\n    }\n    println!("Total ${n}: {total}");\n}`,
         solution: `func main() {\n    let mut total = 0;\n    let mut i = 1;\n    while i <= ${b + 2} {\n        total = total + i;\n        i = i + 1;\n    }\n    println!("Total ${n}: {total}");\n}`,
-        hint: `Change line 2 to \`let mut total = 0;\` and line 4 to \`while i <= ${b + 2}\`.`,
+        hint: `Check two things: (1) is total allowed to change without mut? (2) Does the while loop reach ${b + 2}?`,
         expected: `Total ${n}: ${(b + 2) * (b + 3) / 2}`
       },
       {
@@ -28,7 +28,7 @@
         task: `Compute \`(input * weight) + bias\` for input=${a}, weight=${b}, bias=5 to print: Output ${n}: ${a * b + 5}`,
         starter: `func node_${n}(input: i64, weight: i64, bias: i64) -> i64 {\n    return input + weight + bias;\n}\nfunc main() {\n    println!("Output ${n}: {}", node_${n}(${a}, ${b}, 5));\n}`,
         solution: `func node_${n}(input: i64, weight: i64, bias: i64) -> i64 {\n    return input * weight + bias;\n}\nfunc main() {\n    println!("Output ${n}: {}", node_${n}(${a}, ${b}, 5));\n}`,
-        hint: `In \`node_${n}\`, change \`input + weight + bias\` to \`input * weight + bias\`.`,
+        hint: `A neuron multiplies input by weight first before adding bias?check the operator between input and weight.`,
         expected: `Output ${n}: ${a * b + 5}`
       }
     ][Math.floor(Math.random() * 3)];
@@ -118,4 +118,42 @@
       setTimeout(() => { lock = false; }, 50);
     }).observe(out, { childList: true, characterData: true, subtree: true });
   });
+
+  document.addEventListener("click", (e) => {
+    const runBtn = e.target.closest("#btn-run, #run-btn");
+    if (!runBtn) return;
+    const ed = document.querySelector("#code-editor, .code-textarea");
+    const out = document.querySelector("#console-output, .console-body");
+    if (!ed || !out) return;
+
+    const lines = ed.value.split("\n");
+    const errs = [];
+    const immut = new Set();
+    let braces = 0;
+
+    lines.forEach((raw, idx) => {
+      const ln = idx + 1;
+      const t = raw.replace(/\/\/.*$/, "").trim();
+      if (!t) return;
+      for (const c of t) { if (c === "{") braces++; if (c === "}") braces--; }
+      const imm = t.match(/^let\s+([a-zA-Z_]\w*)\s*(?::[^=]+)?=/);
+      if (imm && !t.startsWith("let mut ")) immut.add(imm[1]);
+      const asg = t.match(/^([a-zA-Z_]\w*)\s*=[^=]/);
+      if (asg && immut.has(asg[1])) {
+        errs.push(`MutabilityError (Line ${ln}): Cannot assign twice to immutable variable '${asg[1]}'. Add 'mut' (let mut ${asg[1]}).`);
+      }
+      if (!t.endsWith("{") && !t.endsWith("}") && !t.endsWith(";") && !t.startsWith("@")) {
+        errs.push(`SyntaxError (Line ${ln}): Missing semicolon ';' at the end of '${t}'.`);
+      }
+    });
+    if (!ed.value.includes("func main")) errs.push("EntryError: Missing 'func main()' entry function.");
+    if (braces !== 0) errs.push(`SyntaxError: Unbalanced curly braces '{ }' (open/close mismatch).`);
+
+    if (errs.length > 0) {
+      e.stopImmediatePropagation();
+      e.preventDefault();
+      out.textContent = `[COMPILER ERROR ? ${errs.length} ISSUE(S) FOUND]\n\n` + errs.join("\n") + "\n\nFix the line(s) above and click 'Run Code' again.";
+    }
+  }, true);
+
 })();

@@ -13,6 +13,14 @@ func main() {
 }
 ```
 
+## ArrowLang in 30 Seconds
+
+**ArrowLang (`.arw`)** is a statically typed, zero-garbage-collection systems and AI programming language powered by the unified **Arrow Engine** (Cranelift machine codegen + 64-Trit SWAR SIMD + lexical memory regions).
+
+* **Why use it?** Get C-level speed without manual `malloc`/`free` or Rust lifetime complexity via lexical `region { ... }` arenas, native `@autodiff`, compile-time `@contract` checks, and multi-target output (Native CPU, `@gpu`, WebAssembly, and Verilog RTL).
+* **Official Native Packages (`packages/`):** `arrow_math`, `arrow_ai` (1.58-bit ternary), `arrow_game` (zero-GC physics), `arrow_chip` (Verilog logic), and `arrow_custom` (simulations & systems).
+* **Try Live in Browser:** [Interactive Book & Playground](https://github.io)
+
 ## Build
 
 Requirements: Rust, and a C compiler on `PATH` (`gcc`, `cc`, or `clang`). ArrowLang probes `CC`, then `gcc`, `cc`, `clang` on `PATH`; no toolchain path is hardcoded.

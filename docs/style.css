@@ -298,3 +298,28 @@ html[data-theme="dark"] .breakdown-panel {
   width: 100% !important;
   text-align: left !important;
 }
+
+
+/* === Exact Alignment Fix for Book Code Blocks === */
+.example-unit pre {
+  position: relative !important;
+  display: block !important;
+  margin: 12px 0 !important;
+  padding: 44px 16px 16px 16px !important;
+  background: #0d1117 !important;
+  border: 1px solid #30363d !important;
+  border-radius: 8px !important;
+  white-space: pre !important;
+  text-indent: 0 !important;
+}
+.example-unit pre code {
+  display: block !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  white-space: pre !important;
+  text-indent: 0 !important;
+  line-height: 1.6 !important;
+}

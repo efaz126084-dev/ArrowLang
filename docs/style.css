@@ -332,7 +332,7 @@ html, body, .workspace, .pane, .book-layout, .book-content, .guide-box, .example
   box-sizing: border-box !important;
 }
 .book-content h1, .book-content h2, .book-content h3, .book-content h4,
-.book-content p, .guide-box, .explanation-box, .explanation-box p {
+.book-content p, .explanation-box {
   white-space: normal !important;
   overflow-wrap: break-word !important;
   word-wrap: break-word !important;
@@ -362,4 +362,10 @@ html, body, .workspace, .pane, .book-layout, .book-content, .guide-box, .example
   min-width: 36px !important;
   padding-right: 10px !important;
   user-select: none !important;
+}
+
+.guide-box {
+  white-space: pre-line !important;
+  line-height: 1.75 !important;
+  padding: 18px !important;
 }

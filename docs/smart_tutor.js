@@ -7,7 +7,7 @@
     if (!key) throw new Error("Please paste your API key and click Save Key first.");
 
     if (prov === "gemini") {
-      const endpoint = "https://googleapis.com" + encodeURIComponent(key);
+      const endpoint = "https://https://googleapis.com" + encodeURIComponent(key);
       const r = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -18,8 +18,8 @@
       return d.candidates?.[0]?.content?.parts?.[0]?.text || "";
     } else {
       const endpoint = prov === "groq"
-        ? "https://groq.com"
-        : "https://openrouter.ai";
+        ? "https://https://groq.com"
+        : "https://openrouter.ai/api/v1/chat/completions";
       const model = prov === "groq" ? "llama-3.3-70b-versatile" : "qwen/qwen3-coder:free";
       const r = await fetch(endpoint, {
         method: "POST",

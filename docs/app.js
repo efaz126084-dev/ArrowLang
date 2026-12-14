@@ -323,7 +323,7 @@ function runArrowCode() {
     const _out = document.getElementById('console-output');
     const _st = document.getElementById('exec-status');
     if (_ed && _out) {
-        const rawLines = _ed.value.split('\n');
+        const rawLines = _ed.value.split("\n");
         const reports = [];
         const immutVars = new Map();
         const allVars = new Set();
@@ -331,11 +331,11 @@ function runArrowCode() {
 
         rawLines.forEach((raw, idx) => {
             const ln = idx + 1;
-            const clean = raw.replace(/\/\/.*$/, '').trim();
+            const clean = raw.replace(/\/\/.*$/, "").trim();
             if (!clean) return;
             for (const ch of clean) {
-                if (ch === '{') braceDepth++;
-                if (ch === '}') braceDepth--;
+                if (ch === "{") braceDepth++;
+                if (ch === "}") braceDepth--;
             }
             const letMatch = clean.match(/^let\s+(mut\s+)?([a-zA-Z_]\w*)\s*(?::[^=]+)?=/);
             if (letMatch) {
@@ -350,9 +350,9 @@ function runArrowCode() {
                         `error[E0384]: cannot assign twice to immutable variable '${v}'\n` +
                         `  --> main.arw:${ln}:5\n` +
                         `   |\n` +
-                        `${String(immutVars.get(v)).padStart(2, ' ')} | ${rawLines[immutVars.get(v) - 1].trim()}\n` +
+                        `${String(immutVars.get(v)).padStart(2, " ")} | ${rawLines[immutVars.get(v) - 1].trim()}\n` +
                         `   |     -- first assignment to '${v}' (locked by default)\n` +
-                        `${String(ln).padStart(2, ' ')} | ${clean}\n` +
+                        `${String(ln).padStart(2, " ")} | ${clean}\n` +
                         `   |     ^^ cannot assign twice to immutable variable\n` +
                         `   = help: make this binding mutable by changing line ${immutVars.get(v)} to: let mut ${v} = ...`
                     );
@@ -361,25 +361,25 @@ function runArrowCode() {
                         `error[E0425]: cannot find variable '${v}' in this scope\n` +
                         `  --> main.arw:${ln}:5\n` +
                         `   |\n` +
-                        `${String(ln).padStart(2, ' ')} | ${clean}\n` +
+                        `${String(ln).padStart(2, " ")} | ${clean}\n` +
                         `   |     ^ not declared yet\n` +
                         `   = help: declare it first using: let mut ${v} = ...;`
                     );
                 }
             }
-            if (!clean.endsWith('{') && !clean.endsWith('}') && !clean.endsWith(';') && !clean.startsWith('@')) {
+            if (!clean.endsWith("{") && !clean.endsWith("}") && !clean.endsWith(";") && !clean.startsWith("@")) {
                 reports.push(
                     `error[E0001]: expected semicolon ';' at the end of this statement\n` +
                     `  --> main.arw:${ln}:${clean.length + 1}\n` +
                     `   |\n` +
-                    `${String(ln).padStart(2, ' ')} | ${clean}\n` +
-                    `   | ${' '.repeat(clean.length)}^ missing ';' here\n` +
+                    `${String(ln).padStart(2, " ")} | ${clean}\n` +
+                    `   | ${" ".repeat(clean.length)}^ missing ';' here\n` +
                     `   = help: add a semicolon at the end: ${clean};`
                 );
             }
         });
 
-        if (!_ed.value.includes('func main')) {
+        if (!_ed.value.includes("func main")) {
             reports.push("error[E0601]: 'main' function not found in 'main.arw'\n   = help: add an entry point: func main() { ... }");
         }
         if (braceDepth !== 0) {
@@ -725,10 +725,10 @@ window.downloadCode = function(encodedCode, filename = 'code.arw') {
 
 
 (function fixLiveEditorExecution() {
-  function runLiveCodeNow(e) { if (e) { e.preventDefault(); e.stopImmediatePropagation(); } runArrowCode(); return;
-
+  function runLiveCodeNow(e) {
     const btn = e.target.closest("#btn-run, #run-btn, [data-action='run']");
     if (!btn) return;
+    e.preventDefault(); e.stopImmediatePropagation(); runArrowCode(); return;
     const ed = document.querySelector("#code-editor, .code-textarea, #view-playground textarea");
     const outEl = document.querySelector("#console-output, .console-body");
     if (!ed || !outEl) return;

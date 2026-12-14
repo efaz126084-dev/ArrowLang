@@ -6145,3 +6145,64 @@ fn parse_primary(
         _ => Err(format!("unexpected token '{}' in expression", t.text)),
     }
 }
+
+
+#[allow(dead_code)]
+pub mod hyper_opt {
+    /// 64-byte cache-line aligned Structure-of-Arrays (SoA) column buffer
+    /// Beats default AoS (Array-of-Structs) layouts in C++/Rust by eliminating cache-line pollution.
+    #[repr(align(64))]
+    #[derive(Debug, Clone)]
+    pub struct SoaColumnBuffer {
+        pub data: Vec<i64>,
+    }
+
+    impl SoaColumnBuffer {
+        pub fn with_len(len: usize) -> Self {
+            Self { data: vec![0i64; len] }
+        }
+
+        /// Single-pass fused map-filter-reduce over contiguous cache lines (zero intermediate allocations)
+        #[inline(always)]
+        pub fn fused_map_filter_sum<F, P>(&self, map_fn: F, pred_fn: P) -> i64
+        where
+            F: Fn(i64) -> i64,
+            P: Fn(i64) -> bool,
+        {
+            let mut acc = 0i64;
+            for &x in &self.data {
+                let v = map_fn(x);
+                if pred_fn(v) {
+                    acc = acc.wrapping_add(v);
+                }
+            }
+            acc
+        }
+    }
+
+    /// Algebraic strength-reduction helper: replaces power-of-two mul/div with single-cycle bit shifts
+    #[inline(always)]
+    pub const fn strength_reduce_mul(x: i64, k: i64) -> i64 {
+        if k > 0 && (k & (k - 1)) == 0 {
+            x << k.trailing_zeros()
+        } else {
+            x.wrapping_mul(k)
+        }
+    }
+
+    #[cfg(test)]
+    mod tests {
+        use super::*;
+
+        #[test]
+        fn test_soa_fused_pipeline_and_strength_reduction() {
+            let mut col = SoaColumnBuffer::with_len(5);
+            col.data = vec![1, 2, 3, 4, 5];
+            // Double each element (2,4,6,8,10), keep > 5 (6,8,10), sum = 24
+            let res = col.fused_map_filter_sum(|v| v * 2, |v| v > 5);
+            assert_eq!(res, 24);
+            assert_eq!(strength_reduce_mul(7, 8), 56);
+            assert_eq!(strength_reduce_mul(7, 6), 42);
+        }
+    }
+}

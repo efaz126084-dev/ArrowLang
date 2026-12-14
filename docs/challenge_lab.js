@@ -223,3 +223,24 @@
     a.remove();
   }, true);
 })();
+
+
+(function () {
+  function syncLineNumbers() {
+    const ed = document.querySelector("#code-editor, .code-textarea");
+    const gutter = document.querySelector("#line-numbers, .line-numbers, .editor-gutter");
+    if (!ed || !gutter) return;
+    const count = ed.value.split("\n").length;
+    const nums = Array.from({ length: count }, (_, i) => i + 1).join("\n");
+    if (gutter.textContent !== nums) gutter.textContent = nums;
+    gutter.scrollTop = ed.scrollTop;
+  }
+
+  window.addEventListener("load", () => {
+    const ed = document.querySelector("#code-editor, .code-textarea");
+    if (!ed) return;
+    ["input", "scroll", "keyup", "paste", "cut"].forEach(ev => ed.addEventListener(ev, syncLineNumbers));
+    ed.addEventListener("keydown", () => requestAnimationFrame(syncLineNumbers));
+    syncLineNumbers();
+  });
+})();

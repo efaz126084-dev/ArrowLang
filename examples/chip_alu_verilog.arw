@@ -1,0 +1,11 @@
+// Demo 3: Hardware Chip 4-Op ALU (Ready for `arrow emit-verilog`)
+func chip_alu(opcode: i64, a: i64, b: i64) -> i64 {
+    if opcode == 0 { return a + b; }
+    if opcode == 1 { return a - b; }
+    if opcode == 2 { return a * b; }
+    return a;
+}
+func main() {
+    println!("Chip ALU [ADD=42+18]: {}", chip_alu(0, 42, 18));
+    println!("Chip ALU [MUL=7*9]  : {}", chip_alu(2, 7, 9));
+}

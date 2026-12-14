@@ -1,0 +1,24 @@
+// Demo 1: 1.58-Bit Ternary AI Perceptron (BitNet Style)
+func ternary_weight(idx: i64) -> i64 {
+    if idx == 0 { return 1; }
+    if idx == 1 { return -1; }
+    if idx == 2 { return 0; }
+    return 1;
+}
+func relu_activate(x: i64) -> i64 {
+    if x < 0 { return 0; }
+    return x;
+}
+func main() {
+    region ai_inference {
+        let mut i = 0;
+        let mut acc = 0;
+        while i < 4 {
+            let input_val = (i + 1) * 12;
+            acc = acc + (input_val * ternary_weight(i));
+            i = i + 1;
+        }
+        let output = acc |> relu_activate();
+        println!("1.58-Bit AI Layer Output: {output}");
+    }
+}

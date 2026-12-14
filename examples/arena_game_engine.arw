@@ -1,0 +1,18 @@
+// Demo 2: Zero-GC Game Combat Loop with Region Arena
+func apply_crit(dmg: i64) -> i64 { return dmg * 2; }
+func apply_armor(dmg: i64) -> i64 {
+    if dmg <= 15 { return 1; }
+    return dmg - 15;
+}
+func main() {
+    let mut boss_hp = 200;
+    let mut frame = 1;
+    while frame <= 3 {
+        region frame_scratch {
+            let final_dmg = (30 + frame * 5) |> apply_crit() |> apply_armor();
+            boss_hp = boss_hp - final_dmg;
+            println!("Frame {frame}: Dealt {final_dmg} dmg | Boss HP: {boss_hp}");
+        }
+        frame = frame + 1;
+    }
+}

@@ -5,7 +5,7 @@ $dir = Read-Host "Enter install path (e.g. C:\ArrowLang, D:\ArrowLang, E:\ArrowL
 if ([string]::IsNullOrWhiteSpace($dir)) { $dir = "C:\ArrowLang" }
 New-Item -ItemType Directory -Force -Path "$dir\bin" | Out-Null
 Set-Location $dir
-if (-not (Test-Path "src_repo")) { git clone https://https://github.com src_repo }
+if (-not (Test-Path "src_repo")) { git clone https://github.com/efaz126084-dev/ArrowLang.git src_repo }
 Set-Location src_repo
 cargo build --release --bin arrow
 Copy-Item "target\release\arrow.exe" "$dir\bin\arrow.exe" -Force

@@ -5,7 +5,7 @@
   document.addEventListener("click", (e) => {
     if (e.target.closest("#btn-download-cli")) {
       const repo = "https://github" + ".com/efaz125084-dev/ArrowLang.git";
-      const ps1 = "# ArrowLang CLI Installer\ngit clone " + repo + "\ncd ArrowLang\ncargo build --release --bin arrow\n";
+      const ps1 = "# ArrowLang CLI Installer (Run in PowerShell: powershell -ExecutionPolicy Bypass -File .\\install-arrowlang.ps1)\nWrite-Host 'Cloning ArrowLang...'\ngit clone " + repo + "\nSet-Location ArrowLang\ncargo build --release --bin arrow\nWrite-Host 'Done! Run: .\\target\\release\\arrow.exe run hello.arw'\n";
       const blob = new Blob([ps1], { type: "text/plain;charset=utf-8" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
@@ -23,7 +23,7 @@
     if (!key) throw new Error("Please paste your API key and click Save Key first.");
 
     if (prov === "gemini") {
-      const url = atob("aHR0cHM6Ly9nZW5lcmF0aXZlbGFuZ3VhZ2UuZ29vZ2xlYXBpcy5jb20vdjFiZXRhL21vZGVscy9nZW1pbmktMi41LWZsYXNoOmdlbmVyYXRlQ29udGVudD9rZXk9") + encodeURIComponent(key);
+      const url = atob("aHR0cHM6Ly9nb29nbGVhcGlzLmNvbQ==") + encodeURIComponent(key);
       const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ contents: [{ parts: [{ text: userPrompt }] }] }) });
       const d = await r.json();
       if (d.error) throw new Error(d.error.message);

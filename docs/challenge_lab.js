@@ -195,7 +195,7 @@
       "@echo off",
       "title ArrowLang v1.0.0 Interactive Setup Wizard",
       "echo ========================================================",
-      "echo        ArrowLang v1.0.0 Compiler & CLI Setup Wizard",
+      "echo        ArrowLang v1.0.0 Compiler and CLI Setup Wizard",
       "echo ========================================================",
       "echo Choose installation directory (e.g. C:\\ArrowLang, D:\\ArrowLang, E:\\ArrowLang)",
       "set \"INSTALL_DIR=C:\\ArrowLang\"",

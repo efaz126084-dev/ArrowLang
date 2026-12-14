@@ -349,6 +349,7 @@ function runArrowCode() {
 }
 
 function initTutor() { return;
+ return;
 
     const chatBox = document.getElementById('tutor-chat');
     const input = document.getElementById('tutor-input');
@@ -524,7 +525,8 @@ function shuffleArray(array) {
     return arr;
 }
 
-function initQuiz() {
+function initQuiz() { return;
+
     const startBtn = document.getElementById('btn-start-quiz');
     const chapterSel = document.getElementById('quiz-chapter-select');
     const quizBody = document.getElementById('quiz-body');

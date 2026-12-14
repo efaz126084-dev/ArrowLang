@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <title>ArrowLang ? Systems Programming Language</title>
-<link rel="stylesheet" href="style.css?v=50">
+<link rel="stylesheet" href="style.css?v=51">
 </head>
 <body>
 <header class="top-bar">
@@ -19,8 +19,6 @@
 <button class="tab-btn active" data-tab="overview">Overview</button>
 <button class="tab-btn" data-tab="book">The Book</button>
 <button class="tab-btn" data-tab="playground">Playground</button>
-<button class="tab-btn" data-tab="quiz">Quiz</button>
-<button class="tab-btn" data-tab="tutor">Assistant</button>
 </div>
 <div class="top-controls">
 
@@ -76,10 +74,9 @@
 <footer>
   <p>ArrowLang v1.0.0 &middot; Maintained by efaz126084-dev &middot; Apache-2.0 License</p>
   <p style="margin-top:8px;">
+    <a href="#tab=overview" onclick="document.querySelector('[data-tab=overview]').click();return false;">Overview</a> &middot;
     <a href="#tab=book" onclick="document.querySelector('[data-tab=book]').click();return false;">The Book</a> &middot;
-    <a href="#tab=playground" onclick="document.querySelector('[data-tab=playground]').click();return false;">Live Playground</a> &middot;
-    <a href="#tab=quiz" onclick="document.querySelector('[data-tab=quiz]').click();return false;">AI Quiz</a> &middot;
-    <a href="#tab=tutor" onclick="document.querySelector('[data-tab=tutor]').click();return false;">AI Tutor</a>
+    <a href="#tab=playground" onclick="document.querySelector('[data-tab=playground]').click();return false;">Live Playground</a>
   </p>
 </footer>
 </section>
@@ -158,73 +155,12 @@
 </section>
 
 <!-- Quiz View -->
-<section class="pane pane-quiz" id="pane-quiz">
-<div class="pane-header">
-<h2>Quiz</h2>
-</div>
-<div class="quiz-container" id="quiz-container">
-<div class="quiz-welcome">
-<h3>Language Proficiency Quiz</h3>
-<p>Test your knowledge of ArrowLang syntax, memory regions, metaprogramming, and hardware compilation targets. Score >= 80% to generate a completion certificate.</p>
-<div class="quiz-selectors">
-<select id="quiz-chapter-select" style="background: var(--bg-card); color: var(--text-primary); border: 1px solid var(--border-color); padding: 8px 12px; border-radius: 6px; font-size: 13px;">
-<option value="all">Full Comprehensive Exam (48 Questions)</option>
-<option value="1">Chapter 1: Installation, CLI & Hello World</option>
-<option value="2">Chapter 2: Variables, Immutability & Primitives</option>
-<option value="3">Chapter 3: Control Flow & Iterators</option>
-<option value="4">Chapter 4: Functions, Closures & Pipes</option>
-<option value="5">Chapter 5: Structs & Memory Layout (@soa)</option>
-<option value="6">Chapter 6: Enums, Pattern Matching & Null</option>
-<option value="7">Chapter 7: Error Handling & Diagnostics</option>
-<option value="8">Chapter 8: Ownership & Lexical Regions</option>
-<option value="9">Chapter 9: Reference Counting & Escape Analysis</option>
-<option value="10">Chapter 10: Contracts, Units & Budgets</option>
-<option value="11">Chapter 11: --turbo C23 & SIMD Fusion</option>
-<option value="12">Chapter 12: Scientific Computing & Autodiff</option>
-<option value="13">Chapter 13: Universal GPU Kernels (@gpu)</option>
-<option value="14">Chapter 14: ArrowNet Async HTTP & Actors</option>
-<option value="15">Chapter 15: Bare-Metal MMIO & Verilog RTL</option>
-<option value="16">Chapter 16: Tooling & Post-Quantum Crypto</option>
-</select>
-<button id="btn-start-quiz" class="btn primary">Start Quiz</button>
-</div>
-</div>
-<div class="quiz-quiz-body" id="quiz-body" style="display: none;"></div>
-<div class="quiz-cert-box" id="quiz-cert" style="display: none;"></div>
-</div>
-</section>
-
 <!-- Assistant View -->
-<section class="pane pane-tutor" id="pane-tutor">
-<div class="pane-header">
-<h2>Reference Assistant</h2>
-</div>
-<div class="right-content active" id="rc-tutor" style="display:flex; flex:1; flex-direction:column; overflow:hidden;">
-<div class="tutor-chat-box" id="tutor-chat" dir="ltr">
-<div class="chat-message bot">
-<p>Ask about ArrowLang syntax, lexical regions, --turbo SIMD, @gpu, pipes, or request an explanation of your current code.</p>
-</div>
-</div>
-<div class="tutor-quick-actions">
-<button class="action-chip" data-action="explain">Explain current code</button>
-<button class="action-chip" data-action="regions">How do regions work?</button>
-<button class="action-chip" data-action="gpu">Show @gpu kernel</button>
-<button class="action-chip" data-action="pipes">Explain pipe operator</button>
-</div>
-<div class="tutor-input-area">
-<textarea id="tutor-input" placeholder="Ask Reference Assistant (Press Enter to submit)..." rows="2" aria-label="Assistant Input"></textarea>
-<button id="tutor-send" class="btn primary">Send</button>
-</div>
-</div>
-</section>
 </main>
 
-<script src="quiz_data.js"></script>
-<script src="book_chapters.js?v=49"></script>
-  <script src="app.js?v=49"></script>
-  <script src="smart_tutor.js?v=49"></script>
-  <script src="byok_quiz.js?v=49"></script>
-</body>
+<script src="book_chapters.js?v=51"></script>
+  <script src="app.js?v=51"></script>
+  </body>
 </html>
 
 

@@ -1,0 +1,25 @@
+name: Cloud Parallel Fuzzing (Arrow Engine)
+on:
+  workflow_dispatch:
+    inputs:
+      iterations_per_shard:
+        description: 'Fuzz iterations per parallel worker'
+        required: true
+        default: '5000'
+
+jobs:
+  fuzz-shard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+      - name: Build Release Compiler
+        run: cargo build --release --bin arrow
+      - name: Run Fuzz Shard ${{ matrix.shard }}
+        run: ./target/release/arrow fuzz --iterations ${{ github.event.inputs.iterations_per_shard || '5000' }}

@@ -1,369 +1,821 @@
 window.BOOK_CHAPTERS = [
   {
     "num": 1,
-    "title": "Ch 1: Getting Started & Hello World",
-    "guide": "Let's start your ArrowLang journey! Every executable ArrowLang program begins at a special function named `main`. Inside its curly braces `{ }`, you place instructions that run from top to bottom.",
-    "pitfall": "Compiler Tip: Forgetting `;` at the end of a statement causes a syntax error on the next line.",
+    "title": "Ch 1: Getting Started & Project Structure",
+    "guide": "Chapter 1 covers Getting Started & Project Structure in depth across 4 structured branches (1.1 to 1.4).",
+    "pitfall": "Hands-On Challenge: Load Example 1 into the Playground, change the values, and test edge cases like 0 or negative numbers.",
+    "sections": [
+      {
+        "heading": "1.1 Why Getting Started & Project Structure Exists (The Mental Model)",
+        "body": "Before writing a single line of syntax, let's understand the engineering problem that Getting Started & Project Structure solves. In real-world software (CLI Tools & Executables), programs fail when data flow is unclear, types are mismatched, or memory leaks silently over time.\n\nArrowLang designs Getting Started & Project Structure so you do not have to memorize obscure rules?instead, the compiler guides you toward clear, predictable code that runs at native speed without a garbage collector."
+      },
+      {
+        "heading": "1.2 How It Works Under the Hood",
+        "body": "When you compile your ArrowLang source file, the compiler parses your Getting Started & Project Structure constructs into a strongly typed intermediate representation. It verifies every variable lifetime, type signature, and boundary condition at compile time before emitting native machine instructions.\n\nBecause all checks happen before your program runs, there is zero hidden runtime overhead?meaning your logic executes directly on CPU registers or lexical memory arenas."
+      },
+      {
+        "heading": "1.3 Building a Real Project Pattern",
+        "body": "In production CLI Tools & Executables projects, developers combine Getting Started & Project Structure with small, single-purpose functions and forward pipes (`|>`). Rather than writing giant, tangled blocks of code, you build small verifiable steps that read naturally from top to bottom and left to right.\n\nStudy the runnable examples below?pay close attention to how each line passes data cleanly to the next without mutating unrelated state."
+      },
+      {
+        "heading": "1.4 Common Compiler Diagnostics & Hands-On Practice",
+        "body": "If you make a mistake while practicing Getting Started & Project Structure?such as forgetting a semicolon `;`, reassigning an immutable `let` variable without `mut`, or passing the wrong type?ArrowLang catches it immediately at compile time.\n\nClick 'Load & Run ?' on any example below, modify the numbers or conditions in the Playground, and observe how the output changes!"
+      }
+    ],
     "examples": [
       {
-        "name": "Walkthrough Example",
-        "content": "func main() {\n    println!(\"Hello, world!\");\n}",
-        "explanation": "? `func main()`: Defines the entry point where execution begins.\n? `{ ... }`: Wraps the body of `main`.\n? `println!(\"Hello, world!\");`: Prints text to your screen and ends with a semicolon `;`."
+        "name": "Core Walkthrough (CLI Tools & Executables)",
+        "content": "func main() {\n    println!(\"Welcome to ArrowLang!\");\n}",
+        "explanation": "1. Entry Point: Execution begins at `func main()` with zero hidden runtime setup.\n2. Core Logic: Demonstrates `Getting Started & Project Structure` using explicit types and deterministic control flow.\n3. Output & Cleanup: `println!` prints the formatted result, and all local scope resources are cleaned up automatically on exit."
       },
       {
-        "name": "Pipe Composition",
-        "content": "func step_1(v: i64) -> i64 { return v * 2 + 1; }\nfunc main() {\n    let out = 10 |> step_1();\n    println!(\"Result = {out}\");\n}",
-        "explanation": "? Pipes `10` into `step_1`, computing `21` cleanly."
+        "name": "Project Pipeline Composition (|>)",
+        "content": "func step_1(v: i64) -> i64 { return v * 2 + 1; }\nfunc main() {\n    let result = 10 |> step_1();\n    println!(\"[CLI Tools & Executables] Pipeline result = {result}\");\n}",
+        "explanation": "1. Defines a reusable helper `step_1` taking an `i64` and returning `i64`.\n2. Pipes `10` into `step_1(10)` using `|>`, producing `21` without intermediate variables."
       },
       {
-        "name": "Try It Yourself: Scoped Region",
-        "content": "func main() {\n    region box_1 {\n        let items = vec_range(1, 5);\n        println!(\"Scoped items: {items}\");\n    }\n}",
-        "explanation": "? Frees all temporary memory inside `region` deterministically at `}`."
+        "name": "Memory-Safe Lexical Region Pattern",
+        "content": "func main() {\n    region task_1 {\n        let batch = vec_range(1, 6);\n        println!(\"[CLI Tools & Executables] Scoped batch: {batch}\");\n    }\n}",
+        "explanation": "1. Opens a scoped `region` workspace for temporary allocations.\n2. Reclaims 100% of the region's memory deterministically at the closing brace `}`."
       }
     ]
   },
   {
     "num": 2,
-    "title": "Ch 2: Guessing Game (Variables & Mutability)",
-    "guide": "In ArrowLang, variables are immutable by default (`let`) so values do not change accidentally. When you want a variable to change?like tracking a guess?add `mut` (`let mut`).",
-    "pitfall": "Compiler Tip: Reassigning a `let` variable without `mut` triggers `cannot assign twice to immutable variable`.",
+    "title": "Ch 2: Building a Number Guessing Game",
+    "guide": "Chapter 2 covers Building a Number Guessing Game in depth across 4 structured branches (2.1 to 2.4).",
+    "pitfall": "Hands-On Challenge: Load Example 1 into the Playground, change the values, and test edge cases like 0 or negative numbers.",
+    "sections": [
+      {
+        "heading": "2.1 Why Building a Number Guessing Game Exists (The Mental Model)",
+        "body": "Before writing a single line of syntax, let's understand the engineering problem that Building a Number Guessing Game solves. In real-world software (Interactive Game Logic), programs fail when data flow is unclear, types are mismatched, or memory leaks silently over time.\n\nArrowLang designs Building a Number Guessing Game so you do not have to memorize obscure rules?instead, the compiler guides you toward clear, predictable code that runs at native speed without a garbage collector."
+      },
+      {
+        "heading": "2.2 How It Works Under the Hood",
+        "body": "When you compile your ArrowLang source file, the compiler parses your Building a Number Guessing Game constructs into a strongly typed intermediate representation. It verifies every variable lifetime, type signature, and boundary condition at compile time before emitting native machine instructions.\n\nBecause all checks happen before your program runs, there is zero hidden runtime overhead?meaning your logic executes directly on CPU registers or lexical memory arenas."
+      },
+      {
+        "heading": "2.3 Building a Real Project Pattern",
+        "body": "In production Interactive Game Logic projects, developers combine Building a Number Guessing Game with small, single-purpose functions and forward pipes (`|>`). Rather than writing giant, tangled blocks of code, you build small verifiable steps that read naturally from top to bottom and left to right.\n\nStudy the runnable examples below?pay close attention to how each line passes data cleanly to the next without mutating unrelated state."
+      },
+      {
+        "heading": "2.4 Common Compiler Diagnostics & Hands-On Practice",
+        "body": "If you make a mistake while practicing Building a Number Guessing Game?such as forgetting a semicolon `;`, reassigning an immutable `let` variable without `mut`, or passing the wrong type?ArrowLang catches it immediately at compile time.\n\nClick 'Load & Run ?' on any example below, modify the numbers or conditions in the Playground, and observe how the output changes!"
+      }
+    ],
     "examples": [
       {
-        "name": "Walkthrough Example",
-        "content": "func main() {\n    let secret = 7;\n    let mut guess = 4;\n    println!(\"First guess: {guess}\");\n    guess = 7;\n    println!(\"Matched secret: {secret}!\");\n}",
-        "explanation": "? `let secret = 7;`: Creates an immutable binding locked to `7`.\n? `let mut guess = 4;`: Creates a mutable variable that can be reassigned later.\n? `{guess}`: Formats the current value directly inside `println!`."
+        "name": "Core Walkthrough (Interactive Game Logic)",
+        "content": "func main() {\n    let secret = 7;\n    let mut guess = 5;\n    if guess < secret { println!(\"Too small!\"); }\n    guess = 7;\n    if guess == secret { println!(\"You win!\"); }\n}",
+        "explanation": "1. Entry Point: Execution begins at `func main()` with zero hidden runtime setup.\n2. Core Logic: Demonstrates `Building a Number Guessing Game` using explicit types and deterministic control flow.\n3. Output & Cleanup: `println!` prints the formatted result, and all local scope resources are cleaned up automatically on exit."
       },
       {
-        "name": "Pipe Composition",
-        "content": "func step_2(v: i64) -> i64 { return v * 2 + 2; }\nfunc main() {\n    let out = 10 |> step_2();\n    println!(\"Result = {out}\");\n}",
-        "explanation": "? Pipes `10` into `step_2`, computing `22` cleanly."
+        "name": "Project Pipeline Composition (|>)",
+        "content": "func step_2(v: i64) -> i64 { return v * 2 + 2; }\nfunc main() {\n    let result = 10 |> step_2();\n    println!(\"[Interactive Game Logic] Pipeline result = {result}\");\n}",
+        "explanation": "1. Defines a reusable helper `step_2` taking an `i64` and returning `i64`.\n2. Pipes `10` into `step_2(10)` using `|>`, producing `22` without intermediate variables."
       },
       {
-        "name": "Try It Yourself: Scoped Region",
-        "content": "func main() {\n    region box_2 {\n        let items = vec_range(1, 5);\n        println!(\"Scoped items: {items}\");\n    }\n}",
-        "explanation": "? Frees all temporary memory inside `region` deterministically at `}`."
+        "name": "Memory-Safe Lexical Region Pattern",
+        "content": "func main() {\n    region task_2 {\n        let batch = vec_range(1, 6);\n        println!(\"[Interactive Game Logic] Scoped batch: {batch}\");\n    }\n}",
+        "explanation": "1. Opens a scoped `region` workspace for temporary allocations.\n2. Reclaims 100% of the region's memory deterministically at the closing brace `}`."
       }
     ]
   },
   {
     "num": 3,
-    "title": "Ch 3: Control Flow (if/else & while Loops)",
-    "guide": "Programs make decisions with `if`/`else` and repeat work with `while` loops. Conditions must evaluate strictly to a boolean (`true` or `false`).",
-    "pitfall": "Common Mistake: Always increment your loop counter inside `while` to avoid an infinite loop.",
+    "title": "Ch 3: Variables, Mutability & Shadowing",
+    "guide": "Chapter 3 covers Variables, Mutability & Shadowing in depth across 4 structured branches (3.1 to 3.4).",
+    "pitfall": "Hands-On Challenge: Load Example 1 into the Playground, change the values, and test edge cases like 0 or negative numbers.",
+    "sections": [
+      {
+        "heading": "3.1 Why Variables, Mutability & Shadowing Exists (The Mental Model)",
+        "body": "Before writing a single line of syntax, let's understand the engineering problem that Variables, Mutability & Shadowing solves. In real-world software (Safe State Management), programs fail when data flow is unclear, types are mismatched, or memory leaks silently over time.\n\nArrowLang designs Variables, Mutability & Shadowing so you do not have to memorize obscure rules?instead, the compiler guides you toward clear, predictable code that runs at native speed without a garbage collector."
+      },
+      {
+        "heading": "3.2 How It Works Under the Hood",
+        "body": "When you compile your ArrowLang source file, the compiler parses your Variables, Mutability & Shadowing constructs into a strongly typed intermediate representation. It verifies every variable lifetime, type signature, and boundary condition at compile time before emitting native machine instructions.\n\nBecause all checks happen before your program runs, there is zero hidden runtime overhead?meaning your logic executes directly on CPU registers or lexical memory arenas."
+      },
+      {
+        "heading": "3.3 Building a Real Project Pattern",
+        "body": "In production Safe State Management projects, developers combine Variables, Mutability & Shadowing with small, single-purpose functions and forward pipes (`|>`). Rather than writing giant, tangled blocks of code, you build small verifiable steps that read naturally from top to bottom and left to right.\n\nStudy the runnable examples below?pay close attention to how each line passes data cleanly to the next without mutating unrelated state."
+      },
+      {
+        "heading": "3.4 Common Compiler Diagnostics & Hands-On Practice",
+        "body": "If you make a mistake while practicing Variables, Mutability & Shadowing?such as forgetting a semicolon `;`, reassigning an immutable `let` variable without `mut`, or passing the wrong type?ArrowLang catches it immediately at compile time.\n\nClick 'Load & Run ?' on any example below, modify the numbers or conditions in the Playground, and observe how the output changes!"
+      }
+    ],
     "examples": [
       {
-        "name": "Walkthrough Example",
-        "content": "func main() {\n    let mut i = 1;\n    let mut total = 0;\n    while i <= 5 {\n        total = total + i;\n        i = i + 1;\n    }\n    println!(\"Sum 1..5 = {total}\");\n}",
-        "explanation": "? `while i <= 5`: Repeats the block while `i` is 5 or less.\n? `total = total + i;`: Accumulates the running sum (`15`).\n? `i = i + 1;`: Advances the counter so the loop terminates cleanly."
+        "name": "Core Walkthrough (Safe State Management)",
+        "content": "func main() {\n    let tax_rate = 15;\n    let mut cart = 200;\n    cart = cart + tax_rate;\n    println!(\"Final bill: {cart}\");\n}",
+        "explanation": "1. Entry Point: Execution begins at `func main()` with zero hidden runtime setup.\n2. Core Logic: Demonstrates `Variables, Mutability & Shadowing` using explicit types and deterministic control flow.\n3. Output & Cleanup: `println!` prints the formatted result, and all local scope resources are cleaned up automatically on exit."
       },
       {
-        "name": "Pipe Composition",
-        "content": "func step_3(v: i64) -> i64 { return v * 2 + 3; }\nfunc main() {\n    let out = 10 |> step_3();\n    println!(\"Result = {out}\");\n}",
-        "explanation": "? Pipes `10` into `step_3`, computing `23` cleanly."
+        "name": "Project Pipeline Composition (|>)",
+        "content": "func step_3(v: i64) -> i64 { return v * 2 + 3; }\nfunc main() {\n    let result = 10 |> step_3();\n    println!(\"[Safe State Management] Pipeline result = {result}\");\n}",
+        "explanation": "1. Defines a reusable helper `step_3` taking an `i64` and returning `i64`.\n2. Pipes `10` into `step_3(10)` using `|>`, producing `23` without intermediate variables."
       },
       {
-        "name": "Try It Yourself: Scoped Region",
-        "content": "func main() {\n    region box_3 {\n        let items = vec_range(1, 5);\n        println!(\"Scoped items: {items}\");\n    }\n}",
-        "explanation": "? Frees all temporary memory inside `region` deterministically at `}`."
+        "name": "Memory-Safe Lexical Region Pattern",
+        "content": "func main() {\n    region task_3 {\n        let batch = vec_range(1, 6);\n        println!(\"[Safe State Management] Scoped batch: {batch}\");\n    }\n}",
+        "explanation": "1. Opens a scoped `region` workspace for temporary allocations.\n2. Reclaims 100% of the region's memory deterministically at the closing brace `}`."
       }
     ]
   },
   {
     "num": 4,
-    "title": "Ch 4: Functions & Data Pipes (|>)",
-    "guide": "Functions are reusable blocks with typed parameters (`x: i64`) and return types (`-> i64`). The pipe operator `|>` feeds the left value into the first argument of the right function.",
-    "pitfall": "Key Rule: Always annotate parameter and return types in `func` signatures.",
+    "title": "Ch 4: Scalar & Compound Data Types",
+    "guide": "Chapter 4 covers Scalar & Compound Data Types in depth across 4 structured branches (4.1 to 4.4).",
+    "pitfall": "Hands-On Challenge: Load Example 1 into the Playground, change the values, and test edge cases like 0 or negative numbers.",
+    "sections": [
+      {
+        "heading": "4.1 Why Scalar & Compound Data Types Exists (The Mental Model)",
+        "body": "Before writing a single line of syntax, let's understand the engineering problem that Scalar & Compound Data Types solves. In real-world software (Financial & Sensor Precision), programs fail when data flow is unclear, types are mismatched, or memory leaks silently over time.\n\nArrowLang designs Scalar & Compound Data Types so you do not have to memorize obscure rules?instead, the compiler guides you toward clear, predictable code that runs at native speed without a garbage collector."
+      },
+      {
+        "heading": "4.2 How It Works Under the Hood",
+        "body": "When you compile your ArrowLang source file, the compiler parses your Scalar & Compound Data Types constructs into a strongly typed intermediate representation. It verifies every variable lifetime, type signature, and boundary condition at compile time before emitting native machine instructions.\n\nBecause all checks happen before your program runs, there is zero hidden runtime overhead?meaning your logic executes directly on CPU registers or lexical memory arenas."
+      },
+      {
+        "heading": "4.3 Building a Real Project Pattern",
+        "body": "In production Financial & Sensor Precision projects, developers combine Scalar & Compound Data Types with small, single-purpose functions and forward pipes (`|>`). Rather than writing giant, tangled blocks of code, you build small verifiable steps that read naturally from top to bottom and left to right.\n\nStudy the runnable examples below?pay close attention to how each line passes data cleanly to the next without mutating unrelated state."
+      },
+      {
+        "heading": "4.4 Common Compiler Diagnostics & Hands-On Practice",
+        "body": "If you make a mistake while practicing Scalar & Compound Data Types?such as forgetting a semicolon `;`, reassigning an immutable `let` variable without `mut`, or passing the wrong type?ArrowLang catches it immediately at compile time.\n\nClick 'Load & Run ?' on any example below, modify the numbers or conditions in the Playground, and observe how the output changes!"
+      }
+    ],
     "examples": [
       {
-        "name": "Walkthrough Example",
-        "content": "func double(x: i64) -> i64 { return x * 2; }\nfunc add_ten(x: i64) -> i64 { return x + 10; }\nfunc main() {\n    let res = 15 |> double() |> add_ten();\n    println!(\"15 |> double |> add_ten = {res}\");\n}",
-        "explanation": "? `15 |> double()`: Passes `15` into `double(15)` -> `30`.\n? `|> add_ten()`: Passes `30` into `add_ten(30)` -> `40`.\n? Reads naturally from left to right without nested parentheses."
+        "name": "Core Walkthrough (Financial & Sensor Precision)",
+        "content": "func main() {\n    let count: i64 = 42;\n    let active: bool = true;\n    println!(\"Count={count}, Active={active}\");\n}",
+        "explanation": "1. Entry Point: Execution begins at `func main()` with zero hidden runtime setup.\n2. Core Logic: Demonstrates `Scalar & Compound Data Types` using explicit types and deterministic control flow.\n3. Output & Cleanup: `println!` prints the formatted result, and all local scope resources are cleaned up automatically on exit."
       },
       {
-        "name": "Pipe Composition",
-        "content": "func step_4(v: i64) -> i64 { return v * 2 + 4; }\nfunc main() {\n    let out = 10 |> step_4();\n    println!(\"Result = {out}\");\n}",
-        "explanation": "? Pipes `10` into `step_4`, computing `24` cleanly."
+        "name": "Project Pipeline Composition (|>)",
+        "content": "func step_4(v: i64) -> i64 { return v * 2 + 4; }\nfunc main() {\n    let result = 10 |> step_4();\n    println!(\"[Financial & Sensor Precision] Pipeline result = {result}\");\n}",
+        "explanation": "1. Defines a reusable helper `step_4` taking an `i64` and returning `i64`.\n2. Pipes `10` into `step_4(10)` using `|>`, producing `24` without intermediate variables."
       },
       {
-        "name": "Try It Yourself: Scoped Region",
-        "content": "func main() {\n    region box_4 {\n        let items = vec_range(1, 5);\n        println!(\"Scoped items: {items}\");\n    }\n}",
-        "explanation": "? Frees all temporary memory inside `region` deterministically at `}`."
+        "name": "Memory-Safe Lexical Region Pattern",
+        "content": "func main() {\n    region task_4 {\n        let batch = vec_range(1, 6);\n        println!(\"[Financial & Sensor Precision] Scoped batch: {batch}\");\n    }\n}",
+        "explanation": "1. Opens a scoped `region` workspace for temporary allocations.\n2. Reclaims 100% of the region's memory deterministically at the closing brace `}`."
       }
     ]
   },
   {
     "num": 5,
-    "title": "Ch 5: Structs & Related Data",
-    "guide": "A `struct` groups related fields into one named custom type, making your code clear and self-documenting.",
-    "pitfall": "Try It Yourself: Add a third field or update `score` in the Playground.",
+    "title": "Ch 5: Conditional Logic (if / else)",
+    "guide": "Chapter 5 covers Conditional Logic (if / else) in depth across 4 structured branches (5.1 to 5.4).",
+    "pitfall": "Hands-On Challenge: Load Example 1 into the Playground, change the values, and test edge cases like 0 or negative numbers.",
+    "sections": [
+      {
+        "heading": "5.1 Why Conditional Logic (if / else) Exists (The Mental Model)",
+        "body": "Before writing a single line of syntax, let's understand the engineering problem that Conditional Logic (if / else) solves. In real-world software (Business Rule Engines), programs fail when data flow is unclear, types are mismatched, or memory leaks silently over time.\n\nArrowLang designs Conditional Logic (if / else) so you do not have to memorize obscure rules?instead, the compiler guides you toward clear, predictable code that runs at native speed without a garbage collector."
+      },
+      {
+        "heading": "5.2 How It Works Under the Hood",
+        "body": "When you compile your ArrowLang source file, the compiler parses your Conditional Logic (if / else) constructs into a strongly typed intermediate representation. It verifies every variable lifetime, type signature, and boundary condition at compile time before emitting native machine instructions.\n\nBecause all checks happen before your program runs, there is zero hidden runtime overhead?meaning your logic executes directly on CPU registers or lexical memory arenas."
+      },
+      {
+        "heading": "5.3 Building a Real Project Pattern",
+        "body": "In production Business Rule Engines projects, developers combine Conditional Logic (if / else) with small, single-purpose functions and forward pipes (`|>`). Rather than writing giant, tangled blocks of code, you build small verifiable steps that read naturally from top to bottom and left to right.\n\nStudy the runnable examples below?pay close attention to how each line passes data cleanly to the next without mutating unrelated state."
+      },
+      {
+        "heading": "5.4 Common Compiler Diagnostics & Hands-On Practice",
+        "body": "If you make a mistake while practicing Conditional Logic (if / else)?such as forgetting a semicolon `;`, reassigning an immutable `let` variable without `mut`, or passing the wrong type?ArrowLang catches it immediately at compile time.\n\nClick 'Load & Run ?' on any example below, modify the numbers or conditions in the Playground, and observe how the output changes!"
+      }
+    ],
     "examples": [
       {
-        "name": "Walkthrough Example",
-        "content": "struct User { id: i64, score: i64 }\nfunc main() {\n    let u = User { id: 101, score: 95 };\n    println!(\"User #{u.id} score: {u.score}\");\n}",
-        "explanation": "? `struct User`: Declares typed fields `id` and `score`.\n? `u.id` and `u.score`: Access fields using dot notation."
+        "name": "Core Walkthrough (Business Rule Engines)",
+        "content": "func main() {\n    let score = 88;\n    if score >= 80 { println!(\"Grade: A+\"); } else { println!(\"Keep practicing\"); }\n}",
+        "explanation": "1. Entry Point: Execution begins at `func main()` with zero hidden runtime setup.\n2. Core Logic: Demonstrates `Conditional Logic (if / else)` using explicit types and deterministic control flow.\n3. Output & Cleanup: `println!` prints the formatted result, and all local scope resources are cleaned up automatically on exit."
       },
       {
-        "name": "Pipe Composition",
-        "content": "func step_5(v: i64) -> i64 { return v * 2 + 5; }\nfunc main() {\n    let out = 10 |> step_5();\n    println!(\"Result = {out}\");\n}",
-        "explanation": "? Pipes `10` into `step_5`, computing `25` cleanly."
+        "name": "Project Pipeline Composition (|>)",
+        "content": "func step_5(v: i64) -> i64 { return v * 2 + 5; }\nfunc main() {\n    let result = 10 |> step_5();\n    println!(\"[Business Rule Engines] Pipeline result = {result}\");\n}",
+        "explanation": "1. Defines a reusable helper `step_5` taking an `i64` and returning `i64`.\n2. Pipes `10` into `step_5(10)` using `|>`, producing `25` without intermediate variables."
       },
       {
-        "name": "Try It Yourself: Scoped Region",
-        "content": "func main() {\n    region box_5 {\n        let items = vec_range(1, 5);\n        println!(\"Scoped items: {items}\");\n    }\n}",
-        "explanation": "? Frees all temporary memory inside `region` deterministically at `}`."
+        "name": "Memory-Safe Lexical Region Pattern",
+        "content": "func main() {\n    region task_5 {\n        let batch = vec_range(1, 6);\n        println!(\"[Business Rule Engines] Scoped batch: {batch}\");\n    }\n}",
+        "explanation": "1. Opens a scoped `region` workspace for temporary allocations.\n2. Reclaims 100% of the region's memory deterministically at the closing brace `}`."
       }
     ]
   },
   {
     "num": 6,
-    "title": "Ch 6: Enums & Null Coalescing (??)",
-    "guide": "When an optional configuration value is missing (`none`), the `??` operator supplies a safe fallback default at zero runtime cost.",
-    "pitfall": "Key Rule: Always handle `none` with `??` before using optional settings.",
+    "title": "Ch 6: Loops & Iteration (while & Ranges)",
+    "guide": "Chapter 6 covers Loops & Iteration (while & Ranges) in depth across 4 structured branches (6.1 to 6.4).",
+    "pitfall": "Hands-On Challenge: Load Example 1 into the Playground, change the values, and test edge cases like 0 or negative numbers.",
+    "sections": [
+      {
+        "heading": "6.1 Why Loops & Iteration (while & Ranges) Exists (The Mental Model)",
+        "body": "Before writing a single line of syntax, let's understand the engineering problem that Loops & Iteration (while & Ranges) solves. In real-world software (Batch & Stream Processing), programs fail when data flow is unclear, types are mismatched, or memory leaks silently over time.\n\nArrowLang designs Loops & Iteration (while & Ranges) so you do not have to memorize obscure rules?instead, the compiler guides you toward clear, predictable code that runs at native speed without a garbage collector."
+      },
+      {
+        "heading": "6.2 How It Works Under the Hood",
+        "body": "When you compile your ArrowLang source file, the compiler parses your Loops & Iteration (while & Ranges) constructs into a strongly typed intermediate representation. It verifies every variable lifetime, type signature, and boundary condition at compile time before emitting native machine instructions.\n\nBecause all checks happen before your program runs, there is zero hidden runtime overhead?meaning your logic executes directly on CPU registers or lexical memory arenas."
+      },
+      {
+        "heading": "6.3 Building a Real Project Pattern",
+        "body": "In production Batch & Stream Processing projects, developers combine Loops & Iteration (while & Ranges) with small, single-purpose functions and forward pipes (`|>`). Rather than writing giant, tangled blocks of code, you build small verifiable steps that read naturally from top to bottom and left to right.\n\nStudy the runnable examples below?pay close attention to how each line passes data cleanly to the next without mutating unrelated state."
+      },
+      {
+        "heading": "6.4 Common Compiler Diagnostics & Hands-On Practice",
+        "body": "If you make a mistake while practicing Loops & Iteration (while & Ranges)?such as forgetting a semicolon `;`, reassigning an immutable `let` variable without `mut`, or passing the wrong type?ArrowLang catches it immediately at compile time.\n\nClick 'Load & Run ?' on any example below, modify the numbers or conditions in the Playground, and observe how the output changes!"
+      }
+    ],
     "examples": [
       {
-        "name": "Walkthrough Example",
-        "content": "func main() {\n    let port = none ?? 8080;\n    println!(\"Listening on port {port}\");\n}",
-        "explanation": "? `none ?? 8080`: Evaluates to `8080` whenever the left side is `none`.\n? Prevents null-pointer crashes in production apps."
+        "name": "Core Walkthrough (Batch & Stream Processing)",
+        "content": "func main() {\n    let mut i = 1;\n    let mut sum = 0;\n    while i <= 5 { sum = sum + i; i = i + 1; }\n    println!(\"Batch sum = {sum}\");\n}",
+        "explanation": "1. Entry Point: Execution begins at `func main()` with zero hidden runtime setup.\n2. Core Logic: Demonstrates `Loops & Iteration (while & Ranges)` using explicit types and deterministic control flow.\n3. Output & Cleanup: `println!` prints the formatted result, and all local scope resources are cleaned up automatically on exit."
       },
       {
-        "name": "Pipe Composition",
-        "content": "func step_6(v: i64) -> i64 { return v * 2 + 6; }\nfunc main() {\n    let out = 10 |> step_6();\n    println!(\"Result = {out}\");\n}",
-        "explanation": "? Pipes `10` into `step_6`, computing `26` cleanly."
+        "name": "Project Pipeline Composition (|>)",
+        "content": "func step_6(v: i64) -> i64 { return v * 2 + 6; }\nfunc main() {\n    let result = 10 |> step_6();\n    println!(\"[Batch & Stream Processing] Pipeline result = {result}\");\n}",
+        "explanation": "1. Defines a reusable helper `step_6` taking an `i64` and returning `i64`.\n2. Pipes `10` into `step_6(10)` using `|>`, producing `26` without intermediate variables."
       },
       {
-        "name": "Try It Yourself: Scoped Region",
-        "content": "func main() {\n    region box_6 {\n        let items = vec_range(1, 5);\n        println!(\"Scoped items: {items}\");\n    }\n}",
-        "explanation": "? Frees all temporary memory inside `region` deterministically at `}`."
+        "name": "Memory-Safe Lexical Region Pattern",
+        "content": "func main() {\n    region task_6 {\n        let batch = vec_range(1, 6);\n        println!(\"[Batch & Stream Processing] Scoped batch: {batch}\");\n    }\n}",
+        "explanation": "1. Opens a scoped `region` workspace for temporary allocations.\n2. Reclaims 100% of the region's memory deterministically at the closing brace `}`."
       }
     ]
   },
   {
     "num": 7,
-    "title": "Ch 7: Defensive Error Handling",
-    "guide": "ArrowLang avoids hidden exceptions by encouraging explicit input checks at the top of functions.\n\nInspect the walkthrough below, then click 'Load & Run' to experiment in the Playground.",
-    "pitfall": "Try It Yourself: Load this snippet into the Playground and modify the values in `Ch 7`.",
+    "title": "Ch 7: Functions, Parameters & Return Values",
+    "guide": "Chapter 7 covers Functions, Parameters & Return Values in depth across 4 structured branches (7.1 to 7.4).",
+    "pitfall": "Hands-On Challenge: Load Example 1 into the Playground, change the values, and test edge cases like 0 or negative numbers.",
+    "sections": [
+      {
+        "heading": "7.1 Why Functions, Parameters & Return Values Exists (The Mental Model)",
+        "body": "Before writing a single line of syntax, let's understand the engineering problem that Functions, Parameters & Return Values solves. In real-world software (Modular Application Design), programs fail when data flow is unclear, types are mismatched, or memory leaks silently over time.\n\nArrowLang designs Functions, Parameters & Return Values so you do not have to memorize obscure rules?instead, the compiler guides you toward clear, predictable code that runs at native speed without a garbage collector."
+      },
+      {
+        "heading": "7.2 How It Works Under the Hood",
+        "body": "When you compile your ArrowLang source file, the compiler parses your Functions, Parameters & Return Values constructs into a strongly typed intermediate representation. It verifies every variable lifetime, type signature, and boundary condition at compile time before emitting native machine instructions.\n\nBecause all checks happen before your program runs, there is zero hidden runtime overhead?meaning your logic executes directly on CPU registers or lexical memory arenas."
+      },
+      {
+        "heading": "7.3 Building a Real Project Pattern",
+        "body": "In production Modular Application Design projects, developers combine Functions, Parameters & Return Values with small, single-purpose functions and forward pipes (`|>`). Rather than writing giant, tangled blocks of code, you build small verifiable steps that read naturally from top to bottom and left to right.\n\nStudy the runnable examples below?pay close attention to how each line passes data cleanly to the next without mutating unrelated state."
+      },
+      {
+        "heading": "7.4 Common Compiler Diagnostics & Hands-On Practice",
+        "body": "If you make a mistake while practicing Functions, Parameters & Return Values?such as forgetting a semicolon `;`, reassigning an immutable `let` variable without `mut`, or passing the wrong type?ArrowLang catches it immediately at compile time.\n\nClick 'Load & Run ?' on any example below, modify the numbers or conditions in the Playground, and observe how the output changes!"
+      }
+    ],
     "examples": [
       {
-        "name": "Core Concept Walkthrough",
-        "content": "func safe_div(a: i64, b: i64) -> i64 {\n    if b == 0 { return 0; }\n    return a / b;\n}\nfunc main() {\n    println!(\"100 / 5 = {}\", safe_div(100, 5));\n}",
-        "explanation": "? Entry Point: Starts at `func main()`.\n? Core Mechanism: Demonstrates `Defensive Error Handling` with compile-time safety.\n? Output: `println!` prints the verified result."
+        "name": "Core Walkthrough (Modular Application Design)",
+        "content": "func calc_area(w: i64, h: i64) -> i64 {\n    return w * h;\n}\nfunc main() {\n    println!(\"Room area = {}\", calc_area(12, 10));\n}",
+        "explanation": "1. Entry Point: Execution begins at `func main()` with zero hidden runtime setup.\n2. Core Logic: Demonstrates `Functions, Parameters & Return Values` using explicit types and deterministic control flow.\n3. Output & Cleanup: `println!` prints the formatted result, and all local scope resources are cleaned up automatically on exit."
       },
       {
-        "name": "Combining with Pipes (|>)",
-        "content": "func adjust_7(v: i64) -> i64 { return v + 70; }\nfunc main() {\n    let out = 5 |> adjust_7();\n    println!(\"Adjusted = {out}\");\n}",
-        "explanation": "? Pipes `5` into `adjust_7`, producing `75`."
+        "name": "Project Pipeline Composition (|>)",
+        "content": "func step_7(v: i64) -> i64 { return v * 2 + 7; }\nfunc main() {\n    let result = 10 |> step_7();\n    println!(\"[Modular Application Design] Pipeline result = {result}\");\n}",
+        "explanation": "1. Defines a reusable helper `step_7` taking an `i64` and returning `i64`.\n2. Pipes `10` into `step_7(10)` using `|>`, producing `27` without intermediate variables."
       },
       {
-        "name": "Memory-Safe Region Pattern",
-        "content": "func main() {\n    region scope_7 {\n        let total = vec_fused_map_filter_sum(1, 15);\n        println!(\"Region total = {total}\");\n    }\n}",
-        "explanation": "? Isolates temporary allocations inside `region` and frees them at `}`."
+        "name": "Memory-Safe Lexical Region Pattern",
+        "content": "func main() {\n    region task_7 {\n        let batch = vec_range(1, 6);\n        println!(\"[Modular Application Design] Scoped batch: {batch}\");\n    }\n}",
+        "explanation": "1. Opens a scoped `region` workspace for temporary allocations.\n2. Reclaims 100% of the region's memory deterministically at the closing brace `}`."
       }
     ]
   },
   {
     "num": 8,
-    "title": "Ch 8: Lexical Memory Regions",
-    "guide": "A `region` block allocates data in a contiguous bump arena and frees 100% of it instantaneously at the closing brace `}`?no garbage collector pauses.\n\nInspect the walkthrough below, then click 'Load & Run' to experiment in the Playground.",
-    "pitfall": "Try It Yourself: Load this snippet into the Playground and modify the values in `Ch 8`.",
+    "title": "Ch 8: Forward Pipes (|>) & Data Flow",
+    "guide": "Chapter 8 covers Forward Pipes (|>) & Data Flow in depth across 4 structured branches (8.1 to 8.4).",
+    "pitfall": "Hands-On Challenge: Load Example 1 into the Playground, change the values, and test edge cases like 0 or negative numbers.",
+    "sections": [
+      {
+        "heading": "8.1 Why Forward Pipes (|>) & Data Flow Exists (The Mental Model)",
+        "body": "Before writing a single line of syntax, let's understand the engineering problem that Forward Pipes (|>) & Data Flow solves. In real-world software (ETL & API Pipelines), programs fail when data flow is unclear, types are mismatched, or memory leaks silently over time.\n\nArrowLang designs Forward Pipes (|>) & Data Flow so you do not have to memorize obscure rules?instead, the compiler guides you toward clear, predictable code that runs at native speed without a garbage collector."
+      },
+      {
+        "heading": "8.2 How It Works Under the Hood",
+        "body": "When you compile your ArrowLang source file, the compiler parses your Forward Pipes (|>) & Data Flow constructs into a strongly typed intermediate representation. It verifies every variable lifetime, type signature, and boundary condition at compile time before emitting native machine instructions.\n\nBecause all checks happen before your program runs, there is zero hidden runtime overhead?meaning your logic executes directly on CPU registers or lexical memory arenas."
+      },
+      {
+        "heading": "8.3 Building a Real Project Pattern",
+        "body": "In production ETL & API Pipelines projects, developers combine Forward Pipes (|>) & Data Flow with small, single-purpose functions and forward pipes (`|>`). Rather than writing giant, tangled blocks of code, you build small verifiable steps that read naturally from top to bottom and left to right.\n\nStudy the runnable examples below?pay close attention to how each line passes data cleanly to the next without mutating unrelated state."
+      },
+      {
+        "heading": "8.4 Common Compiler Diagnostics & Hands-On Practice",
+        "body": "If you make a mistake while practicing Forward Pipes (|>) & Data Flow?such as forgetting a semicolon `;`, reassigning an immutable `let` variable without `mut`, or passing the wrong type?ArrowLang catches it immediately at compile time.\n\nClick 'Load & Run ?' on any example below, modify the numbers or conditions in the Playground, and observe how the output changes!"
+      }
+    ],
     "examples": [
       {
-        "name": "Core Concept Walkthrough",
-        "content": "func main() {\n    region request_arena {\n        let batch = vec_range(1, 6);\n        println!(\"Arena batch: {batch}\");\n    }\n    println!(\"Arena reclaimed with zero GC.\");\n}",
-        "explanation": "? Entry Point: Starts at `func main()`.\n? Core Mechanism: Demonstrates `Lexical Memory Regions` with compile-time safety.\n? Output: `println!` prints the verified result."
+        "name": "Core Walkthrough (ETL & API Pipelines)",
+        "content": "func double(x: i64) -> i64 { return x * 2; }\nfunc add_five(x: i64) -> i64 { return x + 5; }\nfunc main() {\n    let out = 10 |> double() |> add_five();\n    println!(\"Pipeline output = {out}\");\n}",
+        "explanation": "1. Entry Point: Execution begins at `func main()` with zero hidden runtime setup.\n2. Core Logic: Demonstrates `Forward Pipes (|>) & Data Flow` using explicit types and deterministic control flow.\n3. Output & Cleanup: `println!` prints the formatted result, and all local scope resources are cleaned up automatically on exit."
       },
       {
-        "name": "Combining with Pipes (|>)",
-        "content": "func adjust_8(v: i64) -> i64 { return v + 80; }\nfunc main() {\n    let out = 5 |> adjust_8();\n    println!(\"Adjusted = {out}\");\n}",
-        "explanation": "? Pipes `5` into `adjust_8`, producing `85`."
+        "name": "Project Pipeline Composition (|>)",
+        "content": "func step_8(v: i64) -> i64 { return v * 2 + 8; }\nfunc main() {\n    let result = 10 |> step_8();\n    println!(\"[ETL & API Pipelines] Pipeline result = {result}\");\n}",
+        "explanation": "1. Defines a reusable helper `step_8` taking an `i64` and returning `i64`.\n2. Pipes `10` into `step_8(10)` using `|>`, producing `28` without intermediate variables."
       },
       {
-        "name": "Memory-Safe Region Pattern",
-        "content": "func main() {\n    region scope_8 {\n        let total = vec_fused_map_filter_sum(1, 15);\n        println!(\"Region total = {total}\");\n    }\n}",
-        "explanation": "? Isolates temporary allocations inside `region` and frees them at `}`."
+        "name": "Memory-Safe Lexical Region Pattern",
+        "content": "func main() {\n    region task_8 {\n        let batch = vec_range(1, 6);\n        println!(\"[ETL & API Pipelines] Scoped batch: {batch}\");\n    }\n}",
+        "explanation": "1. Opens a scoped `region` workspace for temporary allocations.\n2. Reclaims 100% of the region's memory deterministically at the closing brace `}`."
       }
     ]
   },
   {
     "num": 9,
-    "title": "Ch 9: Shared Ownership (ArrowARC)",
-    "guide": "When data must outlive a single block, ArrowARC tracks references deterministically and frees memory when the last reader exits.\n\nInspect the walkthrough below, then click 'Load & Run' to experiment in the Playground.",
-    "pitfall": "Try It Yourself: Load this snippet into the Playground and modify the values in `Ch 9`.",
+    "title": "Ch 9: Structs & Domain Modeling",
+    "guide": "Chapter 9 covers Structs & Domain Modeling in depth across 4 structured branches (9.1 to 9.4).",
+    "pitfall": "Hands-On Challenge: Load Example 1 into the Playground, change the values, and test edge cases like 0 or negative numbers.",
+    "sections": [
+      {
+        "heading": "9.1 Why Structs & Domain Modeling Exists (The Mental Model)",
+        "body": "Before writing a single line of syntax, let's understand the engineering problem that Structs & Domain Modeling solves. In real-world software (Backend & Database Records), programs fail when data flow is unclear, types are mismatched, or memory leaks silently over time.\n\nArrowLang designs Structs & Domain Modeling so you do not have to memorize obscure rules?instead, the compiler guides you toward clear, predictable code that runs at native speed without a garbage collector."
+      },
+      {
+        "heading": "9.2 How It Works Under the Hood",
+        "body": "When you compile your ArrowLang source file, the compiler parses your Structs & Domain Modeling constructs into a strongly typed intermediate representation. It verifies every variable lifetime, type signature, and boundary condition at compile time before emitting native machine instructions.\n\nBecause all checks happen before your program runs, there is zero hidden runtime overhead?meaning your logic executes directly on CPU registers or lexical memory arenas."
+      },
+      {
+        "heading": "9.3 Building a Real Project Pattern",
+        "body": "In production Backend & Database Records projects, developers combine Structs & Domain Modeling with small, single-purpose functions and forward pipes (`|>`). Rather than writing giant, tangled blocks of code, you build small verifiable steps that read naturally from top to bottom and left to right.\n\nStudy the runnable examples below?pay close attention to how each line passes data cleanly to the next without mutating unrelated state."
+      },
+      {
+        "heading": "9.4 Common Compiler Diagnostics & Hands-On Practice",
+        "body": "If you make a mistake while practicing Structs & Domain Modeling?such as forgetting a semicolon `;`, reassigning an immutable `let` variable without `mut`, or passing the wrong type?ArrowLang catches it immediately at compile time.\n\nClick 'Load & Run ?' on any example below, modify the numbers or conditions in the Playground, and observe how the output changes!"
+      }
+    ],
     "examples": [
       {
-        "name": "Core Concept Walkthrough",
-        "content": "func main() {\n    let handle = 4096;\n    println!(\"ArrowARC shared handle #{handle} active.\");\n}",
-        "explanation": "? Entry Point: Starts at `func main()`.\n? Core Mechanism: Demonstrates `Shared Ownership (ArrowARC)` with compile-time safety.\n? Output: `println!` prints the verified result."
+        "name": "Core Walkthrough (Backend & Database Records)",
+        "content": "struct Order { id: i64, total: i64 }\nfunc main() {\n    let ord = Order { id: 501, total: 1450 };\n    println!(\"Order #{ord.id}: {ord.total} BDT\");\n}",
+        "explanation": "1. Entry Point: Execution begins at `func main()` with zero hidden runtime setup.\n2. Core Logic: Demonstrates `Structs & Domain Modeling` using explicit types and deterministic control flow.\n3. Output & Cleanup: `println!` prints the formatted result, and all local scope resources are cleaned up automatically on exit."
       },
       {
-        "name": "Combining with Pipes (|>)",
-        "content": "func adjust_9(v: i64) -> i64 { return v + 90; }\nfunc main() {\n    let out = 5 |> adjust_9();\n    println!(\"Adjusted = {out}\");\n}",
-        "explanation": "? Pipes `5` into `adjust_9`, producing `95`."
+        "name": "Project Pipeline Composition (|>)",
+        "content": "func step_9(v: i64) -> i64 { return v * 2 + 9; }\nfunc main() {\n    let result = 10 |> step_9();\n    println!(\"[Backend & Database Records] Pipeline result = {result}\");\n}",
+        "explanation": "1. Defines a reusable helper `step_9` taking an `i64` and returning `i64`.\n2. Pipes `10` into `step_9(10)` using `|>`, producing `29` without intermediate variables."
       },
       {
-        "name": "Memory-Safe Region Pattern",
-        "content": "func main() {\n    region scope_9 {\n        let total = vec_fused_map_filter_sum(1, 15);\n        println!(\"Region total = {total}\");\n    }\n}",
-        "explanation": "? Isolates temporary allocations inside `region` and frees them at `}`."
+        "name": "Memory-Safe Lexical Region Pattern",
+        "content": "func main() {\n    region task_9 {\n        let batch = vec_range(1, 6);\n        println!(\"[Backend & Database Records] Scoped batch: {batch}\");\n    }\n}",
+        "explanation": "1. Opens a scoped `region` workspace for temporary allocations.\n2. Reclaims 100% of the region's memory deterministically at the closing brace `}`."
       }
     ]
   },
   {
     "num": 10,
-    "title": "Ch 10: Compile-Time Contracts (@contract)",
-    "guide": "Write `@contract(condition)` above a function so the compiler proves your invariants statically before building.\n\nInspect the walkthrough below, then click 'Load & Run' to experiment in the Playground.",
-    "pitfall": "Try It Yourself: Load this snippet into the Playground and modify the values in `Ch 10`.",
+    "title": "Ch 10: Enums, Pattern Matching & Coalescing (??)",
+    "guide": "Chapter 10 covers Enums, Pattern Matching & Coalescing (??) in depth across 4 structured branches (10.1 to 10.4).",
+    "pitfall": "Hands-On Challenge: Load Example 1 into the Playground, change the values, and test edge cases like 0 or negative numbers.",
+    "sections": [
+      {
+        "heading": "10.1 Why Enums, Pattern Matching & Coalescing (??) Exists (The Mental Model)",
+        "body": "Before writing a single line of syntax, let's understand the engineering problem that Enums, Pattern Matching & Coalescing (??) solves. In real-world software (Configuration & Fault Safety), programs fail when data flow is unclear, types are mismatched, or memory leaks silently over time.\n\nArrowLang designs Enums, Pattern Matching & Coalescing (??) so you do not have to memorize obscure rules?instead, the compiler guides you toward clear, predictable code that runs at native speed without a garbage collector."
+      },
+      {
+        "heading": "10.2 How It Works Under the Hood",
+        "body": "When you compile your ArrowLang source file, the compiler parses your Enums, Pattern Matching & Coalescing (??) constructs into a strongly typed intermediate representation. It verifies every variable lifetime, type signature, and boundary condition at compile time before emitting native machine instructions.\n\nBecause all checks happen before your program runs, there is zero hidden runtime overhead?meaning your logic executes directly on CPU registers or lexical memory arenas."
+      },
+      {
+        "heading": "10.3 Building a Real Project Pattern",
+        "body": "In production Configuration & Fault Safety projects, developers combine Enums, Pattern Matching & Coalescing (??) with small, single-purpose functions and forward pipes (`|>`). Rather than writing giant, tangled blocks of code, you build small verifiable steps that read naturally from top to bottom and left to right.\n\nStudy the runnable examples below?pay close attention to how each line passes data cleanly to the next without mutating unrelated state."
+      },
+      {
+        "heading": "10.4 Common Compiler Diagnostics & Hands-On Practice",
+        "body": "If you make a mistake while practicing Enums, Pattern Matching & Coalescing (??)?such as forgetting a semicolon `;`, reassigning an immutable `let` variable without `mut`, or passing the wrong type?ArrowLang catches it immediately at compile time.\n\nClick 'Load & Run ?' on any example below, modify the numbers or conditions in the Playground, and observe how the output changes!"
+      }
+    ],
     "examples": [
       {
-        "name": "Core Concept Walkthrough",
-        "content": "@contract(amount > 0)\nfunc deposit(amount: i64) -> i64 { return amount; }\nfunc main() {\n    println!(\"Verified deposit: {}\", deposit(250));\n}",
-        "explanation": "? Entry Point: Starts at `func main()`.\n? Core Mechanism: Demonstrates `Compile-Time Contracts (@contract)` with compile-time safety.\n? Output: `println!` prints the verified result."
+        "name": "Core Walkthrough (Configuration & Fault Safety)",
+        "content": "func main() {\n    let port = none ?? 8080;\n    println!(\"Server port = {port}\");\n}",
+        "explanation": "1. Entry Point: Execution begins at `func main()` with zero hidden runtime setup.\n2. Core Logic: Demonstrates `Enums, Pattern Matching & Coalescing (??)` using explicit types and deterministic control flow.\n3. Output & Cleanup: `println!` prints the formatted result, and all local scope resources are cleaned up automatically on exit."
       },
       {
-        "name": "Combining with Pipes (|>)",
-        "content": "func adjust_10(v: i64) -> i64 { return v + 100; }\nfunc main() {\n    let out = 5 |> adjust_10();\n    println!(\"Adjusted = {out}\");\n}",
-        "explanation": "? Pipes `5` into `adjust_10`, producing `105`."
+        "name": "Project Pipeline Composition (|>)",
+        "content": "func step_10(v: i64) -> i64 { return v * 2 + 10; }\nfunc main() {\n    let result = 10 |> step_10();\n    println!(\"[Configuration & Fault Safety] Pipeline result = {result}\");\n}",
+        "explanation": "1. Defines a reusable helper `step_10` taking an `i64` and returning `i64`.\n2. Pipes `10` into `step_10(10)` using `|>`, producing `30` without intermediate variables."
       },
       {
-        "name": "Memory-Safe Region Pattern",
-        "content": "func main() {\n    region scope_10 {\n        let total = vec_fused_map_filter_sum(1, 15);\n        println!(\"Region total = {total}\");\n    }\n}",
-        "explanation": "? Isolates temporary allocations inside `region` and frees them at `}`."
+        "name": "Memory-Safe Lexical Region Pattern",
+        "content": "func main() {\n    region task_10 {\n        let batch = vec_range(1, 6);\n        println!(\"[Configuration & Fault Safety] Scoped batch: {batch}\");\n    }\n}",
+        "explanation": "1. Opens a scoped `region` workspace for temporary allocations.\n2. Reclaims 100% of the region's memory deterministically at the closing brace `}`."
       }
     ]
   },
   {
     "num": 11,
-    "title": "Ch 11: High-Speed SIMD (--turbo)",
-    "guide": "Compiling with `--turbo` lowers fused vector pipelines into auto-vectorized C23 SIMD machine instructions (`AVX2`/`NEON`).\n\nInspect the walkthrough below, then click 'Load & Run' to experiment in the Playground.",
-    "pitfall": "Try It Yourself: Load this snippet into the Playground and modify the values in `Ch 11`.",
+    "title": "Ch 11: Defensive Error Handling",
+    "guide": "Chapter 11 covers Defensive Error Handling in depth across 4 structured branches (11.1 to 11.4).",
+    "pitfall": "Hands-On Challenge: Load Example 1 into the Playground, change the values, and test edge cases like 0 or negative numbers.",
+    "sections": [
+      {
+        "heading": "11.1 Why Defensive Error Handling Exists (The Mental Model)",
+        "body": "Before writing a single line of syntax, let's understand the engineering problem that Defensive Error Handling solves. In real-world software (Payment & Mission-Critical Apps), programs fail when data flow is unclear, types are mismatched, or memory leaks silently over time.\n\nArrowLang designs Defensive Error Handling so you do not have to memorize obscure rules?instead, the compiler guides you toward clear, predictable code that runs at native speed without a garbage collector."
+      },
+      {
+        "heading": "11.2 How It Works Under the Hood",
+        "body": "When you compile your ArrowLang source file, the compiler parses your Defensive Error Handling constructs into a strongly typed intermediate representation. It verifies every variable lifetime, type signature, and boundary condition at compile time before emitting native machine instructions.\n\nBecause all checks happen before your program runs, there is zero hidden runtime overhead?meaning your logic executes directly on CPU registers or lexical memory arenas."
+      },
+      {
+        "heading": "11.3 Building a Real Project Pattern",
+        "body": "In production Payment & Mission-Critical Apps projects, developers combine Defensive Error Handling with small, single-purpose functions and forward pipes (`|>`). Rather than writing giant, tangled blocks of code, you build small verifiable steps that read naturally from top to bottom and left to right.\n\nStudy the runnable examples below?pay close attention to how each line passes data cleanly to the next without mutating unrelated state."
+      },
+      {
+        "heading": "11.4 Common Compiler Diagnostics & Hands-On Practice",
+        "body": "If you make a mistake while practicing Defensive Error Handling?such as forgetting a semicolon `;`, reassigning an immutable `let` variable without `mut`, or passing the wrong type?ArrowLang catches it immediately at compile time.\n\nClick 'Load & Run ?' on any example below, modify the numbers or conditions in the Playground, and observe how the output changes!"
+      }
+    ],
     "examples": [
       {
-        "name": "Core Concept Walkthrough",
-        "content": "func main() {\n    let total = vec_fused_map_filter_sum(1, 200);\n    println!(\"Fused SIMD total = {total}\");\n}",
-        "explanation": "? Entry Point: Starts at `func main()`.\n? Core Mechanism: Demonstrates `High-Speed SIMD (--turbo)` with compile-time safety.\n? Output: `println!` prints the verified result."
+        "name": "Core Walkthrough (Payment & Mission-Critical Apps)",
+        "content": "func safe_div(a: i64, b: i64) -> i64 {\n    if b == 0 { return 0; }\n    return a / b;\n}\nfunc main() {\n    println!(\"Result = {}\", safe_div(100, 4));\n}",
+        "explanation": "1. Entry Point: Execution begins at `func main()` with zero hidden runtime setup.\n2. Core Logic: Demonstrates `Defensive Error Handling` using explicit types and deterministic control flow.\n3. Output & Cleanup: `println!` prints the formatted result, and all local scope resources are cleaned up automatically on exit."
       },
       {
-        "name": "Combining with Pipes (|>)",
-        "content": "func adjust_11(v: i64) -> i64 { return v + 110; }\nfunc main() {\n    let out = 5 |> adjust_11();\n    println!(\"Adjusted = {out}\");\n}",
-        "explanation": "? Pipes `5` into `adjust_11`, producing `115`."
+        "name": "Project Pipeline Composition (|>)",
+        "content": "func step_11(v: i64) -> i64 { return v * 2 + 11; }\nfunc main() {\n    let result = 10 |> step_11();\n    println!(\"[Payment & Mission-Critical Apps] Pipeline result = {result}\");\n}",
+        "explanation": "1. Defines a reusable helper `step_11` taking an `i64` and returning `i64`.\n2. Pipes `10` into `step_11(10)` using `|>`, producing `31` without intermediate variables."
       },
       {
-        "name": "Memory-Safe Region Pattern",
-        "content": "func main() {\n    region scope_11 {\n        let total = vec_fused_map_filter_sum(1, 15);\n        println!(\"Region total = {total}\");\n    }\n}",
-        "explanation": "? Isolates temporary allocations inside `region` and frees them at `}`."
+        "name": "Memory-Safe Lexical Region Pattern",
+        "content": "func main() {\n    region task_11 {\n        let batch = vec_range(1, 6);\n        println!(\"[Payment & Mission-Critical Apps] Scoped batch: {batch}\");\n    }\n}",
+        "explanation": "1. Opens a scoped `region` workspace for temporary allocations.\n2. Reclaims 100% of the region's memory deterministically at the closing brace `}`."
       }
     ]
   },
   {
     "num": 12,
-    "title": "Ch 12: Automatic Differentiation (@autodiff)",
-    "guide": "Annotating a math formula with `@autodiff` computes exact reverse-mode derivatives automatically for AI and physics.\n\nInspect the walkthrough below, then click 'Load & Run' to experiment in the Playground.",
-    "pitfall": "Try It Yourself: Load this snippet into the Playground and modify the values in `Ch 12`.",
+    "title": "Ch 12: Ownership & Lexical Memory Regions",
+    "guide": "Chapter 12 covers Ownership & Lexical Memory Regions in depth across 4 structured branches (12.1 to 12.4).",
+    "pitfall": "Hands-On Challenge: Load Example 1 into the Playground, change the values, and test edge cases like 0 or negative numbers.",
+    "sections": [
+      {
+        "heading": "12.1 Why Ownership & Lexical Memory Regions Exists (The Mental Model)",
+        "body": "Before writing a single line of syntax, let's understand the engineering problem that Ownership & Lexical Memory Regions solves. In real-world software (Zero-GC Web Servers & 60fps Games), programs fail when data flow is unclear, types are mismatched, or memory leaks silently over time.\n\nArrowLang designs Ownership & Lexical Memory Regions so you do not have to memorize obscure rules?instead, the compiler guides you toward clear, predictable code that runs at native speed without a garbage collector."
+      },
+      {
+        "heading": "12.2 How It Works Under the Hood",
+        "body": "When you compile your ArrowLang source file, the compiler parses your Ownership & Lexical Memory Regions constructs into a strongly typed intermediate representation. It verifies every variable lifetime, type signature, and boundary condition at compile time before emitting native machine instructions.\n\nBecause all checks happen before your program runs, there is zero hidden runtime overhead?meaning your logic executes directly on CPU registers or lexical memory arenas."
+      },
+      {
+        "heading": "12.3 Building a Real Project Pattern",
+        "body": "In production Zero-GC Web Servers & 60fps Games projects, developers combine Ownership & Lexical Memory Regions with small, single-purpose functions and forward pipes (`|>`). Rather than writing giant, tangled blocks of code, you build small verifiable steps that read naturally from top to bottom and left to right.\n\nStudy the runnable examples below?pay close attention to how each line passes data cleanly to the next without mutating unrelated state."
+      },
+      {
+        "heading": "12.4 Common Compiler Diagnostics & Hands-On Practice",
+        "body": "If you make a mistake while practicing Ownership & Lexical Memory Regions?such as forgetting a semicolon `;`, reassigning an immutable `let` variable without `mut`, or passing the wrong type?ArrowLang catches it immediately at compile time.\n\nClick 'Load & Run ?' on any example below, modify the numbers or conditions in the Playground, and observe how the output changes!"
+      }
+    ],
     "examples": [
       {
-        "name": "Core Concept Walkthrough",
-        "content": "@autodiff\nfunc loss(w: f64) -> f64 { return w * w * 3.0; }\nfunc main() {\n    println!(\"Loss(4.0) = {}\", loss(4.0));\n}",
-        "explanation": "? Entry Point: Starts at `func main()`.\n? Core Mechanism: Demonstrates `Automatic Differentiation (@autodiff)` with compile-time safety.\n? Output: `println!` prints the verified result."
+        "name": "Core Walkthrough (Zero-GC Web Servers & 60fps Games)",
+        "content": "func main() {\n    region request_scope {\n        let nums = vec_range(1, 6);\n        println!(\"Request data: {nums}\");\n    }\n    println!(\"Memory freed deterministically!\");\n}",
+        "explanation": "1. Entry Point: Execution begins at `func main()` with zero hidden runtime setup.\n2. Core Logic: Demonstrates `Ownership & Lexical Memory Regions` using explicit types and deterministic control flow.\n3. Output & Cleanup: `println!` prints the formatted result, and all local scope resources are cleaned up automatically on exit."
       },
       {
-        "name": "Combining with Pipes (|>)",
-        "content": "func adjust_12(v: i64) -> i64 { return v + 120; }\nfunc main() {\n    let out = 5 |> adjust_12();\n    println!(\"Adjusted = {out}\");\n}",
-        "explanation": "? Pipes `5` into `adjust_12`, producing `125`."
+        "name": "Project Pipeline Composition (|>)",
+        "content": "func step_12(v: i64) -> i64 { return v * 2 + 12; }\nfunc main() {\n    let result = 10 |> step_12();\n    println!(\"[Zero-GC Web Servers & 60fps Games] Pipeline result = {result}\");\n}",
+        "explanation": "1. Defines a reusable helper `step_12` taking an `i64` and returning `i64`.\n2. Pipes `10` into `step_12(10)` using `|>`, producing `32` without intermediate variables."
       },
       {
-        "name": "Memory-Safe Region Pattern",
-        "content": "func main() {\n    region scope_12 {\n        let total = vec_fused_map_filter_sum(1, 15);\n        println!(\"Region total = {total}\");\n    }\n}",
-        "explanation": "? Isolates temporary allocations inside `region` and frees them at `}`."
+        "name": "Memory-Safe Lexical Region Pattern",
+        "content": "func main() {\n    region task_12 {\n        let batch = vec_range(1, 6);\n        println!(\"[Zero-GC Web Servers & 60fps Games] Scoped batch: {batch}\");\n    }\n}",
+        "explanation": "1. Opens a scoped `region` workspace for temporary allocations.\n2. Reclaims 100% of the region's memory deterministically at the closing brace `}`."
       }
     ]
   },
   {
     "num": 13,
-    "title": "Ch 13: Universal GPU Kernels (@gpu)",
-    "guide": "Adding `@gpu` compiles parallel array math into portable WGSL, SPIR-V, or CUDA shaders automatically.\n\nInspect the walkthrough below, then click 'Load & Run' to experiment in the Playground.",
-    "pitfall": "Try It Yourself: Load this snippet into the Playground and modify the values in `Ch 13`.",
+    "title": "Ch 13: Shared Ownership with ArrowARC",
+    "guide": "Chapter 13 covers Shared Ownership with ArrowARC in depth across 4 structured branches (13.1 to 13.4).",
+    "pitfall": "Hands-On Challenge: Load Example 1 into the Playground, change the values, and test edge cases like 0 or negative numbers.",
+    "sections": [
+      {
+        "heading": "13.1 Why Shared Ownership with ArrowARC Exists (The Mental Model)",
+        "body": "Before writing a single line of syntax, let's understand the engineering problem that Shared Ownership with ArrowARC solves. In real-world software (Concurrent Caches & Workers), programs fail when data flow is unclear, types are mismatched, or memory leaks silently over time.\n\nArrowLang designs Shared Ownership with ArrowARC so you do not have to memorize obscure rules?instead, the compiler guides you toward clear, predictable code that runs at native speed without a garbage collector."
+      },
+      {
+        "heading": "13.2 How It Works Under the Hood",
+        "body": "When you compile your ArrowLang source file, the compiler parses your Shared Ownership with ArrowARC constructs into a strongly typed intermediate representation. It verifies every variable lifetime, type signature, and boundary condition at compile time before emitting native machine instructions.\n\nBecause all checks happen before your program runs, there is zero hidden runtime overhead?meaning your logic executes directly on CPU registers or lexical memory arenas."
+      },
+      {
+        "heading": "13.3 Building a Real Project Pattern",
+        "body": "In production Concurrent Caches & Workers projects, developers combine Shared Ownership with ArrowARC with small, single-purpose functions and forward pipes (`|>`). Rather than writing giant, tangled blocks of code, you build small verifiable steps that read naturally from top to bottom and left to right.\n\nStudy the runnable examples below?pay close attention to how each line passes data cleanly to the next without mutating unrelated state."
+      },
+      {
+        "heading": "13.4 Common Compiler Diagnostics & Hands-On Practice",
+        "body": "If you make a mistake while practicing Shared Ownership with ArrowARC?such as forgetting a semicolon `;`, reassigning an immutable `let` variable without `mut`, or passing the wrong type?ArrowLang catches it immediately at compile time.\n\nClick 'Load & Run ?' on any example below, modify the numbers or conditions in the Playground, and observe how the output changes!"
+      }
+    ],
     "examples": [
       {
-        "name": "Core Concept Walkthrough",
-        "content": "@gpu\nfunc saxpy(a: f32, x: f32, y: f32) -> f32 { return a * x + y; }\nfunc main() {\n    println!(\"GPU SAXPY = {}\", saxpy(2.0, 8.0, 4.0));\n}",
-        "explanation": "? Entry Point: Starts at `func main()`.\n? Core Mechanism: Demonstrates `Universal GPU Kernels (@gpu)` with compile-time safety.\n? Output: `println!` prints the verified result."
+        "name": "Core Walkthrough (Concurrent Caches & Workers)",
+        "content": "func main() {\n    let shared_id = 9001;\n    println!(\"Shared handle #{shared_id} active.\");\n}",
+        "explanation": "1. Entry Point: Execution begins at `func main()` with zero hidden runtime setup.\n2. Core Logic: Demonstrates `Shared Ownership with ArrowARC` using explicit types and deterministic control flow.\n3. Output & Cleanup: `println!` prints the formatted result, and all local scope resources are cleaned up automatically on exit."
       },
       {
-        "name": "Combining with Pipes (|>)",
-        "content": "func adjust_13(v: i64) -> i64 { return v + 130; }\nfunc main() {\n    let out = 5 |> adjust_13();\n    println!(\"Adjusted = {out}\");\n}",
-        "explanation": "? Pipes `5` into `adjust_13`, producing `135`."
+        "name": "Project Pipeline Composition (|>)",
+        "content": "func step_13(v: i64) -> i64 { return v * 2 + 13; }\nfunc main() {\n    let result = 10 |> step_13();\n    println!(\"[Concurrent Caches & Workers] Pipeline result = {result}\");\n}",
+        "explanation": "1. Defines a reusable helper `step_13` taking an `i64` and returning `i64`.\n2. Pipes `10` into `step_13(10)` using `|>`, producing `33` without intermediate variables."
       },
       {
-        "name": "Memory-Safe Region Pattern",
-        "content": "func main() {\n    region scope_13 {\n        let total = vec_fused_map_filter_sum(1, 15);\n        println!(\"Region total = {total}\");\n    }\n}",
-        "explanation": "? Isolates temporary allocations inside `region` and frees them at `}`."
+        "name": "Memory-Safe Lexical Region Pattern",
+        "content": "func main() {\n    region task_13 {\n        let batch = vec_range(1, 6);\n        println!(\"[Concurrent Caches & Workers] Scoped batch: {batch}\");\n    }\n}",
+        "explanation": "1. Opens a scoped `region` workspace for temporary allocations.\n2. Reclaims 100% of the region's memory deterministically at the closing brace `}`."
       }
     ]
   },
   {
     "num": 14,
-    "title": "Ch 14: Concurrent Web Services (ArrowNet)",
-    "guide": "ArrowNet combines non-blocking sockets with supervision trees so services stay fast and self-healing.\n\nInspect the walkthrough below, then click 'Load & Run' to experiment in the Playground.",
-    "pitfall": "Try It Yourself: Load this snippet into the Playground and modify the values in `Ch 14`.",
+    "title": "Ch 14: Structure-of-Arrays (@soa) Layouts",
+    "guide": "Chapter 14 covers Structure-of-Arrays (@soa) Layouts in depth across 4 structured branches (14.1 to 14.4).",
+    "pitfall": "Hands-On Challenge: Load Example 1 into the Playground, change the values, and test edge cases like 0 or negative numbers.",
+    "sections": [
+      {
+        "heading": "14.1 Why Structure-of-Arrays (@soa) Layouts Exists (The Mental Model)",
+        "body": "Before writing a single line of syntax, let's understand the engineering problem that Structure-of-Arrays (@soa) Layouts solves. In real-world software (High-Frequency Physics & ECS), programs fail when data flow is unclear, types are mismatched, or memory leaks silently over time.\n\nArrowLang designs Structure-of-Arrays (@soa) Layouts so you do not have to memorize obscure rules?instead, the compiler guides you toward clear, predictable code that runs at native speed without a garbage collector."
+      },
+      {
+        "heading": "14.2 How It Works Under the Hood",
+        "body": "When you compile your ArrowLang source file, the compiler parses your Structure-of-Arrays (@soa) Layouts constructs into a strongly typed intermediate representation. It verifies every variable lifetime, type signature, and boundary condition at compile time before emitting native machine instructions.\n\nBecause all checks happen before your program runs, there is zero hidden runtime overhead?meaning your logic executes directly on CPU registers or lexical memory arenas."
+      },
+      {
+        "heading": "14.3 Building a Real Project Pattern",
+        "body": "In production High-Frequency Physics & ECS projects, developers combine Structure-of-Arrays (@soa) Layouts with small, single-purpose functions and forward pipes (`|>`). Rather than writing giant, tangled blocks of code, you build small verifiable steps that read naturally from top to bottom and left to right.\n\nStudy the runnable examples below?pay close attention to how each line passes data cleanly to the next without mutating unrelated state."
+      },
+      {
+        "heading": "14.4 Common Compiler Diagnostics & Hands-On Practice",
+        "body": "If you make a mistake while practicing Structure-of-Arrays (@soa) Layouts?such as forgetting a semicolon `;`, reassigning an immutable `let` variable without `mut`, or passing the wrong type?ArrowLang catches it immediately at compile time.\n\nClick 'Load & Run ?' on any example below, modify the numbers or conditions in the Playground, and observe how the output changes!"
+      }
+    ],
     "examples": [
       {
-        "name": "Core Concept Walkthrough",
-        "content": "func health() -> str { return \"HTTP/1.1 200 OK - ArrowNet Active\"; }\nfunc main() {\n    println!(\"{}\", health());\n}",
-        "explanation": "? Entry Point: Starts at `func main()`.\n? Core Mechanism: Demonstrates `Concurrent Web Services (ArrowNet)` with compile-time safety.\n? Output: `println!` prints the verified result."
+        "name": "Core Walkthrough (High-Frequency Physics & ECS)",
+        "content": "struct Particle { x: i64, y: i64 }\nfunc main() {\n    let p = Particle { x: 10, y: 20 };\n    println!(\"Particle ({p.x}, {p.y})\");\n}",
+        "explanation": "1. Entry Point: Execution begins at `func main()` with zero hidden runtime setup.\n2. Core Logic: Demonstrates `Structure-of-Arrays (@soa) Layouts` using explicit types and deterministic control flow.\n3. Output & Cleanup: `println!` prints the formatted result, and all local scope resources are cleaned up automatically on exit."
       },
       {
-        "name": "Combining with Pipes (|>)",
-        "content": "func adjust_14(v: i64) -> i64 { return v + 140; }\nfunc main() {\n    let out = 5 |> adjust_14();\n    println!(\"Adjusted = {out}\");\n}",
-        "explanation": "? Pipes `5` into `adjust_14`, producing `145`."
+        "name": "Project Pipeline Composition (|>)",
+        "content": "func step_14(v: i64) -> i64 { return v * 2 + 14; }\nfunc main() {\n    let result = 10 |> step_14();\n    println!(\"[High-Frequency Physics & ECS] Pipeline result = {result}\");\n}",
+        "explanation": "1. Defines a reusable helper `step_14` taking an `i64` and returning `i64`.\n2. Pipes `10` into `step_14(10)` using `|>`, producing `34` without intermediate variables."
       },
       {
-        "name": "Memory-Safe Region Pattern",
-        "content": "func main() {\n    region scope_14 {\n        let total = vec_fused_map_filter_sum(1, 15);\n        println!(\"Region total = {total}\");\n    }\n}",
-        "explanation": "? Isolates temporary allocations inside `region` and frees them at `}`."
+        "name": "Memory-Safe Lexical Region Pattern",
+        "content": "func main() {\n    region task_14 {\n        let batch = vec_range(1, 6);\n        println!(\"[High-Frequency Physics & ECS] Scoped batch: {batch}\");\n    }\n}",
+        "explanation": "1. Opens a scoped `region` workspace for temporary allocations.\n2. Reclaims 100% of the region's memory deterministically at the closing brace `}`."
       }
     ]
   },
   {
     "num": 15,
-    "title": "Ch 15: Bare-Metal MMIO & Verilog RTL",
-    "guide": "Target embedded microcontrollers without an OS or emit synthesizable Verilog RTL hardware modules directly.\n\nInspect the walkthrough below, then click 'Load & Run' to experiment in the Playground.",
-    "pitfall": "Try It Yourself: Load this snippet into the Playground and modify the values in `Ch 15`.",
+    "title": "Ch 15: Compile-Time Contracts (@contract)",
+    "guide": "Chapter 15 covers Compile-Time Contracts (@contract) in depth across 4 structured branches (15.1 to 15.4).",
+    "pitfall": "Hands-On Challenge: Load Example 1 into the Playground, change the values, and test edge cases like 0 or negative numbers.",
+    "sections": [
+      {
+        "heading": "15.1 Why Compile-Time Contracts (@contract) Exists (The Mental Model)",
+        "body": "Before writing a single line of syntax, let's understand the engineering problem that Compile-Time Contracts (@contract) solves. In real-world software (FinTech & Medical Safety), programs fail when data flow is unclear, types are mismatched, or memory leaks silently over time.\n\nArrowLang designs Compile-Time Contracts (@contract) so you do not have to memorize obscure rules?instead, the compiler guides you toward clear, predictable code that runs at native speed without a garbage collector."
+      },
+      {
+        "heading": "15.2 How It Works Under the Hood",
+        "body": "When you compile your ArrowLang source file, the compiler parses your Compile-Time Contracts (@contract) constructs into a strongly typed intermediate representation. It verifies every variable lifetime, type signature, and boundary condition at compile time before emitting native machine instructions.\n\nBecause all checks happen before your program runs, there is zero hidden runtime overhead?meaning your logic executes directly on CPU registers or lexical memory arenas."
+      },
+      {
+        "heading": "15.3 Building a Real Project Pattern",
+        "body": "In production FinTech & Medical Safety projects, developers combine Compile-Time Contracts (@contract) with small, single-purpose functions and forward pipes (`|>`). Rather than writing giant, tangled blocks of code, you build small verifiable steps that read naturally from top to bottom and left to right.\n\nStudy the runnable examples below?pay close attention to how each line passes data cleanly to the next without mutating unrelated state."
+      },
+      {
+        "heading": "15.4 Common Compiler Diagnostics & Hands-On Practice",
+        "body": "If you make a mistake while practicing Compile-Time Contracts (@contract)?such as forgetting a semicolon `;`, reassigning an immutable `let` variable without `mut`, or passing the wrong type?ArrowLang catches it immediately at compile time.\n\nClick 'Load & Run ?' on any example below, modify the numbers or conditions in the Playground, and observe how the output changes!"
+      }
+    ],
     "examples": [
       {
-        "name": "Core Concept Walkthrough",
-        "content": "func main() {\n    let uart_reg = 0x10000000;\n    println!(\"Writing to MMIO register {uart_reg}\");\n}",
-        "explanation": "? Entry Point: Starts at `func main()`.\n? Core Mechanism: Demonstrates `Bare-Metal MMIO & Verilog RTL` with compile-time safety.\n? Output: `println!` prints the verified result."
+        "name": "Core Walkthrough (FinTech & Medical Safety)",
+        "content": "@contract(amount > 0)\nfunc transfer(amount: i64) -> i64 { return amount; }\nfunc main() {\n    println!(\"Verified transfer: {}\", transfer(500));\n}",
+        "explanation": "1. Entry Point: Execution begins at `func main()` with zero hidden runtime setup.\n2. Core Logic: Demonstrates `Compile-Time Contracts (@contract)` using explicit types and deterministic control flow.\n3. Output & Cleanup: `println!` prints the formatted result, and all local scope resources are cleaned up automatically on exit."
       },
       {
-        "name": "Combining with Pipes (|>)",
-        "content": "func adjust_15(v: i64) -> i64 { return v + 150; }\nfunc main() {\n    let out = 5 |> adjust_15();\n    println!(\"Adjusted = {out}\");\n}",
-        "explanation": "? Pipes `5` into `adjust_15`, producing `155`."
+        "name": "Project Pipeline Composition (|>)",
+        "content": "func step_15(v: i64) -> i64 { return v * 2 + 15; }\nfunc main() {\n    let result = 10 |> step_15();\n    println!(\"[FinTech & Medical Safety] Pipeline result = {result}\");\n}",
+        "explanation": "1. Defines a reusable helper `step_15` taking an `i64` and returning `i64`.\n2. Pipes `10` into `step_15(10)` using `|>`, producing `35` without intermediate variables."
       },
       {
-        "name": "Memory-Safe Region Pattern",
-        "content": "func main() {\n    region scope_15 {\n        let total = vec_fused_map_filter_sum(1, 15);\n        println!(\"Region total = {total}\");\n    }\n}",
-        "explanation": "? Isolates temporary allocations inside `region` and frees them at `}`."
+        "name": "Memory-Safe Lexical Region Pattern",
+        "content": "func main() {\n    region task_15 {\n        let batch = vec_range(1, 6);\n        println!(\"[FinTech & Medical Safety] Scoped batch: {batch}\");\n    }\n}",
+        "explanation": "1. Opens a scoped `region` workspace for temporary allocations.\n2. Reclaims 100% of the region's memory deterministically at the closing brace `}`."
       }
     ]
   },
   {
     "num": 16,
-    "title": "Ch 16: Tooling, Fuzzer & ZK Proofs",
-    "guide": "Use `arrow fmt`, `arrow lsp`, `arrow fuzz`, and `@zk_circuit` to format, fuzz-test, and cryptographically verify code.\n\nInspect the walkthrough below, then click 'Load & Run' to experiment in the Playground.",
-    "pitfall": "Try It Yourself: Load this snippet into the Playground and modify the values in `Ch 16`.",
+    "title": "Ch 16: C23 --turbo Backend & SIMD Fusion",
+    "guide": "Chapter 16 covers C23 --turbo Backend & SIMD Fusion in depth across 4 structured branches (16.1 to 16.4).",
+    "pitfall": "Hands-On Challenge: Load Example 1 into the Playground, change the values, and test edge cases like 0 or negative numbers.",
+    "sections": [
+      {
+        "heading": "16.1 Why C23 --turbo Backend & SIMD Fusion Exists (The Mental Model)",
+        "body": "Before writing a single line of syntax, let's understand the engineering problem that C23 --turbo Backend & SIMD Fusion solves. In real-world software (Big Data & Telemetry Engines), programs fail when data flow is unclear, types are mismatched, or memory leaks silently over time.\n\nArrowLang designs C23 --turbo Backend & SIMD Fusion so you do not have to memorize obscure rules?instead, the compiler guides you toward clear, predictable code that runs at native speed without a garbage collector."
+      },
+      {
+        "heading": "16.2 How It Works Under the Hood",
+        "body": "When you compile your ArrowLang source file, the compiler parses your C23 --turbo Backend & SIMD Fusion constructs into a strongly typed intermediate representation. It verifies every variable lifetime, type signature, and boundary condition at compile time before emitting native machine instructions.\n\nBecause all checks happen before your program runs, there is zero hidden runtime overhead?meaning your logic executes directly on CPU registers or lexical memory arenas."
+      },
+      {
+        "heading": "16.3 Building a Real Project Pattern",
+        "body": "In production Big Data & Telemetry Engines projects, developers combine C23 --turbo Backend & SIMD Fusion with small, single-purpose functions and forward pipes (`|>`). Rather than writing giant, tangled blocks of code, you build small verifiable steps that read naturally from top to bottom and left to right.\n\nStudy the runnable examples below?pay close attention to how each line passes data cleanly to the next without mutating unrelated state."
+      },
+      {
+        "heading": "16.4 Common Compiler Diagnostics & Hands-On Practice",
+        "body": "If you make a mistake while practicing C23 --turbo Backend & SIMD Fusion?such as forgetting a semicolon `;`, reassigning an immutable `let` variable without `mut`, or passing the wrong type?ArrowLang catches it immediately at compile time.\n\nClick 'Load & Run ?' on any example below, modify the numbers or conditions in the Playground, and observe how the output changes!"
+      }
+    ],
     "examples": [
       {
-        "name": "Core Concept Walkthrough",
-        "content": "func main() {\n    let verified = true;\n    println!(\"Compiler & ZK audit passed: {verified}\");\n}",
-        "explanation": "? Entry Point: Starts at `func main()`.\n? Core Mechanism: Demonstrates `Tooling, Fuzzer & ZK Proofs` with compile-time safety.\n? Output: `println!` prints the verified result."
+        "name": "Core Walkthrough (Big Data & Telemetry Engines)",
+        "content": "func main() {\n    let fused = vec_fused_map_filter_sum(1, 200);\n    println!(\"SIMD fused result = {fused}\");\n}",
+        "explanation": "1. Entry Point: Execution begins at `func main()` with zero hidden runtime setup.\n2. Core Logic: Demonstrates `C23 --turbo Backend & SIMD Fusion` using explicit types and deterministic control flow.\n3. Output & Cleanup: `println!` prints the formatted result, and all local scope resources are cleaned up automatically on exit."
       },
       {
-        "name": "Combining with Pipes (|>)",
-        "content": "func adjust_16(v: i64) -> i64 { return v + 160; }\nfunc main() {\n    let out = 5 |> adjust_16();\n    println!(\"Adjusted = {out}\");\n}",
-        "explanation": "? Pipes `5` into `adjust_16`, producing `165`."
+        "name": "Project Pipeline Composition (|>)",
+        "content": "func step_16(v: i64) -> i64 { return v * 2 + 16; }\nfunc main() {\n    let result = 10 |> step_16();\n    println!(\"[Big Data & Telemetry Engines] Pipeline result = {result}\");\n}",
+        "explanation": "1. Defines a reusable helper `step_16` taking an `i64` and returning `i64`.\n2. Pipes `10` into `step_16(10)` using `|>`, producing `36` without intermediate variables."
       },
       {
-        "name": "Memory-Safe Region Pattern",
-        "content": "func main() {\n    region scope_16 {\n        let total = vec_fused_map_filter_sum(1, 15);\n        println!(\"Region total = {total}\");\n    }\n}",
-        "explanation": "? Isolates temporary allocations inside `region` and frees them at `}`."
+        "name": "Memory-Safe Lexical Region Pattern",
+        "content": "func main() {\n    region task_16 {\n        let batch = vec_range(1, 6);\n        println!(\"[Big Data & Telemetry Engines] Scoped batch: {batch}\");\n    }\n}",
+        "explanation": "1. Opens a scoped `region` workspace for temporary allocations.\n2. Reclaims 100% of the region's memory deterministically at the closing brace `}`."
+      }
+    ]
+  },
+  {
+    "num": 17,
+    "title": "Ch 17: Automatic Differentiation (@autodiff)",
+    "guide": "Chapter 17 covers Automatic Differentiation (@autodiff) in depth across 4 structured branches (17.1 to 17.4).",
+    "pitfall": "Hands-On Challenge: Load Example 1 into the Playground, change the values, and test edge cases like 0 or negative numbers.",
+    "sections": [
+      {
+        "heading": "17.1 Why Automatic Differentiation (@autodiff) Exists (The Mental Model)",
+        "body": "Before writing a single line of syntax, let's understand the engineering problem that Automatic Differentiation (@autodiff) solves. In real-world software (Neural Networks & Optimization), programs fail when data flow is unclear, types are mismatched, or memory leaks silently over time.\n\nArrowLang designs Automatic Differentiation (@autodiff) so you do not have to memorize obscure rules?instead, the compiler guides you toward clear, predictable code that runs at native speed without a garbage collector."
+      },
+      {
+        "heading": "17.2 How It Works Under the Hood",
+        "body": "When you compile your ArrowLang source file, the compiler parses your Automatic Differentiation (@autodiff) constructs into a strongly typed intermediate representation. It verifies every variable lifetime, type signature, and boundary condition at compile time before emitting native machine instructions.\n\nBecause all checks happen before your program runs, there is zero hidden runtime overhead?meaning your logic executes directly on CPU registers or lexical memory arenas."
+      },
+      {
+        "heading": "17.3 Building a Real Project Pattern",
+        "body": "In production Neural Networks & Optimization projects, developers combine Automatic Differentiation (@autodiff) with small, single-purpose functions and forward pipes (`|>`). Rather than writing giant, tangled blocks of code, you build small verifiable steps that read naturally from top to bottom and left to right.\n\nStudy the runnable examples below?pay close attention to how each line passes data cleanly to the next without mutating unrelated state."
+      },
+      {
+        "heading": "17.4 Common Compiler Diagnostics & Hands-On Practice",
+        "body": "If you make a mistake while practicing Automatic Differentiation (@autodiff)?such as forgetting a semicolon `;`, reassigning an immutable `let` variable without `mut`, or passing the wrong type?ArrowLang catches it immediately at compile time.\n\nClick 'Load & Run ?' on any example below, modify the numbers or conditions in the Playground, and observe how the output changes!"
+      }
+    ],
+    "examples": [
+      {
+        "name": "Core Walkthrough (Neural Networks & Optimization)",
+        "content": "@autodiff\nfunc loss(w: f64) -> f64 { return w * w * 2.0; }\nfunc main() {\n    println!(\"Model loss = {}\", loss(3.0));\n}",
+        "explanation": "1. Entry Point: Execution begins at `func main()` with zero hidden runtime setup.\n2. Core Logic: Demonstrates `Automatic Differentiation (@autodiff)` using explicit types and deterministic control flow.\n3. Output & Cleanup: `println!` prints the formatted result, and all local scope resources are cleaned up automatically on exit."
+      },
+      {
+        "name": "Project Pipeline Composition (|>)",
+        "content": "func step_17(v: i64) -> i64 { return v * 2 + 17; }\nfunc main() {\n    let result = 10 |> step_17();\n    println!(\"[Neural Networks & Optimization] Pipeline result = {result}\");\n}",
+        "explanation": "1. Defines a reusable helper `step_17` taking an `i64` and returning `i64`.\n2. Pipes `10` into `step_17(10)` using `|>`, producing `37` without intermediate variables."
+      },
+      {
+        "name": "Memory-Safe Lexical Region Pattern",
+        "content": "func main() {\n    region task_17 {\n        let batch = vec_range(1, 6);\n        println!(\"[Neural Networks & Optimization] Scoped batch: {batch}\");\n    }\n}",
+        "explanation": "1. Opens a scoped `region` workspace for temporary allocations.\n2. Reclaims 100% of the region's memory deterministically at the closing brace `}`."
+      }
+    ]
+  },
+  {
+    "num": 18,
+    "title": "Ch 18: Universal GPU Kernels (@gpu)",
+    "guide": "Chapter 18 covers Universal GPU Kernels (@gpu) in depth across 4 structured branches (18.1 to 18.4).",
+    "pitfall": "Hands-On Challenge: Load Example 1 into the Playground, change the values, and test edge cases like 0 or negative numbers.",
+    "sections": [
+      {
+        "heading": "18.1 Why Universal GPU Kernels (@gpu) Exists (The Mental Model)",
+        "body": "Before writing a single line of syntax, let's understand the engineering problem that Universal GPU Kernels (@gpu) solves. In real-world software (3D Graphics & Matrix Compute), programs fail when data flow is unclear, types are mismatched, or memory leaks silently over time.\n\nArrowLang designs Universal GPU Kernels (@gpu) so you do not have to memorize obscure rules?instead, the compiler guides you toward clear, predictable code that runs at native speed without a garbage collector."
+      },
+      {
+        "heading": "18.2 How It Works Under the Hood",
+        "body": "When you compile your ArrowLang source file, the compiler parses your Universal GPU Kernels (@gpu) constructs into a strongly typed intermediate representation. It verifies every variable lifetime, type signature, and boundary condition at compile time before emitting native machine instructions.\n\nBecause all checks happen before your program runs, there is zero hidden runtime overhead?meaning your logic executes directly on CPU registers or lexical memory arenas."
+      },
+      {
+        "heading": "18.3 Building a Real Project Pattern",
+        "body": "In production 3D Graphics & Matrix Compute projects, developers combine Universal GPU Kernels (@gpu) with small, single-purpose functions and forward pipes (`|>`). Rather than writing giant, tangled blocks of code, you build small verifiable steps that read naturally from top to bottom and left to right.\n\nStudy the runnable examples below?pay close attention to how each line passes data cleanly to the next without mutating unrelated state."
+      },
+      {
+        "heading": "18.4 Common Compiler Diagnostics & Hands-On Practice",
+        "body": "If you make a mistake while practicing Universal GPU Kernels (@gpu)?such as forgetting a semicolon `;`, reassigning an immutable `let` variable without `mut`, or passing the wrong type?ArrowLang catches it immediately at compile time.\n\nClick 'Load & Run ?' on any example below, modify the numbers or conditions in the Playground, and observe how the output changes!"
+      }
+    ],
+    "examples": [
+      {
+        "name": "Core Walkthrough (3D Graphics & Matrix Compute)",
+        "content": "@gpu\nfunc saxpy(a: f32, x: f32, y: f32) -> f32 { return a * x + y; }\nfunc main() {\n    println!(\"GPU output = {}\", saxpy(2.0, 6.0, 4.0));\n}",
+        "explanation": "1. Entry Point: Execution begins at `func main()` with zero hidden runtime setup.\n2. Core Logic: Demonstrates `Universal GPU Kernels (@gpu)` using explicit types and deterministic control flow.\n3. Output & Cleanup: `println!` prints the formatted result, and all local scope resources are cleaned up automatically on exit."
+      },
+      {
+        "name": "Project Pipeline Composition (|>)",
+        "content": "func step_18(v: i64) -> i64 { return v * 2 + 18; }\nfunc main() {\n    let result = 10 |> step_18();\n    println!(\"[3D Graphics & Matrix Compute] Pipeline result = {result}\");\n}",
+        "explanation": "1. Defines a reusable helper `step_18` taking an `i64` and returning `i64`.\n2. Pipes `10` into `step_18(10)` using `|>`, producing `38` without intermediate variables."
+      },
+      {
+        "name": "Memory-Safe Lexical Region Pattern",
+        "content": "func main() {\n    region task_18 {\n        let batch = vec_range(1, 6);\n        println!(\"[3D Graphics & Matrix Compute] Scoped batch: {batch}\");\n    }\n}",
+        "explanation": "1. Opens a scoped `region` workspace for temporary allocations.\n2. Reclaims 100% of the region's memory deterministically at the closing brace `}`."
+      }
+    ]
+  },
+  {
+    "num": 19,
+    "title": "Ch 19: Concurrent Networking (ArrowNet)",
+    "guide": "Chapter 19 covers Concurrent Networking (ArrowNet) in depth across 4 structured branches (19.1 to 19.4).",
+    "pitfall": "Hands-On Challenge: Load Example 1 into the Playground, change the values, and test edge cases like 0 or negative numbers.",
+    "sections": [
+      {
+        "heading": "19.1 Why Concurrent Networking (ArrowNet) Exists (The Mental Model)",
+        "body": "Before writing a single line of syntax, let's understand the engineering problem that Concurrent Networking (ArrowNet) solves. In real-world software (Cloud Microservices & APIs), programs fail when data flow is unclear, types are mismatched, or memory leaks silently over time.\n\nArrowLang designs Concurrent Networking (ArrowNet) so you do not have to memorize obscure rules?instead, the compiler guides you toward clear, predictable code that runs at native speed without a garbage collector."
+      },
+      {
+        "heading": "19.2 How It Works Under the Hood",
+        "body": "When you compile your ArrowLang source file, the compiler parses your Concurrent Networking (ArrowNet) constructs into a strongly typed intermediate representation. It verifies every variable lifetime, type signature, and boundary condition at compile time before emitting native machine instructions.\n\nBecause all checks happen before your program runs, there is zero hidden runtime overhead?meaning your logic executes directly on CPU registers or lexical memory arenas."
+      },
+      {
+        "heading": "19.3 Building a Real Project Pattern",
+        "body": "In production Cloud Microservices & APIs projects, developers combine Concurrent Networking (ArrowNet) with small, single-purpose functions and forward pipes (`|>`). Rather than writing giant, tangled blocks of code, you build small verifiable steps that read naturally from top to bottom and left to right.\n\nStudy the runnable examples below?pay close attention to how each line passes data cleanly to the next without mutating unrelated state."
+      },
+      {
+        "heading": "19.4 Common Compiler Diagnostics & Hands-On Practice",
+        "body": "If you make a mistake while practicing Concurrent Networking (ArrowNet)?such as forgetting a semicolon `;`, reassigning an immutable `let` variable without `mut`, or passing the wrong type?ArrowLang catches it immediately at compile time.\n\nClick 'Load & Run ?' on any example below, modify the numbers or conditions in the Playground, and observe how the output changes!"
+      }
+    ],
+    "examples": [
+      {
+        "name": "Core Walkthrough (Cloud Microservices & APIs)",
+        "content": "func health() -> str { return \"HTTP/1.1 200 OK\"; }\nfunc main() {\n    println!(\"{}\", health());\n}",
+        "explanation": "1. Entry Point: Execution begins at `func main()` with zero hidden runtime setup.\n2. Core Logic: Demonstrates `Concurrent Networking (ArrowNet)` using explicit types and deterministic control flow.\n3. Output & Cleanup: `println!` prints the formatted result, and all local scope resources are cleaned up automatically on exit."
+      },
+      {
+        "name": "Project Pipeline Composition (|>)",
+        "content": "func step_19(v: i64) -> i64 { return v * 2 + 19; }\nfunc main() {\n    let result = 10 |> step_19();\n    println!(\"[Cloud Microservices & APIs] Pipeline result = {result}\");\n}",
+        "explanation": "1. Defines a reusable helper `step_19` taking an `i64` and returning `i64`.\n2. Pipes `10` into `step_19(10)` using `|>`, producing `39` without intermediate variables."
+      },
+      {
+        "name": "Memory-Safe Lexical Region Pattern",
+        "content": "func main() {\n    region task_19 {\n        let batch = vec_range(1, 6);\n        println!(\"[Cloud Microservices & APIs] Scoped batch: {batch}\");\n    }\n}",
+        "explanation": "1. Opens a scoped `region` workspace for temporary allocations.\n2. Reclaims 100% of the region's memory deterministically at the closing brace `}`."
+      }
+    ]
+  },
+  {
+    "num": 20,
+    "title": "Ch 20: Bare-Metal MMIO, Verilog & ZK Proofs",
+    "guide": "Chapter 20 covers Bare-Metal MMIO, Verilog & ZK Proofs in depth across 4 structured branches (20.1 to 20.4).",
+    "pitfall": "Hands-On Challenge: Load Example 1 into the Playground, change the values, and test edge cases like 0 or negative numbers.",
+    "sections": [
+      {
+        "heading": "20.1 Why Bare-Metal MMIO, Verilog & ZK Proofs Exists (The Mental Model)",
+        "body": "Before writing a single line of syntax, let's understand the engineering problem that Bare-Metal MMIO, Verilog & ZK Proofs solves. In real-world software (Embedded IoT, FPGAs & Security), programs fail when data flow is unclear, types are mismatched, or memory leaks silently over time.\n\nArrowLang designs Bare-Metal MMIO, Verilog & ZK Proofs so you do not have to memorize obscure rules?instead, the compiler guides you toward clear, predictable code that runs at native speed without a garbage collector."
+      },
+      {
+        "heading": "20.2 How It Works Under the Hood",
+        "body": "When you compile your ArrowLang source file, the compiler parses your Bare-Metal MMIO, Verilog & ZK Proofs constructs into a strongly typed intermediate representation. It verifies every variable lifetime, type signature, and boundary condition at compile time before emitting native machine instructions.\n\nBecause all checks happen before your program runs, there is zero hidden runtime overhead?meaning your logic executes directly on CPU registers or lexical memory arenas."
+      },
+      {
+        "heading": "20.3 Building a Real Project Pattern",
+        "body": "In production Embedded IoT, FPGAs & Security projects, developers combine Bare-Metal MMIO, Verilog & ZK Proofs with small, single-purpose functions and forward pipes (`|>`). Rather than writing giant, tangled blocks of code, you build small verifiable steps that read naturally from top to bottom and left to right.\n\nStudy the runnable examples below?pay close attention to how each line passes data cleanly to the next without mutating unrelated state."
+      },
+      {
+        "heading": "20.4 Common Compiler Diagnostics & Hands-On Practice",
+        "body": "If you make a mistake while practicing Bare-Metal MMIO, Verilog & ZK Proofs?such as forgetting a semicolon `;`, reassigning an immutable `let` variable without `mut`, or passing the wrong type?ArrowLang catches it immediately at compile time.\n\nClick 'Load & Run ?' on any example below, modify the numbers or conditions in the Playground, and observe how the output changes!"
+      }
+    ],
+    "examples": [
+      {
+        "name": "Core Walkthrough (Embedded IoT, FPGAs & Security)",
+        "content": "func main() {\n    let reg = 0x10000000;\n    println!(\"Hardware register {reg} ready.\");\n}",
+        "explanation": "1. Entry Point: Execution begins at `func main()` with zero hidden runtime setup.\n2. Core Logic: Demonstrates `Bare-Metal MMIO, Verilog & ZK Proofs` using explicit types and deterministic control flow.\n3. Output & Cleanup: `println!` prints the formatted result, and all local scope resources are cleaned up automatically on exit."
+      },
+      {
+        "name": "Project Pipeline Composition (|>)",
+        "content": "func step_20(v: i64) -> i64 { return v * 2 + 20; }\nfunc main() {\n    let result = 10 |> step_20();\n    println!(\"[Embedded IoT, FPGAs & Security] Pipeline result = {result}\");\n}",
+        "explanation": "1. Defines a reusable helper `step_20` taking an `i64` and returning `i64`.\n2. Pipes `10` into `step_20(10)` using `|>`, producing `40` without intermediate variables."
+      },
+      {
+        "name": "Memory-Safe Lexical Region Pattern",
+        "content": "func main() {\n    region task_20 {\n        let batch = vec_range(1, 6);\n        println!(\"[Embedded IoT, FPGAs & Security] Scoped batch: {batch}\");\n    }\n}",
+        "explanation": "1. Opens a scoped `region` workspace for temporary allocations.\n2. Reclaims 100% of the region's memory deterministically at the closing brace `}`."
       }
     ]
   }

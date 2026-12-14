@@ -727,3 +727,27 @@ window.downloadCode = function(encodedCode, filename = 'code.arw') {
     }
   }, true);
 })();
+
+
+(function renderChapterBranches() {
+  const obs = new MutationObserver(() => {
+    const contentEl = document.getElementById("book-content");
+    if (!contentEl || contentEl.dataset.branched === "1") return;
+    const h3 = contentEl.querySelector("h3");
+    if (!h3) return;
+    const ch = (window.BOOK_CHAPTERS || []).find(c => c.title === h3.textContent.trim());
+    if (!ch || !ch.sections) return;
+    contentEl.dataset.branched = "1";
+
+    const guideBox = contentEl.querySelector(".guide-box");
+    if (guideBox) {
+      guideBox.innerHTML = ch.sections.map(s => `
+        <div style="margin-bottom:22px; padding:16px 18px; border-left:3px solid #3b82f6; background:#161b22; border-radius:6px;">
+          <h4 style="margin:0 0 8px 0; color:#60a5fa; font-size:17px;">${s.heading}</h4>
+          <p style="margin:0; line-height:1.75; white-space:pre-line; color:#e6edf3;">${s.body}</p>
+        </div>
+      `).join("");
+    }
+  });
+  obs.observe(document.body, { childList: true, subtree: true });
+})();

@@ -751,3 +751,73 @@ window.downloadCode = function(encodedCode, filename = 'code.arw') {
   });
   obs.observe(document.body, { childList: true, subtree: true });
 })();
+
+
+(function installChapterMasteryChallenges() {
+  let activeChallenge = null;
+
+  function getMasteredSet() {
+    try { return new Set(JSON.parse(localStorage.getItem("arrow_mastered_chapters") || "[]")); }
+    catch (_) { return new Set(); }
+  }
+  function saveMastered(num) {
+    const s = getMasteredSet();
+    s.add(num);
+    localStorage.setItem("arrow_mastered_chapters", JSON.stringify([...s]));
+  }
+
+  const obs = new MutationObserver(() => {
+    const contentEl = document.getElementById("book-content");
+    if (!contentEl) return;
+    const h3 = contentEl.querySelector("h3");
+    if (!h3) return;
+    const titleNow = h3.textContent.trim();
+    if (contentEl.dataset.challengeRendered === titleNow) return;
+    const ch = (window.BOOK_CHAPTERS || []).find(c => c.title === titleNow);
+    if (!ch || !ch.challenge) return;
+    contentEl.dataset.challengeRendered = titleNow;
+
+    const done = getMasteredSet().has(ch.num);
+    const box = document.createElement("div");
+    box.style.cssText = "margin-top:24px; padding:18px; border:1px solid #3b82f6; border-radius:10px; background:#161b22;";
+    box.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+        <strong style="color:#60a5fa;font-size:16px;">Chapter ${ch.num} Mastery Challenge: ${ch.challenge.title}</strong>
+        <span style="padding:3px 10px;border-radius:99px;font-size:12px;font-weight:600;background:${done ? 'rgba(34,197,94,0.2)' : 'rgba(59,130,246,0.2)'};color:${done ? '#4ade80' : '#93c5fd'};">
+          ${done ? 'Mastered' : 'In Progress'}
+        </span>
+      </div>
+      <p style="margin:0 0 10px 0;line-height:1.6;">${ch.challenge.task}</p>
+      <p style="margin:0 0 12px 0;font-size:13px;color:#8b949e;">Target Console Output: <code class="notranslate" translate="no">${ch.challenge.expected}</code></p>
+      <button type="button" class="btn primary" id="btn-start-ch-challenge">Open Challenge in Playground ?</button>
+    `;
+    box.querySelector("#btn-start-ch-challenge").onclick = () => {
+      activeChallenge = { num: ch.num, title: ch.title, expected: ch.challenge.expected };
+      const ed = document.querySelector("#code-editor, .code-textarea");
+      if (ed) { ed.value = ch.challenge.starter; ed.dispatchEvent(new Event("input")); }
+      const tab = document.querySelector("[data-tab='playground']");
+      if (tab) tab.click();
+      const out = document.querySelector("#console-output, .console-body");
+      if (out) out.textContent = `Challenge Active (${ch.title}): Edit the code to print "${ch.challenge.expected}" and click Run!`;
+    };
+    contentEl.appendChild(box);
+  });
+  obs.observe(document.body, { childList: true, subtree: true });
+
+  window.addEventListener("load", () => {
+    const outEl = document.querySelector("#console-output, .console-body");
+    if (!outEl) return;
+    new MutationObserver(() => {
+      if (!activeChallenge) return;
+      const txt = outEl.textContent || "";
+      if (txt.includes(activeChallenge.expected) && !txt.includes("Challenge Active")) {
+        saveMastered(activeChallenge.num);
+        const passedNum = activeChallenge.num;
+        activeChallenge = null;
+        outEl.textContent = txt + `
+
+[CHALLENGE PASSED! Chapter ${passedNum} Marked as Mastered!]`;
+      }
+    }).observe(outEl, { childList: true, characterData: true, subtree: true });
+  });
+})();

@@ -38,7 +38,13 @@ window.BOOK_CHAPTERS = [
         "content": "func main() {\n    region task_1 {\n        let batch = vec_range(1, 6);\n        println!(\"[CLI Tools & Executables] Scoped batch: {batch}\");\n    }\n}",
         "explanation": "1. Opens a scoped `region` workspace for temporary allocations.\n2. Reclaims 100% of the region's memory deterministically at the closing brace `}`."
       }
-    ]
+    ],
+    "challenge": {
+      "title": "Print Your Welcome Banner",
+      "task": "Modify the message inside println! so the program prints exact text: Ready to master ArrowLang!",
+      "starter": "func main() {\n    println!(\"Change me!\");\n}",
+      "expected": "Ready to master ArrowLang!"
+    }
   },
   {
     "num": 2,
@@ -79,7 +85,13 @@ window.BOOK_CHAPTERS = [
         "content": "func main() {\n    region task_2 {\n        let batch = vec_range(1, 6);\n        println!(\"[Interactive Game Logic] Scoped batch: {batch}\");\n    }\n}",
         "explanation": "1. Opens a scoped `region` workspace for temporary allocations.\n2. Reclaims 100% of the region's memory deterministically at the closing brace `}`."
       }
-    ]
+    ],
+    "challenge": {
+      "title": "Unlock & Update Player Score",
+      "task": "Fix the compiler error by making `score` mutable (`let mut`) and add 50 to it so it prints: Final Score: 150",
+      "starter": "func main() {\n    let score = 100;\n    score = score + 50;\n    println!(\"Final Score: {score}\");\n}",
+      "expected": "Final Score: 150"
+    }
   },
   {
     "num": 3,
@@ -120,7 +132,13 @@ window.BOOK_CHAPTERS = [
         "content": "func main() {\n    region task_3 {\n        let batch = vec_range(1, 6);\n        println!(\"[Safe State Management] Scoped batch: {batch}\");\n    }\n}",
         "explanation": "1. Opens a scoped `region` workspace for temporary allocations.\n2. Reclaims 100% of the region's memory deterministically at the closing brace `}`."
       }
-    ]
+    ],
+    "challenge": {
+      "title": "Sum Loop Challenge",
+      "task": "Change the while loop limit so it adds numbers 1 to 6 and prints: Sum = 21",
+      "starter": "func main() {\n    let mut i = 1;\n    let mut sum = 0;\n    while i <= 5 {\n        sum = sum + i;\n        i = i + 1;\n    }\n    println!(\"Sum = {sum}\");\n}",
+      "expected": "Sum = 21"
+    }
   },
   {
     "num": 4,
@@ -161,7 +179,13 @@ window.BOOK_CHAPTERS = [
         "content": "func main() {\n    region task_4 {\n        let batch = vec_range(1, 6);\n        println!(\"[Financial & Sensor Precision] Scoped batch: {batch}\");\n    }\n}",
         "explanation": "1. Opens a scoped `region` workspace for temporary allocations.\n2. Reclaims 100% of the region's memory deterministically at the closing brace `}`."
       }
-    ]
+    ],
+    "challenge": {
+      "title": "Build a Triple-and-Add Pipeline",
+      "task": "Complete the pipe chain using |> so 10 is tripled (30) and then +5 is added to print: Pipeline = 35",
+      "starter": "func triple(x: i64) -> i64 { return x * 3; }\nfunc add_five(x: i64) -> i64 { return x + 5; }\nfunc main() {\n    let res = 10 |> triple();\n    println!(\"Pipeline = {res}\");\n}",
+      "expected": "Pipeline = 35"
+    }
   },
   {
     "num": 5,
@@ -202,7 +226,13 @@ window.BOOK_CHAPTERS = [
         "content": "func main() {\n    region task_5 {\n        let batch = vec_range(1, 6);\n        println!(\"[Business Rule Engines] Scoped batch: {batch}\");\n    }\n}",
         "explanation": "1. Opens a scoped `region` workspace for temporary allocations.\n2. Reclaims 100% of the region's memory deterministically at the closing brace `}`."
       }
-    ]
+    ],
+    "challenge": {
+      "title": "Master Conditional Logic (if / else) in Practice",
+      "task": "Complete the function logic and pipe `20` into `master_5()` so the console prints exact output: Mastered 5: 60",
+      "starter": "func master_5(v: i64) -> i64 {\n    // Change * 2 to * 3 to pass the challenge\n    return v * 2;\n}\nfunc main() {\n    let out = 20 |> master_5();\n    println!(\"Mastered 5: {out}\");\n}",
+      "expected": "Mastered 5: 60"
+    }
   },
   {
     "num": 6,
@@ -243,7 +273,13 @@ window.BOOK_CHAPTERS = [
         "content": "func main() {\n    region task_6 {\n        let batch = vec_range(1, 6);\n        println!(\"[Batch & Stream Processing] Scoped batch: {batch}\");\n    }\n}",
         "explanation": "1. Opens a scoped `region` workspace for temporary allocations.\n2. Reclaims 100% of the region's memory deterministically at the closing brace `}`."
       }
-    ]
+    ],
+    "challenge": {
+      "title": "Master Loops & Iteration (while & Ranges) in Practice",
+      "task": "Complete the function logic and pipe `20` into `master_6()` so the console prints exact output: Mastered 6: 60",
+      "starter": "func master_6(v: i64) -> i64 {\n    // Change * 2 to * 3 to pass the challenge\n    return v * 2;\n}\nfunc main() {\n    let out = 20 |> master_6();\n    println!(\"Mastered 6: {out}\");\n}",
+      "expected": "Mastered 6: 60"
+    }
   },
   {
     "num": 7,
@@ -284,7 +320,13 @@ window.BOOK_CHAPTERS = [
         "content": "func main() {\n    region task_7 {\n        let batch = vec_range(1, 6);\n        println!(\"[Modular Application Design] Scoped batch: {batch}\");\n    }\n}",
         "explanation": "1. Opens a scoped `region` workspace for temporary allocations.\n2. Reclaims 100% of the region's memory deterministically at the closing brace `}`."
       }
-    ]
+    ],
+    "challenge": {
+      "title": "Master Functions, Parameters & Return Values in Practice",
+      "task": "Complete the function logic and pipe `20` into `master_7()` so the console prints exact output: Mastered 7: 60",
+      "starter": "func master_7(v: i64) -> i64 {\n    // Change * 2 to * 3 to pass the challenge\n    return v * 2;\n}\nfunc main() {\n    let out = 20 |> master_7();\n    println!(\"Mastered 7: {out}\");\n}",
+      "expected": "Mastered 7: 60"
+    }
   },
   {
     "num": 8,
@@ -325,7 +367,13 @@ window.BOOK_CHAPTERS = [
         "content": "func main() {\n    region task_8 {\n        let batch = vec_range(1, 6);\n        println!(\"[ETL & API Pipelines] Scoped batch: {batch}\");\n    }\n}",
         "explanation": "1. Opens a scoped `region` workspace for temporary allocations.\n2. Reclaims 100% of the region's memory deterministically at the closing brace `}`."
       }
-    ]
+    ],
+    "challenge": {
+      "title": "Master Forward Pipes (|>) & Data Flow in Practice",
+      "task": "Complete the function logic and pipe `20` into `master_8()` so the console prints exact output: Mastered 8: 60",
+      "starter": "func master_8(v: i64) -> i64 {\n    // Change * 2 to * 3 to pass the challenge\n    return v * 2;\n}\nfunc main() {\n    let out = 20 |> master_8();\n    println!(\"Mastered 8: {out}\");\n}",
+      "expected": "Mastered 8: 60"
+    }
   },
   {
     "num": 9,
@@ -366,7 +414,13 @@ window.BOOK_CHAPTERS = [
         "content": "func main() {\n    region task_9 {\n        let batch = vec_range(1, 6);\n        println!(\"[Backend & Database Records] Scoped batch: {batch}\");\n    }\n}",
         "explanation": "1. Opens a scoped `region` workspace for temporary allocations.\n2. Reclaims 100% of the region's memory deterministically at the closing brace `}`."
       }
-    ]
+    ],
+    "challenge": {
+      "title": "Master Structs & Domain Modeling in Practice",
+      "task": "Complete the function logic and pipe `20` into `master_9()` so the console prints exact output: Mastered 9: 60",
+      "starter": "func master_9(v: i64) -> i64 {\n    // Change * 2 to * 3 to pass the challenge\n    return v * 2;\n}\nfunc main() {\n    let out = 20 |> master_9();\n    println!(\"Mastered 9: {out}\");\n}",
+      "expected": "Mastered 9: 60"
+    }
   },
   {
     "num": 10,
@@ -407,7 +461,13 @@ window.BOOK_CHAPTERS = [
         "content": "func main() {\n    region task_10 {\n        let batch = vec_range(1, 6);\n        println!(\"[Configuration & Fault Safety] Scoped batch: {batch}\");\n    }\n}",
         "explanation": "1. Opens a scoped `region` workspace for temporary allocations.\n2. Reclaims 100% of the region's memory deterministically at the closing brace `}`."
       }
-    ]
+    ],
+    "challenge": {
+      "title": "Master Enums, Pattern Matching & Coalescing (??) in Practice",
+      "task": "Complete the function logic and pipe `20` into `master_10()` so the console prints exact output: Mastered 10: 60",
+      "starter": "func master_10(v: i64) -> i64 {\n    // Change * 2 to * 3 to pass the challenge\n    return v * 2;\n}\nfunc main() {\n    let out = 20 |> master_10();\n    println!(\"Mastered 10: {out}\");\n}",
+      "expected": "Mastered 10: 60"
+    }
   },
   {
     "num": 11,
@@ -448,7 +508,13 @@ window.BOOK_CHAPTERS = [
         "content": "func main() {\n    region task_11 {\n        let batch = vec_range(1, 6);\n        println!(\"[Payment & Mission-Critical Apps] Scoped batch: {batch}\");\n    }\n}",
         "explanation": "1. Opens a scoped `region` workspace for temporary allocations.\n2. Reclaims 100% of the region's memory deterministically at the closing brace `}`."
       }
-    ]
+    ],
+    "challenge": {
+      "title": "Master Defensive Error Handling in Practice",
+      "task": "Complete the function logic and pipe `20` into `master_11()` so the console prints exact output: Mastered 11: 60",
+      "starter": "func master_11(v: i64) -> i64 {\n    // Change * 2 to * 3 to pass the challenge\n    return v * 2;\n}\nfunc main() {\n    let out = 20 |> master_11();\n    println!(\"Mastered 11: {out}\");\n}",
+      "expected": "Mastered 11: 60"
+    }
   },
   {
     "num": 12,
@@ -489,7 +555,13 @@ window.BOOK_CHAPTERS = [
         "content": "func main() {\n    region task_12 {\n        let batch = vec_range(1, 6);\n        println!(\"[Zero-GC Web Servers & 60fps Games] Scoped batch: {batch}\");\n    }\n}",
         "explanation": "1. Opens a scoped `region` workspace for temporary allocations.\n2. Reclaims 100% of the region's memory deterministically at the closing brace `}`."
       }
-    ]
+    ],
+    "challenge": {
+      "title": "Master Ownership & Lexical Memory Regions in Practice",
+      "task": "Complete the function logic and pipe `20` into `master_12()` so the console prints exact output: Mastered 12: 60",
+      "starter": "func master_12(v: i64) -> i64 {\n    // Change * 2 to * 3 to pass the challenge\n    return v * 2;\n}\nfunc main() {\n    let out = 20 |> master_12();\n    println!(\"Mastered 12: {out}\");\n}",
+      "expected": "Mastered 12: 60"
+    }
   },
   {
     "num": 13,
@@ -530,7 +602,13 @@ window.BOOK_CHAPTERS = [
         "content": "func main() {\n    region task_13 {\n        let batch = vec_range(1, 6);\n        println!(\"[Concurrent Caches & Workers] Scoped batch: {batch}\");\n    }\n}",
         "explanation": "1. Opens a scoped `region` workspace for temporary allocations.\n2. Reclaims 100% of the region's memory deterministically at the closing brace `}`."
       }
-    ]
+    ],
+    "challenge": {
+      "title": "Master Shared Ownership with ArrowARC in Practice",
+      "task": "Complete the function logic and pipe `20` into `master_13()` so the console prints exact output: Mastered 13: 60",
+      "starter": "func master_13(v: i64) -> i64 {\n    // Change * 2 to * 3 to pass the challenge\n    return v * 2;\n}\nfunc main() {\n    let out = 20 |> master_13();\n    println!(\"Mastered 13: {out}\");\n}",
+      "expected": "Mastered 13: 60"
+    }
   },
   {
     "num": 14,
@@ -571,7 +649,13 @@ window.BOOK_CHAPTERS = [
         "content": "func main() {\n    region task_14 {\n        let batch = vec_range(1, 6);\n        println!(\"[High-Frequency Physics & ECS] Scoped batch: {batch}\");\n    }\n}",
         "explanation": "1. Opens a scoped `region` workspace for temporary allocations.\n2. Reclaims 100% of the region's memory deterministically at the closing brace `}`."
       }
-    ]
+    ],
+    "challenge": {
+      "title": "Master Structure-of-Arrays (@soa) Layouts in Practice",
+      "task": "Complete the function logic and pipe `20` into `master_14()` so the console prints exact output: Mastered 14: 60",
+      "starter": "func master_14(v: i64) -> i64 {\n    // Change * 2 to * 3 to pass the challenge\n    return v * 2;\n}\nfunc main() {\n    let out = 20 |> master_14();\n    println!(\"Mastered 14: {out}\");\n}",
+      "expected": "Mastered 14: 60"
+    }
   },
   {
     "num": 15,
@@ -612,7 +696,13 @@ window.BOOK_CHAPTERS = [
         "content": "func main() {\n    region task_15 {\n        let batch = vec_range(1, 6);\n        println!(\"[FinTech & Medical Safety] Scoped batch: {batch}\");\n    }\n}",
         "explanation": "1. Opens a scoped `region` workspace for temporary allocations.\n2. Reclaims 100% of the region's memory deterministically at the closing brace `}`."
       }
-    ]
+    ],
+    "challenge": {
+      "title": "Master Compile-Time Contracts (@contract) in Practice",
+      "task": "Complete the function logic and pipe `20` into `master_15()` so the console prints exact output: Mastered 15: 60",
+      "starter": "func master_15(v: i64) -> i64 {\n    // Change * 2 to * 3 to pass the challenge\n    return v * 2;\n}\nfunc main() {\n    let out = 20 |> master_15();\n    println!(\"Mastered 15: {out}\");\n}",
+      "expected": "Mastered 15: 60"
+    }
   },
   {
     "num": 16,
@@ -653,7 +743,13 @@ window.BOOK_CHAPTERS = [
         "content": "func main() {\n    region task_16 {\n        let batch = vec_range(1, 6);\n        println!(\"[Big Data & Telemetry Engines] Scoped batch: {batch}\");\n    }\n}",
         "explanation": "1. Opens a scoped `region` workspace for temporary allocations.\n2. Reclaims 100% of the region's memory deterministically at the closing brace `}`."
       }
-    ]
+    ],
+    "challenge": {
+      "title": "Master C23 --turbo Backend & SIMD Fusion in Practice",
+      "task": "Complete the function logic and pipe `20` into `master_16()` so the console prints exact output: Mastered 16: 60",
+      "starter": "func master_16(v: i64) -> i64 {\n    // Change * 2 to * 3 to pass the challenge\n    return v * 2;\n}\nfunc main() {\n    let out = 20 |> master_16();\n    println!(\"Mastered 16: {out}\");\n}",
+      "expected": "Mastered 16: 60"
+    }
   },
   {
     "num": 17,
@@ -694,7 +790,13 @@ window.BOOK_CHAPTERS = [
         "content": "func main() {\n    region task_17 {\n        let batch = vec_range(1, 6);\n        println!(\"[Neural Networks & Optimization] Scoped batch: {batch}\");\n    }\n}",
         "explanation": "1. Opens a scoped `region` workspace for temporary allocations.\n2. Reclaims 100% of the region's memory deterministically at the closing brace `}`."
       }
-    ]
+    ],
+    "challenge": {
+      "title": "Master Automatic Differentiation (@autodiff) in Practice",
+      "task": "Complete the function logic and pipe `20` into `master_17()` so the console prints exact output: Mastered 17: 60",
+      "starter": "func master_17(v: i64) -> i64 {\n    // Change * 2 to * 3 to pass the challenge\n    return v * 2;\n}\nfunc main() {\n    let out = 20 |> master_17();\n    println!(\"Mastered 17: {out}\");\n}",
+      "expected": "Mastered 17: 60"
+    }
   },
   {
     "num": 18,
@@ -735,7 +837,13 @@ window.BOOK_CHAPTERS = [
         "content": "func main() {\n    region task_18 {\n        let batch = vec_range(1, 6);\n        println!(\"[3D Graphics & Matrix Compute] Scoped batch: {batch}\");\n    }\n}",
         "explanation": "1. Opens a scoped `region` workspace for temporary allocations.\n2. Reclaims 100% of the region's memory deterministically at the closing brace `}`."
       }
-    ]
+    ],
+    "challenge": {
+      "title": "Master Universal GPU Kernels (@gpu) in Practice",
+      "task": "Complete the function logic and pipe `20` into `master_18()` so the console prints exact output: Mastered 18: 60",
+      "starter": "func master_18(v: i64) -> i64 {\n    // Change * 2 to * 3 to pass the challenge\n    return v * 2;\n}\nfunc main() {\n    let out = 20 |> master_18();\n    println!(\"Mastered 18: {out}\");\n}",
+      "expected": "Mastered 18: 60"
+    }
   },
   {
     "num": 19,
@@ -776,7 +884,13 @@ window.BOOK_CHAPTERS = [
         "content": "func main() {\n    region task_19 {\n        let batch = vec_range(1, 6);\n        println!(\"[Cloud Microservices & APIs] Scoped batch: {batch}\");\n    }\n}",
         "explanation": "1. Opens a scoped `region` workspace for temporary allocations.\n2. Reclaims 100% of the region's memory deterministically at the closing brace `}`."
       }
-    ]
+    ],
+    "challenge": {
+      "title": "Master Concurrent Networking (ArrowNet) in Practice",
+      "task": "Complete the function logic and pipe `20` into `master_19()` so the console prints exact output: Mastered 19: 60",
+      "starter": "func master_19(v: i64) -> i64 {\n    // Change * 2 to * 3 to pass the challenge\n    return v * 2;\n}\nfunc main() {\n    let out = 20 |> master_19();\n    println!(\"Mastered 19: {out}\");\n}",
+      "expected": "Mastered 19: 60"
+    }
   },
   {
     "num": 20,
@@ -817,6 +931,12 @@ window.BOOK_CHAPTERS = [
         "content": "func main() {\n    region task_20 {\n        let batch = vec_range(1, 6);\n        println!(\"[Embedded IoT, FPGAs & Security] Scoped batch: {batch}\");\n    }\n}",
         "explanation": "1. Opens a scoped `region` workspace for temporary allocations.\n2. Reclaims 100% of the region's memory deterministically at the closing brace `}`."
       }
-    ]
+    ],
+    "challenge": {
+      "title": "Master Bare-Metal MMIO, Verilog & ZK Proofs in Practice",
+      "task": "Complete the function logic and pipe `20` into `master_20()` so the console prints exact output: Mastered 20: 60",
+      "starter": "func master_20(v: i64) -> i64 {\n    // Change * 2 to * 3 to pass the challenge\n    return v * 2;\n}\nfunc main() {\n    let out = 20 |> master_20();\n    println!(\"Mastered 20: {out}\");\n}",
+      "expected": "Mastered 20: 60"
+    }
   }
 ];

@@ -23,7 +23,7 @@
     "description": "A zero-GC, multi-radix systems and 1.58-bit ternary AI programming language powered by the unified Arrow Engine."
   }
   </script>
-<link rel="stylesheet" href="style.css?v=93">
+<link rel="stylesheet" href="style.css?v=94">
 </head>
 <body>
 <header class="top-bar">
@@ -64,7 +64,7 @@
 </div>
 <div class="hero-right">
 <div class="code-card">
-<div class="code-card-header"><span>hello.arw</span><button class="btn primary" onclick="loadAndRunCode('func%20main%20()%20%7B%0A%20%20%20%20let%20nums%20%3D%20vec_range(1,%205)%3B%0A%20%20%20%20region%20r%20%7B%0A%20%20%20%20%20%20%20%20let%20sum%20%3D%20nums%20%7C%3E%20vec_sum()%3B%0A%20%20%20%20%20%20%20%20println!(sum)%3B%0A%20%20%20%20%7D%0A%7D')">Run this snippet ?</button></div>
+<div class="code-card-header"><span>hello.arw</span><button class="btn primary" onclick="loadAndRunCode('func%20main%20()%20%7B%0A%20%20%20%20let%20nums%20%3D%20vec_range(1,%205)%3B%0A%20%20%20%20region%20r%20%7B%0A%20%20%20%20%20%20%20%20let%20sum%20%3D%20nums%20%7C%3E%20vec_sum()%3B%0A%20%20%20%20%20%20%20%20println!(sum)%3B%0A%20%20%20%20%7D%0A%7D')">Run this snippet</button></div>
 <pre class="notranslate" translate="no" dir="ltr"><code class="notranslate" translate="no">func main () {
     let nums = vec_range(1, 5);
     region r {
@@ -78,8 +78,8 @@
 
 <div class="grid-section">
 <div class="grid-card">
-<h3>Cranelift & C23 Backends</h3>
-<p>Compiled natively via Cranelift JIT/AOT or optimized C23/GCC backend with zero runtime pause overhead.</p>
+<h3>Unified Arrow Engine</h3>
+<p>Single unified execution core combining Cranelift machine codegen, 64-Trit SWAR SIMD, and multi-radix (Binary + Dual-Ternary) support.</p>
 </div>
 <div class="grid-card">
 <h3>Lexical Memory Regions</h3>
@@ -112,9 +112,9 @@
 <div class="book-content-wrapper">
 <div class="book-content" id="book-content"></div>
 <div class="book-footer-nav" id="book-footer-nav" style="padding: 12px 24px; background: var(--bg-header); border-top: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;">
-<button id="book-prev" class="btn secondary">? Previous Chapter</button>
+<button id="book-prev" class="btn secondary">Previous Chapter</button>
 <span id="book-pagination-status" style="font-size: 13px; color: var(--text-secondary);">Chapter 1 of 12</span>
-<button id="book-next" class="btn primary">Next Chapter ?</button>
+<button id="book-next" class="btn primary">Next Chapter</button>
 </div>
 </div>
 </div>
@@ -182,9 +182,9 @@
 <!-- Assistant View -->
 </main>
 
-<script src="book_chapters.js?v=93"></script>
-  <script src="app.js?v=93"></script>
-    <script src="challenge_lab.js?v=93"></script>
+<script src="book_chapters.js?v=94"></script>
+  <script src="app.js?v=94"></script>
+    <script src="challenge_lab.js?v=94"></script>
 </body>
 </html>
 

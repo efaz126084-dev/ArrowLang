@@ -1,4 +1,4 @@
-[![CI](https://github.com/efaz125084-dev/ArrowLang/actions/workflows/ci.yml/badge.svg)](https://github.com/efaz125084-dev/ArrowLang/actions/workflows/ci.yml)
+[![CI](https://github.comefaz126084-dev/ArrowLang/actions/workflows/ci.yml/badge.svg)](https://github.comefaz126084-dev/ArrowLang/actions/workflows/ci.yml) [![License: Apache-2.0](https://shields.io)](https://github.comefaz126084-dev/ArrowLang/blob/main/LICENSE) [![Live Docs](https://shields.io)](https://github.io)
 
 # ArrowLang
 

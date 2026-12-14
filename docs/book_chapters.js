@@ -938,5 +938,42 @@ window.BOOK_CHAPTERS = [
       "starter": "func master_20(v: i64) -> i64 {\n    // Change * 2 to * 3 to pass the challenge\n    return v * 2;\n}\nfunc main() {\n    let out = 20 |> master_20();\n    println!(\"Mastered 20: {out}\");\n}",
       "expected": "Mastered 20: 60"
     }
+  },
+  {
+    "num": 21,
+    "title": "Ch 21: Capstone Lab ? Random Projects & Bug Hunts",
+    "guide": "Welcome to the Capstone Lab! Here you put everything together by building real prototypes (AI Neurons, Games, Apps, Chip Prototypes) and fixing broken production bugs.",
+    "pitfall": "Click 'Generate Random Mission' below to get a fresh build or debugging challenge, then solve it in the Playground!",
+    "sections": [
+      {
+        "heading": "21.1 From Learning Syntax to Building Real Systems",
+        "body": "Now that you have mastered variables, loops, pipes, structs, regions, and hardware annotations, it is time to think like a systems engineer. Real projects combine multiple concepts into one cohesive program."
+      },
+      {
+        "heading": "21.2 Four Real-World Engineering Tracks",
+        "body": "? AI & Neural Kernels: Compute weighted neuron outputs and gradients.\n? Games & Simulations: Manage mutable state, combat math, and frame loops.\n? Apps & Backend Logic: Validate orders, compute invoices, and handle missing values.\n? Silicon & Chip Prototypes: Drive hardware MMIO registers and logic circuits."
+      },
+      {
+        "heading": "21.3 Hunting & Fixing Production Bugs",
+        "body": "Half of real software engineering is debugging. In Bug Hunt missions, you will receive broken code with immutability errors, wrong pipe order, or logic bugs?your job is to diagnose and fix it."
+      },
+      {
+        "heading": "21.4 How to Use the Random Mission Generator",
+        "body": "Click the 'Generate Random Mission' button below as many times as you like. Each click assigns a new random project or bug-fix mission with a target output to verify your solution!"
+      }
+    ],
+    "examples": [
+      {
+        "name": "Sample Capstone: Single AI Neuron",
+        "content": "func neuron(x: f64, w: f64, b: f64) -> f64 {\n    let z = x * w + b;\n    if z < 0.0 { return 0.0; }\n    return z;\n}\nfunc main() {\n    println!(\"Neuron output = {}\", neuron(4.0, 2.5, 1.0));\n}",
+        "explanation": "1. Multiplies input `x` by weight `w` and adds bias `b` (`4.0 * 2.5 + 1.0 = 11.0`).\n2. Applies ReLU activation (`if z < 0.0 { return 0.0; }`) and prints `11`."
+      }
+    ],
+    "challenge": {
+      "title": "Build a ReLU AI Neuron",
+      "task": "Complete the neuron formula (x * w + b) with x=3, w=4, b=2 so it prints: Neuron Activated: 14",
+      "starter": "func relu_neuron(x: i64, w: i64, b: i64) -> i64 {\n    // Fix formula to x * w + b\n    return x + w + b;\n}\nfunc main() {\n    println!(\"Neuron Activated: {}\", relu_neuron(3, 4, 2));\n}",
+      "expected": "Neuron Activated: 14"
+    }
   }
 ];

@@ -821,3 +821,62 @@ window.downloadCode = function(encodedCode, filename = 'code.arw') {
     }).observe(outEl, { childList: true, characterData: true, subtree: true });
   });
 })();
+
+
+(function installCapstoneRandomizer() {
+  const MISSIONS = [
+    { cat: "AI Project", title: "Build a Single AI Neuron (ReLU)", task: "Fix the neuron math (x * w + b) with x=3, w=4, b=2 to print: Neuron Activated: 14", starter: "func relu(x: i64, w: i64, b: i64) -> i64 {\n    return x + w;\n}\nfunc main() {\n    println!(\"Neuron Activated: {}\", relu(3, 4, 2));\n}", expected: "Neuron Activated: 14" },
+    { cat: "Chip Prototype", title: "Hardware Chip ALU Prototype", task: "Simulate a 2-input chip ALU performing (a * 10) + b for a=5, b=7 to print: Chip ALU Out: 57", starter: "func chip_alu(a: i64, b: i64) -> i64 {\n    return a + b;\n}\nfunc main() {\n    println!(\"Chip ALU Out: {}\", chip_alu(5, 7));\n}", expected: "Chip ALU Out: 57" },
+    { cat: "Game Dev", title: "RPG Critical Hit Combat System", task: "Apply base damage 25 piped into crit_double() then +10 bonus to print: Boss Damage: 60", starter: "func crit_double(d: i64) -> i64 { return d * 2; }\nfunc bonus(d: i64) -> i64 { return d + 10; }\nfunc main() {\n    let dmg = 25 |> crit_double();\n    println!(\"Boss Damage: {dmg}\");\n}", expected: "Boss Damage: 60" },
+    { cat: "App Dev", title: "E-Commerce Checkout App", task: "Calculate 3 items at 150 each minus 50 coupon to print: Invoice Total: 400", starter: "func checkout(qty: i64, price: i64, coupon: i64) -> i64 {\n    return qty * price;\n}\nfunc main() {\n    println!(\"Invoice Total: {}\", checkout(3, 150, 50));\n}", expected: "Invoice Total: 400" },
+    { cat: "Bug Hunt", title: "Fix Immutable State Crash", task: "Fix the immutable variable bug so lives decreases from 3 to 2 and prints: Lives Left: 2", starter: "func main() {\n    let lives = 3;\n    lives = lives - 1;\n    println!(\"Lives Left: {lives}\");\n}", expected: "Lives Left: 2" },
+    { cat: "Bug Hunt", title: "Fix Broken Loop Counter", task: "Fix the loop so it sums 1..4 cleanly and prints: Loop Sum: 10", starter: "func main() {\n    let mut i = 1;\n    let mut s = 0;\n    while i <= 3 {\n        s = s + i;\n        i = i + 1;\n    }\n    println!(\"Loop Sum: {s}\");\n}", expected: "Loop Sum: 10" }
+  ];
+
+  let lastIdx = -1;
+  const obs = new MutationObserver(() => {
+    const contentEl = document.getElementById("book-content");
+    if (!contentEl) return;
+    const h3 = contentEl.querySelector("h3");
+    if (!h3 || !h3.textContent.includes("Ch 21:")) return;
+    if (contentEl.dataset.ch21Ready === "1") return;
+    contentEl.dataset.ch21Ready = "1";
+
+    const panel = document.createElement("div");
+    panel.style.cssText = "margin-top:20px; padding:18px; border:1px solid #22c55e; border-radius:10px; background:#161b22;";
+    panel.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
+        <strong style="color:#4ade80;font-size:16px;">Random Project &amp; Bug-Fix Generator</strong>
+        <button type="button" class="btn primary" id="btn-roll-mission">Generate Random Mission</button>
+      </div>
+      <div id="mission-card-body"></div>
+    `;
+
+    function renderMission() {
+      let idx = Math.floor(Math.random() * MISSIONS.length);
+      if (idx === lastIdx) idx = (idx + 1) % MISSIONS.length;
+      lastIdx = idx;
+      const m = MISSIONS[idx];
+      const body = panel.querySelector("#mission-card-body");
+      body.innerHTML = `
+        <p style="margin:6px 0;color:#93c5fd;font-weight:600;">[${m.cat}] ${m.title}</p>
+        <p style="margin:6px 0 10px 0;">${m.task}</p>
+        <p style="margin:0 0 12px 0;font-size:13px;color:#8b949e;">Expected Output: <code class="notranslate" translate="no">${m.expected}</code></p>
+        <button type="button" class="btn secondary" id="btn-launch-mission">Open Mission in Playground ?</button>
+      `;
+      body.querySelector("#btn-launch-mission").onclick = () => {
+        const ed = document.querySelector("#code-editor, .code-textarea");
+        if (ed) { ed.value = m.starter; ed.dispatchEvent(new Event("input")); }
+        const tab = document.querySelector("[data-tab='playground']");
+        if (tab) tab.click();
+        const out = document.querySelector("#console-output, .console-body");
+        if (out) out.textContent = `Capstone Mission (${m.title}): Make console print "${m.expected}"!`;
+      };
+    }
+
+    panel.querySelector("#btn-roll-mission").onclick = renderMission;
+    renderMission();
+    contentEl.appendChild(panel);
+  });
+  obs.observe(document.body, { childList: true, subtree: true });
+})();

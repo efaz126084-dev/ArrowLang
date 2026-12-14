@@ -18,8 +18,7 @@
       return d.candidates?.[0]?.content?.parts?.[0]?.text || "";
     } else {
       const endpoint = prov === "groq"
-        ? "https://https://groq.com"
-        : "https://openrouter.ai/api/v1/chat/completions";
+        ? "https://https://groq.com" : "https://openrouter.ai/api/v1/chat/completions";
       const model = prov === "groq" ? "llama-3.3-70b-versatile" : "qwen/qwen3-coder:free";
       const r = await fetch(endpoint, {
         method: "POST",

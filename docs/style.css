@@ -287,3 +287,32 @@ html[data-theme="dark"] .breakdown-panel {
   color: #f0f6fc !important;
   border-color: #30363d !important;
 }
+
+
+/* === Complete Light & Dark Theme Surface Override === */
+html[data-theme="light"] .workspace,
+html[data-theme="light"] .pane,
+html[data-theme="light"] .pane-header,
+html[data-theme="light"] .toolbar,
+html[data-theme="light"] .editor-toolbar,
+html[data-theme="light"] .bottom-panel,
+html[data-theme="light"] .right-content,
+html[data-theme="light"] .tutor-chat-box,
+html[data-theme="light"] .chat-input-area,
+html[data-theme="light"] .quiz-header,
+html[data-theme="light"] .book-sidebar,
+html[data-theme="light"] .book-content {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+}
+html[data-theme="light"] .chat-message.user {
+  background-color: #dbeafe !important;
+  color: #0f172a !important;
+}
+html[data-theme="light"] textarea:not(#code-editor):not(.code-textarea),
+html[data-theme="light"] input {
+  background-color: #f8fafc !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+}

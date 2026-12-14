@@ -833,3 +833,22 @@ window.downloadCode = function(encodedCode, filename = 'code.arw') {
 })();
 
 
+
+
+(function forceInitialBookRender() {
+  function renderCh1Now() {
+    if (typeof loadChapter === "function") {
+      loadChapter(0);
+    } else {
+      const firstItem = document.querySelector("#chapter-list li, .chapter-item");
+      if (firstItem) firstItem.click();
+    }
+  }
+  window.addEventListener("load", () => setTimeout(renderCh1Now, 60));
+  document.addEventListener("click", (e) => {
+    const tab = e.target.closest("[data-tab='book'], #tab-book, a[href='#book'], button");
+    if (tab && /the book/i.test(tab.textContent || "")) {
+      setTimeout(renderCh1Now, 30);
+    }
+  });
+})();

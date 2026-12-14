@@ -126,33 +126,103 @@
     const out = document.querySelector("#console-output, .console-body");
     if (!ed || !out) return;
 
-    const lines = ed.value.split("\n");
-    const errs = [];
-    const immut = new Set();
-    let braces = 0;
+    const rawLines = ed.value.split("\n");
+    const reports = [];
+    const immutVars = new Map();
+    const allVars = new Set();
+    let braceDepth = 0;
 
-    lines.forEach((raw, idx) => {
+    rawLines.forEach((raw, idx) => {
       const ln = idx + 1;
-      const t = raw.replace(/\/\/.*$/, "").trim();
-      if (!t) return;
-      for (const c of t) { if (c === "{") braces++; if (c === "}") braces--; }
-      const imm = t.match(/^let\s+([a-zA-Z_]\w*)\s*(?::[^=]+)?=/);
-      if (imm && !t.startsWith("let mut ")) immut.add(imm[1]);
-      const asg = t.match(/^([a-zA-Z_]\w*)\s*=[^=]/);
-      if (asg && immut.has(asg[1])) {
-        errs.push(`MutabilityError (Line ${ln}): Cannot assign twice to immutable variable '${asg[1]}'. Add 'mut' (let mut ${asg[1]}).`);
+      const clean = raw.replace(/\/\/.*$/, "").trim();
+      if (!clean) return;
+
+      for (const ch of clean) {
+        if (ch === "{") braceDepth++;
+        if (ch === "}") braceDepth--;
       }
-      if (!t.endsWith("{") && !t.endsWith("}") && !t.endsWith(";") && !t.startsWith("@")) {
-        errs.push(`SyntaxError (Line ${ln}): Missing semicolon ';' at the end of '${t}'.`);
+
+      // 1. Track immutable vs mutable bindings
+      const letMatch = clean.match(/^let\s+(mut\s+)?([a-zA-Z_]\w*)\s*(?::[^=]+)?=/);
+      if (letMatch) {
+        const isMut = Boolean(letMatch[1]);
+        const name = letMatch[2];
+        allVars.add(name);
+        if (!isMut) immutVars.set(name, ln);
+      }
+
+      // 2. Detect reassignment to immutable `let`
+      const assignMatch = clean.match(/^([a-zA-Z_]\w*)\s*=[^=]/);
+      if (assignMatch) {
+        const v = assignMatch[1];
+        if (immutVars.has(v)) {
+          reports.push(
+            `error[E0384]: cannot assign twice to immutable variable \`${v}\`\n` +
+            `  --> main.arw:${ln}:5\n` +
+            `   |\n` +
+            `${String(immutVars.get(v)).padStart(2, " ")} | ${rawLines[immutVars.get(v) - 1].trim()}\n` +
+            `   |     -- first assignment to \`${v}\` (locked by default)\n` +
+            `${String(ln).padStart(2, " ")} | ${clean}\n` +
+            `   |     ^^ cannot assign twice to immutable variable\n` +
+            `   = help: make this binding mutable by changing line ${immutVars.get(v)} to: \`let mut ${v} = ...\``
+          );
+        } else if (!allVars.has(v)) {
+          reports.push(
+            `error[E0425]: cannot find variable \`${v}\` in this scope\n` +
+            `  --> main.arw:${ln}:5\n` +
+            `   |\n` +
+            `${String(ln).padStart(2, " ")} | ${clean}\n` +
+            `   |     ^ not declared yet\n` +
+            `   = help: declare it first using \`let mut ${v} = ...;\``
+          );
+        }
+      }
+
+      // 3. Detect single `=` inside `if (...)` condition
+      const badIf = clean.match(/^if\s+([a-zA-Z_]\w*\s*=[^=].*)\{/);
+      if (badIf) {
+        reports.push(
+          `error[E0308]: expected boolean comparison in \`if\` condition, found assignment \`=\`\n` +
+          `  --> main.arw:${ln}:4\n` +
+          `   |\n` +
+          `${String(ln).padStart(2, " ")} | ${clean}\n` +
+          `   = help: use double equals \`==\` to compare values instead of single \`=\``
+        );
+      }
+
+      // 4. Detect missing semicolon `;`
+      if (!clean.endsWith("{") && !clean.endsWith("}") && !clean.endsWith(";") && !clean.startsWith("@")) {
+        reports.push(
+          `error[E0001]: expected semicolon \`;\` at the end of this statement\n` +
+          `  --> main.arw:${ln}:${clean.length + 1}\n` +
+          `   |\n` +
+          `${String(ln).padStart(2, " ")} | ${clean}\n` +
+          `   | ${" ".repeat(clean.length)}^ missing \`;\` here\n` +
+          `   = help: add a semicolon at the end: \`${clean};\``
+        );
       }
     });
-    if (!ed.value.includes("func main")) errs.push("EntryError: Missing 'func main()' entry function.");
-    if (braces !== 0) errs.push(`SyntaxError: Unbalanced curly braces '{ }' (open/close mismatch).`);
 
-    if (errs.length > 0) {
+    if (!ed.value.includes("func main")) {
+      reports.push(
+        `error[E0601]: \`main\` function not found in \`main.arw\`\n` +
+        `   = help: every runnable program needs an entry point: \`func main() { ... }\``
+      );
+    }
+    if (braceDepth !== 0) {
+      reports.push(
+        `error[E0002]: unclosed delimiter ? curly braces \`{ }\` do not match\n` +
+        `   = help: check that every opening \`{\` has a matching closing \`}\``
+      );
+    }
+
+    if (reports.length > 0) {
       e.stopImmediatePropagation();
       e.preventDefault();
-      out.textContent = `[COMPILER ERROR ? ${errs.length} ISSUE(S) FOUND]\n\n` + errs.join("\n") + "\n\nFix the line(s) above and click 'Run Code' again.";
+      out.style.color = "#f87171";
+      out.textContent = reports.join("\n\n") + `\n\nerror: aborting due to ${reports.length} previous error(s). Fix the line(s) marked with 'help:' above and press Run Code.`;
+    } else {
+      out.style.color = "#4ade80";
     }
   }, true);
 

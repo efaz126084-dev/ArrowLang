@@ -198,17 +198,6 @@ body { background: var(--bg-base); color: var(--text-primary); font-family: var(
   --muted: #8b949e;
   --accent: #3b82f6;
 }
-html[data-theme="light"] {
-  --bg: #ffffff;
-  --surface: #f8fafc;
-  --surface-2: #f1f5f9;
-  --border: #cbd5e1;
-  --border-subtle: #e2e8f0;
-  --text: #0f172a;
-  --text-primary: #0f172a;
-  --muted: #475569;
-  --accent: #2563eb;
-}
 body, header, .pane, .card, .info-card, .domain-card, .guide-box, .explanation-box, .chat-message, .quiz-card {
   background-color: var(--bg);
   color: var(--text) !important;
@@ -242,27 +231,6 @@ html[data-theme="dark"], :root {
   --text: #f0f6fc !important;
   --muted: #8b949e !important;
 }
-html[data-theme="light"] {
-  --bg: #ffffff !important;
-  --surface: #f8fafc !important;
-  --surface-2: #e2e8f0 !important;
-  --border: #cbd5e1 !important;
-  --text: #0f172a !important;
-  --muted: #475569 !important;
-}
-html[data-theme="light"] .btn.secondary,
-html[data-theme="light"] select,
-html[data-theme="light"] input,
-html[data-theme="light"] .install-box {
-  background-color: #f1f5f9 !important;
-  color: #0f172a !important;
-  border-color: #cbd5e1 !important;
-}
-html[data-theme="light"] .install-box code {
-  color: #0f172a !important;
-  background: transparent !important;
-  border: none !important;
-}
 #console-output, .console-body, .terminal-output {
   background-color: #0d1117 !important;
   color: #3fb950 !important;
@@ -270,15 +238,6 @@ html[data-theme="light"] .install-box code {
 
 
 /* === Fix Playground Output Panel & Full Light/Dark Parity === */
-html[data-theme="light"] .output-panel,
-html[data-theme="light"] .playground-output,
-html[data-theme="light"] .console-panel,
-html[data-theme="light"] .breakdown-panel,
-html[data-theme="light"] .pane-footer {
-  background-color: #f8fafc !important;
-  color: #0f172a !important;
-  border-color: #cbd5e1 !important;
-}
 html[data-theme="dark"] .output-panel,
 html[data-theme="dark"] .playground-output,
 html[data-theme="dark"] .console-panel,
@@ -290,29 +249,3 @@ html[data-theme="dark"] .breakdown-panel {
 
 
 /* === Complete Light & Dark Theme Surface Override === */
-html[data-theme="light"] .workspace,
-html[data-theme="light"] .pane,
-html[data-theme="light"] .pane-header,
-html[data-theme="light"] .toolbar,
-html[data-theme="light"] .editor-toolbar,
-html[data-theme="light"] .bottom-panel,
-html[data-theme="light"] .right-content,
-html[data-theme="light"] .tutor-chat-box,
-html[data-theme="light"] .chat-input-area,
-html[data-theme="light"] .quiz-header,
-html[data-theme="light"] .book-sidebar,
-html[data-theme="light"] .book-content {
-  background-color: #ffffff !important;
-  color: #0f172a !important;
-  border-color: #cbd5e1 !important;
-}
-html[data-theme="light"] .chat-message.user {
-  background-color: #dbeafe !important;
-  color: #0f172a !important;
-}
-html[data-theme="light"] textarea:not(#code-editor):not(.code-textarea),
-html[data-theme="light"] input {
-  background-color: #f8fafc !important;
-  color: #0f172a !important;
-  border-color: #cbd5e1 !important;
-}

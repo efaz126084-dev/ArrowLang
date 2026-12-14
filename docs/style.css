@@ -184,3 +184,50 @@ body { background: var(--bg-base); color: var(--text-primary); font-family: var(
     }
 }
 
+
+
+/* === Human-Made Editorial Theme & High-Contrast Light/Dark Fix === */
+:root {
+  --bg: #0d1117;
+  --surface: #161b22;
+  --surface-2: #21262d;
+  --border: #30363d;
+  --border-subtle: #21262d;
+  --text: #f0f6fc;
+  --text-primary: #f0f6fc;
+  --muted: #8b949e;
+  --accent: #3b82f6;
+}
+html[data-theme="light"] {
+  --bg: #ffffff;
+  --surface: #f8fafc;
+  --surface-2: #f1f5f9;
+  --border: #cbd5e1;
+  --border-subtle: #e2e8f0;
+  --text: #0f172a;
+  --text-primary: #0f172a;
+  --muted: #475569;
+  --accent: #2563eb;
+}
+body, header, .pane, .card, .info-card, .domain-card, .guide-box, .explanation-box, .chat-message, .quiz-card {
+  background-color: var(--bg);
+  color: var(--text) !important;
+  font-size: 16px;
+  line-height: 1.7;
+}
+header, .info-card, .domain-card, .guide-box, .explanation-box, .chat-message.bot, .quiz-card {
+  background-color: var(--surface) !important;
+  border-color: var(--border) !important;
+}
+.tab-btn, .chapter-link, h1, h2, h3, h4, p, li, label, span {
+  color: var(--text);
+}
+.chapter-link.active, .tab-btn.active {
+  color: var(--accent) !important;
+  border-color: var(--accent) !important;
+}
+pre, pre code, #code-editor, .code-textarea {
+  background-color: #0d1117 !important;
+  color: #f0f6fc !important;
+  border: 1px solid #30363d !important;
+}

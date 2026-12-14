@@ -323,3 +323,31 @@ html[data-theme="dark"] .breakdown-panel {
   text-indent: 0 !important;
   line-height: 1.6 !important;
 }
+
+
+/* === Strict Box Containment & Zero Horizontal Overflow (v54) === */
+html, body, .workspace, .pane, .book-layout, .book-content, .guide-box, .example-unit, .explanation-box {
+  max-width: 100% !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+}
+.book-content h1, .book-content h2, .book-content h3, .book-content h4,
+.book-content p, .guide-box, .explanation-box, .explanation-box p {
+  white-space: normal !important;
+  overflow-wrap: break-word !important;
+  word-wrap: break-word !important;
+  word-break: break-word !important;
+}
+.explanation-box p {
+  white-space: pre-line !important;
+}
+.example-unit pre {
+  max-width: 100% !important;
+  overflow-x: auto !important;
+  white-space: pre-wrap !important;
+  word-break: break-word !important;
+}
+.example-unit pre > code {
+  white-space: pre-wrap !important;
+  word-break: break-word !important;
+}

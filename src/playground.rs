@@ -276,7 +276,7 @@ fn execute_arrow_code(code: &str) -> RunResult {
 
     let timeout = Duration::from_secs(5);
     let start_wait = Instant::now();
-    let mut status = None;
+    let mut status;
 
     loop {
         match child.try_wait() {
@@ -358,7 +358,7 @@ fn json_escape(s: &str) -> String {
             '\n' => escaped.push_str("\\n"),
             '\r' => escaped.push_str("\\r"),
             '\t' => escaped.push_str("\\t"),
-            '\tab' | '\t' => escaped.push_str("\\t"),
+            '\t' => escaped.push_str("\\t"),
             other => escaped.push(other),
         }
     }

@@ -1,4 +1,4 @@
-[![CI](https://github.comefaz126084-dev/ArrowLang/actions/workflows/ci.yml/badge.svg)](https://github.comefaz126084-dev/ArrowLang/actions/workflows/ci.yml) [![License: Apache-2.0](https://shields.io)](https://github.comefaz126084-dev/ArrowLang/blob/main/LICENSE) [![Live Docs](https://shields.io)](https://github.io)
+[![CI](https://github.comefaz126084-dev/ArrowLang/actions/workflows/ci.yml/badge.svg)](https://github.comefaz126084-dev/ArrowLang/actions/workflows/ci.yml) [![License: Apache-2.0](https://shields.io)](https://github.comefaz126084-dev/ArrowLang/blob/main/LICENSE) [![Live Docs](https://shields.io)](https://efaz126084-dev.github.io/ArrowLang/)
 
 # ArrowLang
 
@@ -19,7 +19,7 @@ func main() {
 
 * **Why use it?** Get C-level speed without manual `malloc`/`free` or Rust lifetime complexity via lexical `region { ... }` arenas, native `@autodiff`, compile-time `@contract` checks, and multi-target output (Native CPU, `@gpu`, WebAssembly, and Verilog RTL).
 * **Official Native Packages (`packages/`):** `arrow_math`, `arrow_ai` (1.58-bit ternary), `arrow_game` (zero-GC physics), `arrow_chip` (Verilog logic), and `arrow_custom` (simulations & systems).
-* **Try Live in Browser:** [Interactive Book & Playground](https://github.io)
+* **Try Live in Browser:** [Interactive Book & Playground](https://efaz126084-dev.github.io/ArrowLang/)
 
 ## Build
 

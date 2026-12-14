@@ -4,7 +4,7 @@
 
   document.addEventListener("click", (e) => {
     if (e.target.closest("#btn-download-cli")) {
-      const repo = "https://github" + ".com/efaz125084-dev/ArrowLang.git";
+      const repo = "https://github" + ".com/efaz126084-dev/ArrowLang.git";
       const ps1 = "# ArrowLang CLI Installer (Run in PowerShell: powershell -ExecutionPolicy Bypass -File .\\install-arrowlang.ps1)\nWrite-Host 'Cloning ArrowLang...'\ngit clone " + repo + "\nSet-Location ArrowLang\ncargo build --release --bin arrow\nWrite-Host 'Done! Run: .\\target\\release\\arrow.exe run hello.arw'\n";
       const blob = new Blob([ps1], { type: "text/plain;charset=utf-8" });
       const a = document.createElement("a");

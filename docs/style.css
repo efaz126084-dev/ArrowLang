@@ -231,3 +231,39 @@ pre, pre code, #code-editor, .code-textarea {
   color: #f0f6fc !important;
   border: 1px solid #30363d !important;
 }
+
+
+/* === Zero-Glitch Light & Dark Theme Lock === */
+html[data-theme="dark"], :root {
+  --bg: #0d1117 !important;
+  --surface: #161b22 !important;
+  --surface-2: #21262d !important;
+  --border: #30363d !important;
+  --text: #f0f6fc !important;
+  --muted: #8b949e !important;
+}
+html[data-theme="light"] {
+  --bg: #ffffff !important;
+  --surface: #f8fafc !important;
+  --surface-2: #e2e8f0 !important;
+  --border: #cbd5e1 !important;
+  --text: #0f172a !important;
+  --muted: #475569 !important;
+}
+html[data-theme="light"] .btn.secondary,
+html[data-theme="light"] select,
+html[data-theme="light"] input,
+html[data-theme="light"] .install-box {
+  background-color: #f1f5f9 !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+}
+html[data-theme="light"] .install-box code {
+  color: #0f172a !important;
+  background: transparent !important;
+  border: none !important;
+}
+#console-output, .console-body, .terminal-output {
+  background-color: #0d1117 !important;
+  color: #3fb950 !important;
+}

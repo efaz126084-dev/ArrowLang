@@ -1,0 +1,121 @@
+(function () {
+  let mission = null;
+  function getDone() { try { return new Set(JSON.parse(localStorage.getItem("arrow_mastered_chapters") || "[]")); } catch (_) { return new Set(); } }
+  function markDone(n) { const s = getDone(); s.add(n); localStorage.setItem("arrow_mastered_chapters", JSON.stringify([...s])); }
+
+  function rollChallenge(ch) {
+    const n = ch.num, t = ch.title.split(": ")[1] || ch.title;
+    const a = Math.floor(Math.random() * 7) + 3, b = Math.floor(Math.random() * 5) + 2;
+    return [
+      {
+        title: `Build & Fix: ${t} Formula`,
+        task: `Fix \`compute_${n}\` to calculate \`x * ${a} + ${b}\` for \`x = 10\` and print: Result ${n}: ${10 * a + b}`,
+        starter: `func compute_${n}(x: i64) -> i64 {\n    // BUG: Currently adds instead of multiplying by ${a} and adding ${b}\n    return x + ${a};\n}\nfunc main() {\n    let ans = 10 |> compute_${n}();\n    println!("Result ${n}: {ans}");\n}`,
+        solution: `func compute_${n}(x: i64) -> i64 {\n    return x * ${a} + ${b};\n}\nfunc main() {\n    let ans = 10 |> compute_${n}();\n    println!("Result ${n}: {ans}");\n}`,
+        hint: `Line 3 inside \`compute_${n}\`: replace \`return x + ${a};\` with \`return x * ${a} + ${b};\`.`,
+        expected: `Result ${n}: ${10 * a + b}`
+      },
+      {
+        title: `Bug Hunt: Immutability & Loop (${t})`,
+        task: `Fix 2 bugs: (1) make \`total\` mutable (\`let mut\`), and (2) loop while \`i <= ${b + 2}\` to print: Total ${n}: ${(b + 2) * (b + 3) / 2}`,
+        starter: `func main() {\n    let total = 0;\n    let mut i = 1;\n    while i <= 2 {\n        total = total + i;\n        i = i + 1;\n    }\n    println!("Total ${n}: {total}");\n}`,
+        solution: `func main() {\n    let mut total = 0;\n    let mut i = 1;\n    while i <= ${b + 2} {\n        total = total + i;\n        i = i + 1;\n    }\n    println!("Total ${n}: {total}");\n}`,
+        hint: `Change line 2 to \`let mut total = 0;\` and line 4 to \`while i <= ${b + 2}\`.`,
+        expected: `Total ${n}: ${(b + 2) * (b + 3) / 2}`
+      },
+      {
+        title: `Capstone Prototype: AI Neuron / Chip ALU`,
+        task: `Compute \`(input * weight) + bias\` for input=${a}, weight=${b}, bias=5 to print: Output ${n}: ${a * b + 5}`,
+        starter: `func node_${n}(input: i64, weight: i64, bias: i64) -> i64 {\n    return input + weight + bias;\n}\nfunc main() {\n    println!("Output ${n}: {}", node_${n}(${a}, ${b}, 5));\n}`,
+        solution: `func node_${n}(input: i64, weight: i64, bias: i64) -> i64 {\n    return input * weight + bias;\n}\nfunc main() {\n    println!("Output ${n}: {}", node_${n}(${a}, ${b}, 5));\n}`,
+        hint: `In \`node_${n}\`, change \`input + weight + bias\` to \`input * weight + bias\`.`,
+        expected: `Output ${n}: ${a * b + 5}`
+      }
+    ][Math.floor(Math.random() * 3)];
+  }
+
+  function diagnose(code, m) {
+    const notes = [];
+    if (!code.includes("func main")) notes.push("? Missing `func main()` entry point.");
+    const imm = code.match(/let\s+([a-zA-Z_]\w*)\s*=/);
+    if (imm && !code.includes("let mut " + imm[1])) notes.push(`? Check mutability: use \`let mut ${imm[1]}\` if updated.`);
+    const bad = code.split("\n").findIndex(l => { const t = l.trim(); return t && !t.startsWith("//") && !t.endsWith("{") && !t.endsWith("}") && !t.endsWith(";") && !t.startsWith("@"); });
+    if (bad !== -1) notes.push(`? Line ${bad + 1} is missing a semicolon \`;\`.`);
+    notes.push(`? Specific Fix: ${m.hint}`);
+    return notes.join("\n");
+  }
+
+  function mountBar() {
+    const out = document.querySelector("#console-output, .console-body");
+    if (!out || document.getElementById("ch-helper-bar")) return;
+    const bar = document.createElement("div");
+    bar.id = "ch-helper-bar";
+    bar.style.cssText = "display:none; padding:10px 14px; background:#161b22; border-bottom:1px solid #30363d; gap:10px; align-items:center; flex-wrap:wrap;";
+    bar.innerHTML = `<strong id="ch-lbl" style="color:#60a5fa;font-size:13px;">Challenge</strong><button type="button" class="btn secondary" id="btn-hint" style="padding:4px 10px;font-size:12px;">Show Hint (Where to Fix)</button><button type="button" class="btn primary" id="btn-sol" style="padding:4px 10px;font-size:12px;">Show Solution</button>`;
+    out.parentElement.insertBefore(bar, out);
+    bar.querySelector("#btn-hint").onclick = () => { if (mission) out.textContent = `[HINT - WHERE TO FIX]\n${mission.hint}\n\nTarget Output: "${mission.expected}"`; };
+    bar.querySelector("#btn-sol").onclick = () => {
+      if (!mission) return;
+      const ed = document.querySelector("#code-editor, .code-textarea");
+      if (ed) { ed.value = mission.solution; ed.dispatchEvent(new Event("input")); }
+      out.textContent = `[SOLUTION LOADED]\nReview the fixed lines above, then click 'Run Code' to verify!`;
+    };
+  }
+
+  new MutationObserver(() => {
+    const el = document.getElementById("book-content");
+    if (!el) return;
+    const h3 = el.querySelector("h3");
+    if (!h3) return;
+    const title = h3.textContent.trim();
+    if (el.dataset.chDone === title) return;
+    const ch = (window.BOOK_CHAPTERS || []).find(c => c.title === title);
+    if (!ch) return;
+    el.dataset.chDone = title;
+
+    let cur = rollChallenge(ch);
+    const mastered = getDone().has(ch.num);
+    const box = document.createElement("div");
+    box.style.cssText = "margin-top:24px; padding:18px; border:1px solid #3b82f6; border-radius:10px; background:#161b22;";
+
+    function draw() {
+      box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;"><strong style="color:#60a5fa;font-size:16px;">Interactive Challenge: ${cur.title}</strong><span style="padding:3px 10px;border-radius:99px;font-size:12px;background:${mastered ? 'rgba(34,197,94,0.2)' : 'rgba(59,130,246,0.2)'};color:${mastered ? '#4ade80' : '#93c5fd'};">${mastered ? 'Mastered' : 'Practice Ready'}</span></div><p style="margin:0 0 10px 0;">${cur.task}</p><p style="margin:0 0 14px 0;font-size:13px;color:#8b949e;">Target Output: <code class="notranslate" translate="no">${cur.expected}</code></p><div style="display:flex;gap:10px;flex-wrap:wrap;"><button type="button" class="btn primary" id="btn-go-ch">Open Challenge in Playground ?</button><button type="button" class="btn secondary" id="btn-new-ch">New Random Challenge</button></div>`;
+      box.querySelector("#btn-new-ch").onclick = () => { cur = rollChallenge(ch); draw(); };
+      box.querySelector("#btn-go-ch").onclick = () => {
+        mission = { num: ch.num, ...cur };
+        mountBar();
+        const bar = document.getElementById("ch-helper-bar");
+        if (bar) { bar.style.display = "flex"; bar.querySelector("#ch-lbl").textContent = `Active: Print "${cur.expected}"`; }
+        const ed = document.querySelector("#code-editor, .code-textarea");
+        if (ed) { ed.value = cur.starter; ed.dispatchEvent(new Event("input")); }
+        const tab = document.querySelector("[data-tab='playground']");
+        if (tab) tab.click();
+        const out = document.querySelector("#console-output, .console-body");
+        if (out) out.textContent = `[CHALLENGE READY]\nTask: ${cur.task}\n\nEdit the code above and click 'Run Code'. Stuck? Click 'Show Hint' or 'Show Solution'!`;
+      };
+    }
+    draw();
+    el.appendChild(box);
+  }).observe(document.body, { childList: true, subtree: true });
+
+  window.addEventListener("load", () => {
+    const out = document.querySelector("#console-output, .console-body");
+    const ed = document.querySelector("#code-editor, .code-textarea");
+    if (!out) return;
+    let lock = false;
+    new MutationObserver(() => {
+      if (lock || !mission) return;
+      const txt = (out.textContent || "").trim();
+      if (!txt || txt.startsWith("[CHALLENGE") || txt.startsWith("[HINT") || txt.startsWith("[SOLUTION") || txt.startsWith("Your Output:")) return;
+      lock = true;
+      if (txt.includes(mission.expected)) {
+        markDone(mission.num);
+        out.textContent = `${txt}\n\n====================================\n[CHALLENGE PASSED!] Exact match: "${mission.expected}"\nChapter ${mission.num} is now marked as Mastered!`;
+        mission = null;
+      } else {
+        out.textContent = `Your Output:\n${txt}\n\n====================================\n[NOT PASSED YET ? KEEP GOING!]\nExpected Output: "${mission.expected}"\n\nWhere to Fix:\n${diagnose(ed ? ed.value : "", mission)}`;
+      }
+      setTimeout(() => { lock = false; }, 50);
+    }).observe(out, { childList: true, characterData: true, subtree: true });
+  });
+})();

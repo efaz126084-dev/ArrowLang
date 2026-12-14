@@ -249,3 +249,52 @@ html[data-theme="dark"] .breakdown-panel {
 
 
 /* === Complete Light & Dark Theme Surface Override === */
+
+
+/* === Fix Book Code Box Alignment, Button Overlap & Quiz Card Spacing === */
+.example-unit {
+  display: block;
+  width: 100%;
+  margin: 0 0 28px 0 !important;
+  padding: 18px !important;
+  background: var(--surface, #161b22);
+  border: 1px solid var(--border, #30363d) !important;
+  border-radius: 10px;
+}
+.example-unit pre {
+  position: relative !important;
+  display: block !important;
+  width: 100% !important;
+  margin: 10px 0 14px 0 !important;
+  padding: 46px 16px 16px 16px !important;
+  overflow-x: auto !important;
+  text-align: left !important;
+  line-height: 1.55 !important;
+}
+.example-unit .code-actions {
+  position: absolute !important;
+  top: 10px !important;
+  right: 12px !important;
+  display: flex !important;
+  gap: 8px !important;
+  z-index: 2;
+}
+.explanation-box {
+  display: block !important;
+  width: 100% !important;
+  margin: 12px 0 0 0 !important;
+  padding: 14px 16px !important;
+  text-align: left !important;
+  border-left: 3px solid var(--accent, #3b82f6) !important;
+  border-radius: 6px;
+}
+.explanation-box p {
+  margin: 8px 0 0 0 !important;
+  padding: 0 !important;
+  text-align: left !important;
+}
+#byok-quiz-host .quiz-card {
+  display: block !important;
+  width: 100% !important;
+  text-align: left !important;
+}

@@ -80,6 +80,11 @@ impl NativeArgs {
 
 #[derive(Subcommand)]
 enum Command {
+    /// Start the interactive local web playground
+    Playground {
+        #[arg(long, default_value_t = 8080)]
+        port: u16,
+    },
     Check {
         file: PathBuf,
     },

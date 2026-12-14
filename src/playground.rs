@@ -358,7 +358,6 @@ fn json_escape(s: &str) -> String {
             '\n' => escaped.push_str("\\n"),
             '\r' => escaped.push_str("\\r"),
             '\t' => escaped.push_str("\\t"),
-            '\t' => escaped.push_str("\\t"),
             other => escaped.push(other),
         }
     }

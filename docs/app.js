@@ -725,7 +725,8 @@ window.downloadCode = function(encodedCode, filename = 'code.arw') {
 
 
 (function fixLiveEditorExecution() {
-  function runLiveCodeNow(e) {
+  function runLiveCodeNow(e) { if (e) { e.preventDefault(); e.stopImmediatePropagation(); } runArrowCode(); return;
+
     const btn = e.target.closest("#btn-run, #run-btn, [data-action='run']");
     if (!btn) return;
     const ed = document.querySelector("#code-editor, .code-textarea, #view-playground textarea");

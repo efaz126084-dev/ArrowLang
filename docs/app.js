@@ -41,7 +41,6 @@ function initGlobalDelegation() {
         if (!target) return;
 
         if (target.dataset.tab) {
-            e.preventDefault();
             switchTab(target.dataset.tab, true);
         } else if (target.dataset.action === 'switch-tab' && target.dataset.tab) {
             switchTab(target.dataset.tab, true);
@@ -69,8 +68,7 @@ function initTheme() {
     }
 }
 
-function switchTab(tab, updateHash = false) {
-    if (!tab) return;
+function switchTab(tab, updateHash = true) {
     document.querySelectorAll('.tab-btn').forEach(b => {
         if (b.dataset.tab === tab) b.classList.add('active');
         else b.classList.remove('active');
@@ -78,8 +76,8 @@ function switchTab(tab, updateHash = false) {
     document.querySelectorAll('.pane').forEach(p => p.classList.remove('active-mobile-pane'));
     const pane = document.getElementById(`pane-${tab}`);
     if (pane) pane.classList.add('active-mobile-pane');
-    if (updateHash && history.replaceState) {
-        history.replaceState(null, '', `#tab=${tab}`);
+    if (updateHash) {
+        window.location.hash = `#tab=${tab}`;
     }
 }
 
@@ -836,46 +834,13 @@ window.downloadCode = function(encodedCode, filename = 'code.arw') {
   obs.observe(document.body, { childList: true, subtree: true });
 })();
 
-(function hideChallengeOnChapter1Only() {
-  function update() {
+(function cleanCh1ChallengeHide() {
+  setInterval(() => {
     const isCh1 = document.body.innerText.includes("Chapter 1 of 21");
     document.querySelectorAll("div, section, aside").forEach(el => {
       if (el.children.length <= 4 && el.textContent && el.textContent.includes("Hands-On Challenge:")) {
         el.style.display = isCh1 ? "none" : "";
       }
     });
-  }
-  setInterval(update, 300);
-})();
-
-
-// Authoritative, bounce-proof tab switcher (Overview / The Book / Playground)
-(function enforceRockSolidTabs() {
-  let currentTab = 'overview';
-  window.switchTab = function(tab) {
-    if (!tab) return;
-    currentTab = tab;
-    document.querySelectorAll('.tab-btn').forEach(b => {
-      b.classList.toggle('active', b.dataset.tab === tab);
-    });
-    document.querySelectorAll('.pane').forEach(p => {
-      const match = p.id === `pane-${tab}`;
-      p.classList.toggle('active-mobile-pane', match);
-    });
-    if (window.history && history.replaceState) {
-      history.replaceState(null, '', window.location.pathname + window.location.search);
-    }
-  };
-
-  document.addEventListener('click', (e) => {
-    const btn = e.target.closest('[data-tab]');
-    if (!btn) return;
-    e.preventDefault();
-    e.stopImmediatePropagation();
-    window.switchTab(btn.dataset.tab);
-  }, true);
-
-  window.addEventListener('DOMContentLoaded', () => {
-    window.switchTab(currentTab);
-  });
+  }, 400);
 })();

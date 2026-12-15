@@ -832,73 +832,14 @@ window.downloadCode = function(encodedCode, filename = 'code.arw') {
   obs.observe(document.body, { childList: true, subtree: true });
 })();
 
-
-
-
-(function forceInitialBookRender() {
-  function renderCh1Now() {
-    const allEls = document.querySelectorAll("#chapter-list *, nav *, aside *, button, a, li");
-    for (const el of allEls) {
-      if (el.children.length === 0 && /^\s*Ch\s*1[:\s]/i.test(el.textContent || "")) {
-        const clickable = el.closest("button, a, li") || el;
-        clickable.click();
-        break;
-      }
-    }
-  }
-  window.addEventListener("load", () => setTimeout(renderCh1Now, 60));
-  document.addEventListener("click", (e) => {
-    const tab = e.target.closest("[data-tab='book'], #tab-book, a[href='#book'], button");
-    if (tab && /the book/i.test(tab.textContent || "")) {
-      setTimeout(renderCh1Now, 30);
-    }
-  });
-})();
-
-
-// Ensure Chapter 1 (index 0) renders dynamically with its Hands-On Challenge on initial page load
-document.addEventListener("DOMContentLoaded", () => {
-    if (typeof renderChapter === "function") { renderChapter(0); }
-    else if (typeof selectChapter === "function") { selectChapter(0); }
-    else if (typeof loadChapter === "function") { loadChapter(0); }
-});
-
-
-window.addEventListener("load", () => {
-    setTimeout(() => {
-        const btns = document.querySelectorAll(".chapter-btn, .toc-item, [data-chapter], button");
-        for (const b of btns) {
-            if (b.textContent && b.textContent.includes("Ch 1:")) {
-                b.click();
-                break;
-            }
-        }
-    }, 50);
-});
-
-
-window.addEventListener("load", () => {
-    setTimeout(() => {
-        if (typeof renderCh1Now === "function") { renderCh1Now(); }
-    }, 80);
-});
-
-
-(function hideChallengeOnChapter1() {
-  function syncCh1ChallengeVisibility() {
-    const pager = document.body.innerText.includes("Chapter 1 of 21");
-    const activeCh1 = Array.from(document.querySelectorAll("button, a, li")).some(
-      el => el.classList.contains("active") && /^\s*Ch\s*1[:\s]/i.test(el.textContent || "")
-    );
-    const isCh1 = pager || activeCh1;
-    document.querySelectorAll("div, section, aside").forEach(box => {
-      if (box.textContent && box.textContent.includes("Hands-On Challenge:") && box.children.length <= 4) {
-        box.style.display = isCh1 ? "none" : "";
+(function hideChallengeOnChapter1Only() {
+  function update() {
+    const isCh1 = document.body.innerText.includes("Chapter 1 of 21");
+    document.querySelectorAll("div, section, aside").forEach(el => {
+      if (el.children.length <= 4 && el.textContent && el.textContent.includes("Hands-On Challenge:")) {
+        el.style.display = isCh1 ? "none" : "";
       }
     });
   }
-  const obs = new MutationObserver(syncCh1ChallengeVisibility);
-  obs.observe(document.body, { childList: true, subtree: true });
-  window.addEventListener("load", syncCh1ChallengeVisibility);
-  setInterval(syncCh1ChallengeVisibility, 300);
+  setInterval(update, 300);
 })();

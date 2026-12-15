@@ -85,7 +85,9 @@ function switchTab(tab, updateHash = false) {
 
 function initTabs() {
     document.querySelectorAll('.tab-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
+        btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
             switchTab(btn.dataset.tab, true);
         });
     });

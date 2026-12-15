@@ -33,3 +33,17 @@ fn core_rejects_type_mismatch_and_immutable_mutation_cleanly() {
 
     let _ = fs::remove_dir_all(&base);
 }
+
+
+#[test]
+fn frontier_safety_verifier_enforces_region_and_linear_invariants() {
+    use arrowlang::ownership::frontier_safety::FrontierSafetyVerifier;
+    let mut verifier = FrontierSafetyVerifier::new();
+    verifier.bind_in_current_region("global_ref", false);
+    verifier.enter_region();
+    verifier.bind_in_current_region("local_arena_ptr", true);
+    assert!(verifier.check_region_assignment("global_ref", "local_arena_ptr").is_err());
+    assert!(verifier.consume_linear("local_arena_ptr").is_ok());
+    assert!(verifier.verify_all_linear_consumed().is_empty());
+    verifier.exit_region();
+}

@@ -246,7 +246,7 @@ fn execute_arrow_code(code: &str) -> RunResult {
         return RunResult {
             success: false,
             stdout: String::new(),
-            stderr: format!("Failed to write temp file: {e}"),
+            stderr: "Execution timed out or failed".to_string(),
             exit_code: 1,
             execution_time_ms: start.elapsed().as_millis(),
         };
@@ -324,7 +324,7 @@ fn execute_arrow_code(code: &str) -> RunResult {
     let Some(s) = status else { return RunResult {
             success: false,
             stdout: String::new(),
-            stderr: format!("Failed to write temp file: {e}"),
+            stderr: "Execution timed out or failed".to_string(),
             exit_code: 1,
             execution_time_ms: start.elapsed().as_millis(),
         }; };

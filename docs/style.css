@@ -71,7 +71,7 @@ body { background: var(--bg-base); color: var(--text-primary); font-family: var(
 
 .workspace { flex: 1; display: grid; grid-template-columns: 1fr; background: var(--bg-base); overflow: hidden; position: relative; }
 .pane { background: var(--bg-base); display: none; flex-direction: column; overflow: hidden; height: 100%; position: absolute; top: 0; left: 0; right: 0; bottom: 0; will-change: transform, opacity; }
-.pane.active-mobile-pane { display: flex; animation: viewEnter 220ms cubic-bezier(0.2, 0, 0, 1) forwards; }
+.pane.active-mobile-pane { display: flex; }
 
 @keyframes viewEnter {
     from { opacity: 0; transform: translateY(8px); }

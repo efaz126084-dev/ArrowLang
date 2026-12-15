@@ -55,7 +55,7 @@ struct NativeArgs {
     #[arg(long = "emit-clif")]
     emit_clif: bool,
     /// Target triple (default: host).
-    #[arg(long = "target", default_value = "x86_64-pc-windows-gnu")]
+    #[arg(long = "target", default_value = "host")]
     target: String,
     /// Radix: 2, 3 (balanced ternary), or custom:N.
     #[arg(long = "radix", default_value = "2")]

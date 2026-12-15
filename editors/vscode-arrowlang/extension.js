@@ -1,5 +1,4 @@
 const vscode = require('vscode');
-const cp = require('child_process');
 
 function activate(context) {
   const diagCol = vscode.languages.createDiagnosticCollection('arrowlang');
@@ -28,10 +27,14 @@ function activate(context) {
     provideHover(doc, pos) {
       const word = doc.getText(doc.getWordRangeAtPosition(pos));
       const docs = {
-        region: "**Lexical Memory Region**: O(1) bump-pointer arena reclaimed deterministically at block exit with zero GC pauses.",
-        func: "**Function Declaration**: Compiled natively by the unified Arrow Engine (Cranelift + 64-Trit SWAR SIMD).",
-        swar_dot: "**64-Trit SWAR Dot Product**: Computes 64 balanced ternary weights in 3 CPU cycles using hardware POPCNT.",
-        tmac_lut4: "**T-MAC 81-Entry LUT GEMM**: Multiplier-free 1.58-bit ternary neural inference kernel."
+        func: "**func name(args) -> ReturnType**\n\nDefines a statically typed ArrowLang function compiled natively by the unified Arrow Engine.",
+        region: "**region arena_name { ... }**\n\nLexical Memory Region: O(1) bump-pointer arena reclaimed deterministically at block exit with zero GC pauses.",
+        let: "**let name = value;**\n\nDeclares an immutable variable (locked by default for memory safety). Use `let mut` to allow updates.",
+        mut: "**mut**\n\nMarks a variable binding as mutable so its value can be updated inside loops or blocks.",
+        while: "**while condition { ... }**\n\nRepeats the loop body while the condition evaluates to `true`.",
+        if: "**if condition { ... } else { ... }**\n\nConditional branch evaluated natively with zero overhead.",
+        swar_dot: "**swar_dot(a, b) -> i32**\n\n64-Trit SWAR Dot Product: Computes 64 balanced ternary weights in 3 CPU cycles using hardware POPCNT.",
+        tmac_lut4: "**tmac_lut4**\n\nT-MAC 81-Entry LUT GEMM: Multiplier-free 1.58-bit ternary neural inference kernel."
       };
       if (docs[word]) return new vscode.Hover(new vscode.MarkdownString(docs[word]));
     }

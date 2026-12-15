@@ -936,7 +936,7 @@ pub mod frontier_safety {
         pub fn verify_all_linear_consumed(&self) -> Vec<SafetyViolation> {
             self.linear_obligations
                 .iter()
-                .filter(|(_, &pending)| pending)
+                .filter(|(_, pending)| **pending)
                 .map(|(name, _)| SafetyViolation {
                     code: "E0704",
                     message: format!("unconsumed linear resource '{}' leaked at scope exit", name),

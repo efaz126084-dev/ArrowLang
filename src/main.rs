@@ -357,9 +357,9 @@ fn main() -> ExitCode {
 fn run(cli: Cli) -> Result<(), Box<dyn std::error::Error>> {
     match cli.command {
         Command::Check { file: raw } => {
-            if let Ok(s_txt) = std::fs::read_to_string(&file) { enforce_immutability_and_safety(&s_txt)?; }
             let file = resolve_input(&raw)?;
             let source = read_source(&file)?;
+            if let Err(e) = enforce_immutability_and_safety(&source) { return Err(e.into()); }
             let parsed = parser::parse(&source);
             render_parse_errors(&file, &source, &parsed.errors)?;
             if !parsed.errors.is_empty() {
@@ -378,6 +378,7 @@ fn run(cli: Cli) -> Result<(), Box<dyn std::error::Error>> {
         Command::Fix { file: raw } => {
             let file = resolve_input(&raw)?;
             let source = read_source(&file)?;
+            if let Err(e) = enforce_immutability_and_safety(&source) { return Err(e.into()); }
             let parsed = parser::parse(&source);
             render_parse_errors(&file, &source, &parsed.errors)?;
             if !parsed.errors.is_empty() {

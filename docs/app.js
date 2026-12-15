@@ -861,7 +861,6 @@ window.downloadCode = function(encodedCode, filename = 'code.arw') {
     document.querySelectorAll('.pane').forEach(p => {
       const match = p.id === `pane-${tab}`;
       p.classList.toggle('active-mobile-pane', match);
-      p.style.display = match ? 'block' : 'none';
     });
     if (window.history && history.replaceState) {
       history.replaceState(null, '', window.location.pathname + window.location.search);

@@ -321,7 +321,7 @@ fn execute_arrow_code(code: &str) -> RunResult {
         let _ = err.read_to_string(&mut stderr_buf);
     }
 
-    let s = status.unwrap();
+    let Ok(s) = status else { return (false, "execution failed".to_string()); };
     let success = s.success();
     let exit_code = s.code().unwrap_or(if success { 0 } else { 1 });
 

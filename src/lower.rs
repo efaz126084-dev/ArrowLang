@@ -1516,7 +1516,7 @@ fn lower_function_full(
         }
     }
     if ret_enum.is_some() {
-        if let Some(info) = l.enums.get(ret_enum.as_deref().unwrap()).cloned() {
+        if let Some(info) = ret_enum.as_deref().and_then(|n| l.enums.get(n)).cloned() {
             let mut rtys: Vec<Ty> = Vec::new();
             for k in 0..info.max_payload() {
                 let pty = if info.slot_conflicts(k) {

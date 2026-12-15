@@ -647,7 +647,7 @@ pub fn compile_c_to_obj(
     } else {
         ".o"
     };
-    let stem = c_path.file_stem().unwrap().to_string_lossy();
+    let stem = c_path.file_stem().unwrap_or_default().to_string_lossy();
     let obj_path = out_dir.join(format!("{}{}", stem, ext));
     let opt_flag = match opt.as_u8() {
         0 => "-O0".to_string(),
@@ -826,7 +826,7 @@ pub fn compile_freestanding(
     } else {
         ".o"
     };
-    let stem = c_path.file_stem().unwrap().to_string_lossy();
+    let stem = c_path.file_stem().unwrap_or_default().to_string_lossy();
     let obj_path = out_dir.join(format!("{}{}", stem, ext));
     let opt_flag = match opt.as_u8() {
         0 => "-O0",

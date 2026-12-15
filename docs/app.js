@@ -873,3 +873,10 @@ window.addEventListener("load", () => {
         }
     }, 50);
 });
+
+
+window.addEventListener("load", () => {
+    setTimeout(() => {
+        if (typeof renderCh1Now === "function") { renderCh1Now(); }
+    }, 80);
+});

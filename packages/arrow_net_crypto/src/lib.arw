@@ -1,0 +1,13 @@
+// Official ArrowLang Network & Cryptography Library
+func is_valid_port(port: i64) -> bool {
+    return port > 0 && port <= 65535;
+}
+
+func fnv1a_hash64(seed: i64, byte_val: i64) -> i64 {
+    let prime = 1099511628211;
+    return (seed * prime) + byte_val;
+}
+
+func http_status_class(code: i64) -> i64 {
+    return code / 100;
+}

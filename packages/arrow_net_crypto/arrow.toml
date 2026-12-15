@@ -1,0 +1,4 @@
+[package]
+name = "arrow_net_crypto"
+version = "1.0.0"
+description = "Official TCP/HTTP Networking & Cryptographic Hashing Primitives"

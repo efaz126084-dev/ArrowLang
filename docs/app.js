@@ -83,9 +83,7 @@ function switchTab(tab, updateHash = true) {
 
 function initTabs() {
     document.querySelectorAll('.tab-btn').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-            e.preventDefault();
-            e.stopPropagation();
+        btn.addEventListener('click', () => {
             switchTab(btn.dataset.tab, true);
         });
     });
@@ -834,13 +832,23 @@ window.downloadCode = function(encodedCode, filename = 'code.arw') {
   obs.observe(document.body, { childList: true, subtree: true });
 })();
 
-(function cleanCh1ChallengeHide() {
-  setInterval(() => {
-    const isCh1 = document.body.innerText.includes("Chapter 1 of 21");
-    document.querySelectorAll("div, section, aside").forEach(el => {
-      if (el.children.length <= 4 && el.textContent && el.textContent.includes("Hands-On Challenge:")) {
-        el.style.display = isCh1 ? "none" : "";
-      }
-    });
-  }, 400);
+
+
+
+(function forceInitialBookRender() {
+  function renderCh1Now() {
+    if (typeof loadChapter === "function") {
+      loadChapter(0);
+    } else {
+      const firstItem = document.querySelector("#chapter-list li, .chapter-item");
+      if (firstItem) firstItem.click();
+    }
+  }
+  window.addEventListener("load", () => setTimeout(renderCh1Now, 60));
+  document.addEventListener("click", (e) => {
+    const tab = e.target.closest("[data-tab='book'], #tab-book, a[href='#book'], button");
+    if (tab && /the book/i.test(tab.textContent || "")) {
+      setTimeout(renderCh1Now, 30);
+    }
+  });
 })();

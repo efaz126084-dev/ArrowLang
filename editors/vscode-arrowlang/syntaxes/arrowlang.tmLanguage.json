@@ -1,0 +1,30 @@
+{
+  "scopeName": "source.arrowlang",
+  "patterns": [
+    {
+      "name": "comment.line.double-slash.arrowlang",
+      "match": "//.*$"
+    },
+    {
+      "name": "string.quoted.double.arrowlang",
+      "begin": "\"",
+      "end": "\""
+    },
+    {
+      "name": "keyword.control.arrowlang",
+      "match": "\\b(func|let|mut|if|else|while|for|in|return|region|struct|enum|import|export)\\b"
+    },
+    {
+      "name": "storage.type.arrowlang",
+      "match": "\\b(i64|i32|u64|u32|u8|f64|f32|bool|str|trit|utrit|tryte|tvec|Result)\\b"
+    },
+    {
+      "name": "entity.name.tag.decorator.arrowlang",
+      "match": "@(gpu|autodiff|contract|soa|zk_circuit|cImport)\\b"
+    },
+    {
+      "name": "keyword.operator.pipe.arrowlang",
+      "match": "\\|>|->"
+    }
+  ]
+}

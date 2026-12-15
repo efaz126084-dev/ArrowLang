@@ -1,0 +1,20 @@
+{
+  "Lexical Region Arena": {
+    "prefix": "reg",
+    "body": [
+      "region ${1:arena_name} {",
+      "    $0",
+      "}"
+    ],
+    "description": "Zero-GC O(1) memory region"
+  },
+  "Function": {
+    "prefix": "fn",
+    "body": [
+      "func ${1:name}(${2:x: i64}) -> ${3:i64} {",
+      "    return ${4:x};",
+      "}"
+    ],
+    "description": "ArrowLang function"
+  }
+}

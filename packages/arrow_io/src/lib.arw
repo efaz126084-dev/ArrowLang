@@ -1,0 +1,11 @@
+// Official ArrowLang File I/O, JSON & Result Error Handling Library
+func http_is_ok(status: i64) -> bool {
+    return status >= 200 && status < 300;
+}
+func result_unwrap_or(val: i64, is_err: bool, fallback: i64) -> i64 {
+    if is_err { return fallback; }
+    return val;
+}
+func json_kv_int(key_len: i64, val: i64) -> i64 {
+    return (key_len * 1000) + val;
+}

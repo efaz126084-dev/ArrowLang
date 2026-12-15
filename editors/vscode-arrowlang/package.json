@@ -1,0 +1,48 @@
+{
+  "name": "arrowlang-vscode",
+  "displayName": "ArrowLang Pro (LSP + Unified Arrow Engine)",
+  "description": "Real-time JSON-RPC LSP diagnostics, hover docs, autocomplete, and syntax highlighting for ArrowLang (.arw)",
+  "version": "1.0.0",
+  "publisher": "arrowlang",
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Linters",
+    "Snippets",
+    "Formatters"
+  ],
+  "activationEvents": [
+    "onLanguage:arrowlang"
+  ],
+  "main": "./extension.js",
+  "contributes": {
+    "languages": [
+      {
+        "id": "arrowlang",
+        "aliases": [
+          "ArrowLang",
+          "arrow"
+        ],
+        "extensions": [
+          ".arw"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "arrowlang",
+        "scopeName": "source.arrowlang",
+        "path": "./syntaxes/arrowlang.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "arrowlang",
+        "path": "./snippets/arrowlang.code-snippets"
+      }
+    ]
+  }
+}

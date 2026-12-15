@@ -882,3 +882,23 @@ window.addEventListener("load", () => {
         if (typeof renderCh1Now === "function") { renderCh1Now(); }
     }, 80);
 });
+
+
+(function hideChallengeOnChapter1() {
+  function syncCh1ChallengeVisibility() {
+    const pager = document.body.innerText.includes("Chapter 1 of 21");
+    const activeCh1 = Array.from(document.querySelectorAll("button, a, li")).some(
+      el => el.classList.contains("active") && /^\s*Ch\s*1[:\s]/i.test(el.textContent || "")
+    );
+    const isCh1 = pager || activeCh1;
+    document.querySelectorAll("div, section, aside").forEach(box => {
+      if (box.textContent && box.textContent.includes("Hands-On Challenge:") && box.children.length <= 4) {
+        box.style.display = isCh1 ? "none" : "";
+      }
+    });
+  }
+  const obs = new MutationObserver(syncCh1ChallengeVisibility);
+  obs.observe(document.body, { childList: true, subtree: true });
+  window.addEventListener("load", syncCh1ChallengeVisibility);
+  setInterval(syncCh1ChallengeVisibility, 300);
+})();

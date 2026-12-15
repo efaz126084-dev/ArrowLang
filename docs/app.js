@@ -41,6 +41,7 @@ function initGlobalDelegation() {
         if (!target) return;
 
         if (target.dataset.tab) {
+            e.preventDefault();
             switchTab(target.dataset.tab, true);
         } else if (target.dataset.action === 'switch-tab' && target.dataset.tab) {
             switchTab(target.dataset.tab, true);
@@ -68,7 +69,8 @@ function initTheme() {
     }
 }
 
-function switchTab(tab, updateHash = true) {
+function switchTab(tab, updateHash = false) {
+    if (!tab) return;
     document.querySelectorAll('.tab-btn').forEach(b => {
         if (b.dataset.tab === tab) b.classList.add('active');
         else b.classList.remove('active');
@@ -76,8 +78,8 @@ function switchTab(tab, updateHash = true) {
     document.querySelectorAll('.pane').forEach(p => p.classList.remove('active-mobile-pane'));
     const pane = document.getElementById(`pane-${tab}`);
     if (pane) pane.classList.add('active-mobile-pane');
-    if (updateHash) {
-        window.location.hash = `#tab=${tab}`;
+    if (updateHash && history.replaceState) {
+        history.replaceState(null, '', `#tab=${tab}`);
     }
 }
 

@@ -321,7 +321,13 @@ fn execute_arrow_code(code: &str) -> RunResult {
         let _ = err.read_to_string(&mut stderr_buf);
     }
 
-    let Ok(s) = status else { return (false, "execution failed".to_string()); };
+    let Some(s) = status else { return RunResult {
+            success: false,
+            stdout: String::new(),
+            stderr: format!("Failed to write temp file: {e}"),
+            exit_code: 1,
+            execution_time_ms: start.elapsed().as_millis(),
+        }; };
     let success = s.success();
     let exit_code = s.code().unwrap_or(if success { 0 } else { 1 });
 

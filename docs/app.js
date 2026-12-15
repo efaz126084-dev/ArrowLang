@@ -847,3 +847,36 @@ window.downloadCode = function(encodedCode, filename = 'code.arw') {
   }
   setInterval(update, 300);
 })();
+
+
+// Authoritative, bounce-proof tab switcher (Overview / The Book / Playground)
+(function enforceRockSolidTabs() {
+  let currentTab = 'overview';
+  window.switchTab = function(tab) {
+    if (!tab) return;
+    currentTab = tab;
+    document.querySelectorAll('.tab-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.tab === tab);
+    });
+    document.querySelectorAll('.pane').forEach(p => {
+      const match = p.id === `pane-${tab}`;
+      p.classList.toggle('active-mobile-pane', match);
+      p.style.display = match ? 'block' : 'none';
+    });
+    if (window.history && history.replaceState) {
+      history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+  };
+
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-tab]');
+    if (!btn) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    window.switchTab(btn.dataset.tab);
+  }, true);
+
+  window.addEventListener('DOMContentLoaded', () => {
+    window.switchTab(currentTab);
+  });
+})();

@@ -852,3 +852,11 @@ window.downloadCode = function(encodedCode, filename = 'code.arw') {
     }
   });
 })();
+
+
+// Ensure Chapter 1 (index 0) renders dynamically with its Hands-On Challenge on initial page load
+document.addEventListener("DOMContentLoaded", () => {
+    if (typeof renderChapter === "function") { renderChapter(0); }
+    else if (typeof selectChapter === "function") { selectChapter(0); }
+    else if (typeof loadChapter === "function") { loadChapter(0); }
+});

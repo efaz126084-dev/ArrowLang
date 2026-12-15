@@ -860,3 +860,16 @@ document.addEventListener("DOMContentLoaded", () => {
     else if (typeof selectChapter === "function") { selectChapter(0); }
     else if (typeof loadChapter === "function") { loadChapter(0); }
 });
+
+
+window.addEventListener("load", () => {
+    setTimeout(() => {
+        const btns = document.querySelectorAll(".chapter-btn, .toc-item, [data-chapter], button");
+        for (const b of btns) {
+            if (b.textContent && b.textContent.includes("Ch 1:")) {
+                b.click();
+                break;
+            }
+        }
+    }, 50);
+});

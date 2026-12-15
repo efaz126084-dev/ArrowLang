@@ -837,11 +837,13 @@ window.downloadCode = function(encodedCode, filename = 'code.arw') {
 
 (function forceInitialBookRender() {
   function renderCh1Now() {
-    if (typeof loadChapter === "function") {
-      loadChapter(0);
-    } else {
-      const firstItem = document.querySelector("#chapter-list li, .chapter-item");
-      if (firstItem) firstItem.click();
+    const allEls = document.querySelectorAll("#chapter-list *, nav *, aside *, button, a, li");
+    for (const el of allEls) {
+      if (el.children.length === 0 && /^\s*Ch\s*1[:\s]/i.test(el.textContent || "")) {
+        const clickable = el.closest("button, a, li") || el;
+        clickable.click();
+        break;
+      }
     }
   }
   window.addEventListener("load", () => setTimeout(renderCh1Now, 60));

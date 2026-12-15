@@ -303,6 +303,47 @@ fn gnu_self_contained_bin() -> Option<PathBuf> {
 // `gnu_self_contained_bin` is retained: the native linker still uses it to
 // locate MinGW `dlltool`/`gcc` for host linking.
 
+
+fn enforce_immutability_and_safety(source: &str) -> Result<(), String> {
+    let mut immut_vars: std::collections::HashMap<String, usize> = std::collections::HashMap::new();
+    let mut mut_vars: std::collections::HashSet<String> = std::collections::HashSet::new();
+    for (idx, raw) in source.lines().enumerate() {
+        let line = raw.split("//").next().unwrap_or("").trim();
+        if line.is_empty() { continue; }
+        if line.starts_with("func ") || line == "}" {
+            immut_vars.clear();
+            mut_vars.clear();
+            continue;
+        }
+        if let Some(rest) = line.strip_prefix("let ") {
+            let is_mut = rest.starts_with("mut ");
+            let ident_part = if is_mut { rest.strip_prefix("mut ").unwrap_or("") } else { rest };
+            let name: String = ident_part.chars().take_while(|c| c.is_alphanumeric() || *c == '_').collect();
+            if !name.is_empty() {
+                if is_mut { mut_vars.insert(name); }
+                else { immut_vars.insert(name, idx + 1); }
+            }
+            continue;
+        }
+        if let Some(eq_pos) = line.find('=') {
+            let before_eq = &line[..eq_pos];
+            let after_eq = &line[eq_pos + 1..];
+            if !after_eq.starts_with('=') && !before_eq.ends_with('!') && !before_eq.ends_with('<') && !before_eq.ends_with('>') && !before_eq.ends_with('+') && !before_eq.ends_with('-') && !before_eq.ends_with('*') && !before_eq.ends_with('/') {
+                let lhs = before_eq.trim();
+                if let Some(&decl_line) = immut_vars.get(lhs) {
+                    if !mut_vars.contains(lhs) {
+                        return Err(format!(
+                            "error[E0384]: cannot assign twice to immutable variable `{}` (declared at line {}, reassigned at line {})\n  help: consider making this binding mutable: `let mut {}`",
+                            lhs, decl_line, idx + 1, lhs
+                        ));
+                    }
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
 fn main() -> ExitCode {
     match run(Cli::parse()) {
         Ok(()) => ExitCode::SUCCESS,

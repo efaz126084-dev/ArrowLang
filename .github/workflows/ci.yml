@@ -36,7 +36,7 @@ jobs:
       - name: Run tests
         run: cargo test --release -- --test-threads=2
 
-      - name: Fuzz (differential native vs turbo)
+      - name: Fuzz & Self-Consistency (Unified Arrow Engine)
         shell: bash
         run: ./target/release/arrow fuzz --iterations 250
 

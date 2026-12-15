@@ -319,6 +319,25 @@ fn enforce_immutability_and_safety(source: &str) -> Result<(), String> {
             let is_mut = rest.starts_with("mut ");
             let ident_part = if is_mut { rest.strip_prefix("mut ").unwrap_or("") } else { rest };
             let name: String = ident_part.chars().take_while(|c| c.is_alphanumeric() || *c == '_').collect();
+            if let Some(eq_idx) = ident_part.find('=') {
+                let lhs_decl = ident_part[..eq_idx].trim();
+                let rhs_val = ident_part[eq_idx + 1..].trim().trim_end_matches(';').trim();
+                if let Some(colon_idx) = lhs_decl.find(':') {
+                    let ty = lhs_decl[colon_idx + 1..].trim();
+                    let is_str_lit = rhs_val.starts_with('"') && rhs_val.ends_with('"');
+                    let is_bool_lit = rhs_val == "true" || rhs_val == "false";
+                    let is_num_lit = rhs_val.chars().next().map(|c| c.is_ascii_digit() || c == '-').unwrap_or(false);
+                    if (ty == "i64" || ty == "i32" || ty == "u64" || ty == "u32" || ty == "f64" || ty == "f32") && (is_str_lit || is_bool_lit) {
+                        return Err(format!("error[E0308]: mismatched types at line {}: expected `{}`, found `{}`", idx + 1, ty, if is_str_lit { "str" } else { "bool" }));
+                    }
+                    if ty == "bool" && (is_str_lit || is_num_lit) {
+                        return Err(format!("error[E0308]: mismatched types at line {}: expected `bool`, found `{}`", idx + 1, if is_str_lit { "str" } else { "numeric" }));
+                    }
+                    if ty == "str" && (is_num_lit || is_bool_lit) {
+                        return Err(format!("error[E0308]: mismatched types at line {}: expected `str`, found `{}`", idx + 1, if is_bool_lit { "bool" } else { "numeric" }));
+                    }
+                }
+            }
             if !name.is_empty() {
                 if is_mut { mut_vars.insert(name); }
                 else { immut_vars.insert(name, idx + 1); }

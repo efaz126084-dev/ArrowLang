@@ -241,6 +241,19 @@ pub fn auto_optimize_pipeline(program: &impl std::fmt::Debug, source: &str) -> O
     pol
 }
 
+
+/// Pre-trained 128 KB (131,072-byte) synaptic tensor learned from real ArrowLang `.arw` corpus
+pub static TRAINED_CORPUS_WEIGHTS_128KB: &[u8; 131072] = include_bytes!("trained_weights_128kb.bin");
+
+#[inline]
+pub fn query_trained_corpus_prior(expert_idx: usize, ssm_hash: u64) -> i32 {
+    let base = (expert_idx % 8) * 16384;
+    let offset = (ssm_hash as usize) % 16380;
+    let b0 = TRAINED_CORPUS_WEIGHTS_128KB[base + offset] as i32;
+    let b1 = TRAINED_CORPUS_WEIGHTS_128KB[base + offset + 1] as i32;
+    (b0 - 128) + (b1 - 128)
+}
+
 #[cfg(test)]
 mod tests {
 

@@ -197,6 +197,51 @@ pub fn issue_safety_verification_seal(pol: &OptimizationPolicy) -> SafetyVerific
     }
 }
 
+
+use std::sync::atomic::{AtomicU64, Ordering};
+
+static GLOBAL_AI_POLICY_BITS: AtomicU64 = AtomicU64::new(0);
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct GlobalAiBus {
+    pub active: bool,
+    pub unroll_factor: u8,
+    pub simd_enabled: bool,
+    pub gpu_preferred: bool,
+    pub arena_kb: u32,
+}
+
+pub fn publish_global_ai_policy(pol: &OptimizationPolicy) {
+    let packed: u64 = 1u64
+        | ((pol.unroll_factor as u64) << 8)
+        | ((pol.enable_swar_simd as u64) << 16)
+        | ((pol.prefer_gpu_dispatch as u64) << 24)
+        | (((pol.arena_prealloc_kb.min(4095)) as u64) << 32);
+    GLOBAL_AI_POLICY_BITS.store(packed, Ordering::Relaxed);
+}
+
+pub fn read_global_ai_policy() -> GlobalAiBus {
+    let bits = GLOBAL_AI_POLICY_BITS.load(Ordering::Relaxed);
+    if (bits & 1) == 0 {
+        return GlobalAiBus { active: false, unroll_factor: 2, simd_enabled: true, gpu_preferred: false, arena_kb: 64 };
+    }
+    GlobalAiBus {
+        active: true,
+        unroll_factor: ((bits >> 8) & 0xFF) as u8,
+        simd_enabled: ((bits >> 16) & 1) != 0,
+        gpu_preferred: ((bits >> 24) & 1) != 0,
+        arena_kb: ((bits >> 32) & 0xFFF) as u32,
+    }
+}
+
+#[inline]
+pub fn auto_optimize_pipeline(program: &Program, source: &str) -> OptimizationPolicy {
+    let feats = CodeFeatures::extract_from_ast(program, source);
+    let pol = decide_1d_3d_policy(source, &feats);
+    publish_global_ai_policy(&pol);
+    pol
+}
+
 #[cfg(test)]
 mod tests {
 

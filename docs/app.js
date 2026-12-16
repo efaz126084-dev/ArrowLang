@@ -810,12 +810,14 @@ window.downloadCode = function(encodedCode, filename = 'code.arw') {
 (function renderChapterBranches() {
   const obs = new MutationObserver(() => {
     const contentEl = document.getElementById("book-content");
-    if (!contentEl || contentEl.dataset.branched === "1") return;
+    if (!contentEl) return;
     const h3 = contentEl.querySelector("h3");
     if (!h3) return;
-    const ch = (window.BOOK_CHAPTERS || []).find(c => c.title === h3.textContent.trim());
+    const title = h3.textContent.trim();
+    if (contentEl.dataset.branchedTitle === title) return;
+    const ch = (window.BOOK_CHAPTERS || []).find(c => c.title === title);
     if (!ch || !ch.sections) return;
-    contentEl.dataset.branched = "1";
+    contentEl.dataset.branchedTitle = title;
 
     const guideBox = contentEl.querySelector(".guide-box");
     if (guideBox) {

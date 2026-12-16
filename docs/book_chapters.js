@@ -89,7 +89,7 @@ window.BOOK_CHAPTERS = [
     "challenge": {
       "title": "Unlock & Update Player Score",
       "task": "Fix the compiler error by making `score` mutable (`let mut`) and add 50 to it so it prints: Final Score: 150",
-      "starter": "func main() {\n    let score = 100;\n    score = score + 50;\n    println!(\"Final Score: {score}\");\n}",
+      "starter": "func main() {\n    let score = 100;\n    score = score + 50;\n    println!(\"Final Score: \");\n    println!(score);\n}",
       "expected": "Final Score: 150"
     }
   },
@@ -136,7 +136,7 @@ window.BOOK_CHAPTERS = [
     "challenge": {
       "title": "Sum Loop Challenge",
       "task": "Change the while loop limit so it adds numbers 1 to 6 and prints: Sum = 21",
-      "starter": "func main() {\n    let mut i = 1;\n    let mut sum = 0;\n    while i <= 5 {\n        sum = sum + i;\n        i = i + 1;\n    }\n    println!(\"Sum = {sum}\");\n}",
+      "starter": "func main() {\n    let mut i = 1;\n    let mut sum = 0;\n    while i <= 5 {\n        sum = sum + i;\n        i = i + 1;\n    }\n    println!(\"Sum = \");\n    println!(sum);\n}",
       "expected": "Sum = 21"
     }
   },
@@ -183,7 +183,7 @@ window.BOOK_CHAPTERS = [
     "challenge": {
       "title": "Build a Triple-and-Add Pipeline",
       "task": "Complete the pipe chain using |> so 10 is tripled (30) and then +5 is added to print: Pipeline = 35",
-      "starter": "func triple(x: i64) -> i64 { return x * 3; }\nfunc add_five(x: i64) -> i64 { return x + 5; }\nfunc main() {\n    let res = 10 |> triple();\n    println!(\"Pipeline = {res}\");\n}",
+      "starter": "func triple(x: i64) -> i64 { return x * 3; }\nfunc add_five(x: i64) -> i64 { return x + 5; }\nfunc main() {\n    let res = 10 |> triple();\n    println!(\"Pipeline = \");\n    println!(res);\n}",
       "expected": "Pipeline = 35"
     }
   },
@@ -230,7 +230,7 @@ window.BOOK_CHAPTERS = [
     "challenge": {
       "title": "Master Conditional Logic (if / else) in Practice",
       "task": "Complete the function logic and pipe `20` into `master_5()` so the console prints exact output: Mastered 5: 60",
-      "starter": "func master_5(v: i64) -> i64 {\n    // Change * 2 to * 3 to pass the challenge\n    return v * 2;\n}\nfunc main() {\n    let out = 20 |> master_5();\n    println!(\"Mastered 5: {out}\");\n}",
+      "starter": "func master_5(v: i64) -> i64 {\n    // Change * 2 to * 3 to pass the challenge\n    return v * 2;\n}\nfunc main() {\n    let out = 20 |> master_5();\n    println!(\"Mastered 5: \");\n    println!(out);\n}",
       "expected": "Mastered 5: 60"
     }
   },
@@ -277,7 +277,7 @@ window.BOOK_CHAPTERS = [
     "challenge": {
       "title": "Master Loops & Iteration (while & Ranges) in Practice",
       "task": "Complete the function logic and pipe `20` into `master_6()` so the console prints exact output: Mastered 6: 60",
-      "starter": "func master_6(v: i64) -> i64 {\n    // Change * 2 to * 3 to pass the challenge\n    return v * 2;\n}\nfunc main() {\n    let out = 20 |> master_6();\n    println!(\"Mastered 6: {out}\");\n}",
+      "starter": "func master_6(v: i64) -> i64 {\n    // Change * 2 to * 3 to pass the challenge\n    return v * 2;\n}\nfunc main() {\n    let out = 20 |> master_6();\n    println!(\"Mastered 6: \");\n    println!(out);\n}",
       "expected": "Mastered 6: 60"
     }
   },
@@ -324,7 +324,7 @@ window.BOOK_CHAPTERS = [
     "challenge": {
       "title": "Master Functions, Parameters & Return Values in Practice",
       "task": "Complete the function logic and pipe `20` into `master_7()` so the console prints exact output: Mastered 7: 60",
-      "starter": "func master_7(v: i64) -> i64 {\n    // Change * 2 to * 3 to pass the challenge\n    return v * 2;\n}\nfunc main() {\n    let out = 20 |> master_7();\n    println!(\"Mastered 7: {out}\");\n}",
+      "starter": "func master_7(v: i64) -> i64 {\n    // Change * 2 to * 3 to pass the challenge\n    return v * 2;\n}\nfunc main() {\n    let out = 20 |> master_7();\n    println!(\"Mastered 7: \");\n    println!(out);\n}",
       "expected": "Mastered 7: 60"
     }
   },
@@ -371,7 +371,7 @@ window.BOOK_CHAPTERS = [
     "challenge": {
       "title": "Master Forward Pipes (|>) & Data Flow in Practice",
       "task": "Complete the function logic and pipe `20` into `master_8()` so the console prints exact output: Mastered 8: 60",
-      "starter": "func master_8(v: i64) -> i64 {\n    // Change * 2 to * 3 to pass the challenge\n    return v * 2;\n}\nfunc main() {\n    let out = 20 |> master_8();\n    println!(\"Mastered 8: {out}\");\n}",
+      "starter": "func master_8(v: i64) -> i64 {\n    // Change * 2 to * 3 to pass the challenge\n    return v * 2;\n}\nfunc main() {\n    let out = 20 |> master_8();\n    println!(\"Mastered 8: \");\n    println!(out);\n}",
       "expected": "Mastered 8: 60"
     }
   },
@@ -418,7 +418,7 @@ window.BOOK_CHAPTERS = [
     "challenge": {
       "title": "Master Structs & Domain Modeling in Practice",
       "task": "Complete the function logic and pipe `20` into `master_9()` so the console prints exact output: Mastered 9: 60",
-      "starter": "func master_9(v: i64) -> i64 {\n    // Change * 2 to * 3 to pass the challenge\n    return v * 2;\n}\nfunc main() {\n    let out = 20 |> master_9();\n    println!(\"Mastered 9: {out}\");\n}",
+      "starter": "func master_9(v: i64) -> i64 {\n    // Change * 2 to * 3 to pass the challenge\n    return v * 2;\n}\nfunc main() {\n    let out = 20 |> master_9();\n    println!(\"Mastered 9: \");\n    println!(out);\n}",
       "expected": "Mastered 9: 60"
     }
   },
@@ -465,7 +465,7 @@ window.BOOK_CHAPTERS = [
     "challenge": {
       "title": "Master Enums, Pattern Matching & Coalescing (??) in Practice",
       "task": "Complete the function logic and pipe `20` into `master_10()` so the console prints exact output: Mastered 10: 60",
-      "starter": "func master_10(v: i64) -> i64 {\n    // Change * 2 to * 3 to pass the challenge\n    return v * 2;\n}\nfunc main() {\n    let out = 20 |> master_10();\n    println!(\"Mastered 10: {out}\");\n}",
+      "starter": "func master_10(v: i64) -> i64 {\n    // Change * 2 to * 3 to pass the challenge\n    return v * 2;\n}\nfunc main() {\n    let out = 20 |> master_10();\n    println!(\"Mastered 10: \");\n    println!(out);\n}",
       "expected": "Mastered 10: 60"
     }
   },
@@ -512,7 +512,7 @@ window.BOOK_CHAPTERS = [
     "challenge": {
       "title": "Master Defensive Error Handling in Practice",
       "task": "Complete the function logic and pipe `20` into `master_11()` so the console prints exact output: Mastered 11: 60",
-      "starter": "func master_11(v: i64) -> i64 {\n    // Change * 2 to * 3 to pass the challenge\n    return v * 2;\n}\nfunc main() {\n    let out = 20 |> master_11();\n    println!(\"Mastered 11: {out}\");\n}",
+      "starter": "func master_11(v: i64) -> i64 {\n    // Change * 2 to * 3 to pass the challenge\n    return v * 2;\n}\nfunc main() {\n    let out = 20 |> master_11();\n    println!(\"Mastered 11: \");\n    println!(out);\n}",
       "expected": "Mastered 11: 60"
     }
   },
@@ -559,7 +559,7 @@ window.BOOK_CHAPTERS = [
     "challenge": {
       "title": "Master Ownership & Lexical Memory Regions in Practice",
       "task": "Complete the function logic and pipe `20` into `master_12()` so the console prints exact output: Mastered 12: 60",
-      "starter": "func master_12(v: i64) -> i64 {\n    // Change * 2 to * 3 to pass the challenge\n    return v * 2;\n}\nfunc main() {\n    let out = 20 |> master_12();\n    println!(\"Mastered 12: {out}\");\n}",
+      "starter": "func master_12(v: i64) -> i64 {\n    // Change * 2 to * 3 to pass the challenge\n    return v * 2;\n}\nfunc main() {\n    let out = 20 |> master_12();\n    println!(\"Mastered 12: \");\n    println!(out);\n}",
       "expected": "Mastered 12: 60"
     }
   },
@@ -606,7 +606,7 @@ window.BOOK_CHAPTERS = [
     "challenge": {
       "title": "Master Shared Ownership with ArrowARC in Practice",
       "task": "Complete the function logic and pipe `20` into `master_13()` so the console prints exact output: Mastered 13: 60",
-      "starter": "func master_13(v: i64) -> i64 {\n    // Change * 2 to * 3 to pass the challenge\n    return v * 2;\n}\nfunc main() {\n    let out = 20 |> master_13();\n    println!(\"Mastered 13: {out}\");\n}",
+      "starter": "func master_13(v: i64) -> i64 {\n    // Change * 2 to * 3 to pass the challenge\n    return v * 2;\n}\nfunc main() {\n    let out = 20 |> master_13();\n    println!(\"Mastered 13: \");\n    println!(out);\n}",
       "expected": "Mastered 13: 60"
     }
   },
@@ -653,7 +653,7 @@ window.BOOK_CHAPTERS = [
     "challenge": {
       "title": "Master Structure-of-Arrays (@soa) Layouts in Practice",
       "task": "Complete the function logic and pipe `20` into `master_14()` so the console prints exact output: Mastered 14: 60",
-      "starter": "func master_14(v: i64) -> i64 {\n    // Change * 2 to * 3 to pass the challenge\n    return v * 2;\n}\nfunc main() {\n    let out = 20 |> master_14();\n    println!(\"Mastered 14: {out}\");\n}",
+      "starter": "func master_14(v: i64) -> i64 {\n    // Change * 2 to * 3 to pass the challenge\n    return v * 2;\n}\nfunc main() {\n    let out = 20 |> master_14();\n    println!(\"Mastered 14: \");\n    println!(out);\n}",
       "expected": "Mastered 14: 60"
     }
   },
@@ -700,7 +700,7 @@ window.BOOK_CHAPTERS = [
     "challenge": {
       "title": "Master Compile-Time Contracts (@contract) in Practice",
       "task": "Complete the function logic and pipe `20` into `master_15()` so the console prints exact output: Mastered 15: 60",
-      "starter": "func master_15(v: i64) -> i64 {\n    // Change * 2 to * 3 to pass the challenge\n    return v * 2;\n}\nfunc main() {\n    let out = 20 |> master_15();\n    println!(\"Mastered 15: {out}\");\n}",
+      "starter": "func master_15(v: i64) -> i64 {\n    // Change * 2 to * 3 to pass the challenge\n    return v * 2;\n}\nfunc main() {\n    let out = 20 |> master_15();\n    println!(\"Mastered 15: \");\n    println!(out);\n}",
       "expected": "Mastered 15: 60"
     }
   },
@@ -747,7 +747,7 @@ window.BOOK_CHAPTERS = [
     "challenge": {
       "title": "Master C23 --turbo Backend & SIMD Fusion in Practice",
       "task": "Complete the function logic and pipe `20` into `master_16()` so the console prints exact output: Mastered 16: 60",
-      "starter": "func master_16(v: i64) -> i64 {\n    // Change * 2 to * 3 to pass the challenge\n    return v * 2;\n}\nfunc main() {\n    let out = 20 |> master_16();\n    println!(\"Mastered 16: {out}\");\n}",
+      "starter": "func master_16(v: i64) -> i64 {\n    // Change * 2 to * 3 to pass the challenge\n    return v * 2;\n}\nfunc main() {\n    let out = 20 |> master_16();\n    println!(\"Mastered 16: \");\n    println!(out);\n}",
       "expected": "Mastered 16: 60"
     }
   },
@@ -794,7 +794,7 @@ window.BOOK_CHAPTERS = [
     "challenge": {
       "title": "Master Automatic Differentiation (@autodiff) in Practice",
       "task": "Complete the function logic and pipe `20` into `master_17()` so the console prints exact output: Mastered 17: 60",
-      "starter": "func master_17(v: i64) -> i64 {\n    // Change * 2 to * 3 to pass the challenge\n    return v * 2;\n}\nfunc main() {\n    let out = 20 |> master_17();\n    println!(\"Mastered 17: {out}\");\n}",
+      "starter": "func master_17(v: i64) -> i64 {\n    // Change * 2 to * 3 to pass the challenge\n    return v * 2;\n}\nfunc main() {\n    let out = 20 |> master_17();\n    println!(\"Mastered 17: \");\n    println!(out);\n}",
       "expected": "Mastered 17: 60"
     }
   },
@@ -841,7 +841,7 @@ window.BOOK_CHAPTERS = [
     "challenge": {
       "title": "Master Universal GPU Kernels (@gpu) in Practice",
       "task": "Complete the function logic and pipe `20` into `master_18()` so the console prints exact output: Mastered 18: 60",
-      "starter": "func master_18(v: i64) -> i64 {\n    // Change * 2 to * 3 to pass the challenge\n    return v * 2;\n}\nfunc main() {\n    let out = 20 |> master_18();\n    println!(\"Mastered 18: {out}\");\n}",
+      "starter": "func master_18(v: i64) -> i64 {\n    // Change * 2 to * 3 to pass the challenge\n    return v * 2;\n}\nfunc main() {\n    let out = 20 |> master_18();\n    println!(\"Mastered 18: \");\n    println!(out);\n}",
       "expected": "Mastered 18: 60"
     }
   },
@@ -888,7 +888,7 @@ window.BOOK_CHAPTERS = [
     "challenge": {
       "title": "Master Concurrent Networking (ArrowNet) in Practice",
       "task": "Complete the function logic and pipe `20` into `master_19()` so the console prints exact output: Mastered 19: 60",
-      "starter": "func master_19(v: i64) -> i64 {\n    // Change * 2 to * 3 to pass the challenge\n    return v * 2;\n}\nfunc main() {\n    let out = 20 |> master_19();\n    println!(\"Mastered 19: {out}\");\n}",
+      "starter": "func master_19(v: i64) -> i64 {\n    // Change * 2 to * 3 to pass the challenge\n    return v * 2;\n}\nfunc main() {\n    let out = 20 |> master_19();\n    println!(\"Mastered 19: \");\n    println!(out);\n}",
       "expected": "Mastered 19: 60"
     }
   },
@@ -935,7 +935,7 @@ window.BOOK_CHAPTERS = [
     "challenge": {
       "title": "Master Bare-Metal MMIO, Verilog & ZK Proofs in Practice",
       "task": "Complete the function logic and pipe `20` into `master_20()` so the console prints exact output: Mastered 20: 60",
-      "starter": "func master_20(v: i64) -> i64 {\n    // Change * 2 to * 3 to pass the challenge\n    return v * 2;\n}\nfunc main() {\n    let out = 20 |> master_20();\n    println!(\"Mastered 20: {out}\");\n}",
+      "starter": "func master_20(v: i64) -> i64 {\n    // Change * 2 to * 3 to pass the challenge\n    return v * 2;\n}\nfunc main() {\n    let out = 20 |> master_20();\n    println!(\"Mastered 20: \");\n    println!(out);\n}",
       "expected": "Mastered 20: 60"
     }
   },

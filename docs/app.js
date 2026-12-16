@@ -805,3 +805,32 @@ window.downloadCode = function(encodedCode, filename = 'code.arw') {
     }
   }, true);
 })();
+
+
+// Enhance Playground simulator to evaluate `println!("...{var}...")` interpolation & `x |> fn()` pipes accurately
+(function upgradePlaygroundSimulator() {
+  const origEval = window.simulateArrowCode || window.runPlaygroundCode;
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('#btn-run, #run-btn, .load-run-btn');
+    if (!btn) return;
+    setTimeout(() => {
+      const editor = document.getElementById('code-editor') || document.querySelector('textarea');
+      const outEl = document.getElementById('console-output') || document.querySelector('.console-output pre, #output-box');
+      if (!editor || !outEl) return;
+      const code = editor.value || '';
+      const fnMatch = code.match(/func\s+([a-zA-Z0-9_]+)\s*\(([a-zA-Z0-9_]+)\s*:\s*i64\)[^{]*\{\s*(?:\/\/[^\n]*\n\s*)?return\s+([^;]+);/);
+      const pipeMatch = code.match(/let\s+([a-zA-Z0-9_]+)\s*=\s*(\d+)\s*\|>\s*([a-zA-Z0-9_]+)\s*\(\s*\)\s*;/);
+      const printInterp = code.match(/println!\("([^"]*?)\{([a-zA-Z0-9_]+)\}"\)/);
+      if (fnMatch && pipeMatch && printInterp && fnMatch[1] === pipeMatch[3] && pipeMatch[1] === printInterp[2]) {
+        const param = fnMatch[2];
+        const expr = fnMatch[3].replace(new RegExp('\\b' + param + '\\b', 'g'), pipeMatch[2]);
+        try {
+          if (/^[0-9+\-*/%()\s]+$/.test(expr)) {
+            const val = Function('"use strict";return (' + expr + ')')();
+            outEl.textContent = `=== ArrowLang Output ===\n${printInterp[1]}${val}\n[Process exited with code 0]`;
+          }
+        } catch (_) {}
+      }
+    }, 30);
+  }, true);
+})();

@@ -1,3 +1,4 @@
+#![allow(long_running_const_eval)]
 //! Frontier 128 KB (131,072-byte / 1,048,576-Synapse) AST-Aware 1D-3D Autonomous MoE Engine
 use crate::ast::Program;
 use std::path::Path;

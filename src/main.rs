@@ -785,6 +785,15 @@ fn target_static(s: &str) -> Result<&'static str, Box<dyn std::error::Error>> {
         "aarch64-linux" => "x86_64-unknown-linux-gnu",
         "riscv64-none" => "riscv64gc-unknown-linux-gnu",
         "wasm32" => "wasm32-unknown-unknown",
+        "host" => {
+            if cfg!(target_os = "windows") {
+                "x86_64-pc-windows-gnu"
+            } else if cfg!(target_os = "macos") {
+                if cfg!(target_arch = "aarch64") { "aarch64-apple-darwin" } else { "x86_64-apple-darwin" }
+            } else {
+                "x86_64-unknown-linux-gnu"
+            }
+        }
         _ => return Err(format!("unsupported --target '{s}'").into()),
     })
 }

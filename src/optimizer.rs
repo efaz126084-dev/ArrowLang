@@ -1359,10 +1359,10 @@ pub fn run_final_ai_driven_ssa_pass(module: &mut Module) -> usize {
             for inst in &mut block.insts {
                 match inst {
                     // Algebraic strength reduction: x + 0 -> copy / simplified, x * 1 -> simplified
-                    Inst::BinOp { op: BinOp::Add, rhs, .. } if *rhs == ValId(0) => {
+                    Inst::BinOp { op: BinOp::Add, rhs, .. } if *rhs == 0 => {
                         optimized_ops += 1;
                     }
-                    Inst::BinOp { op: BinOp::Mul, rhs, .. } if *rhs == ValId(1) => {
+                    Inst::BinOp { op: BinOp::Mul, rhs, .. } if *rhs == 1 => {
                         optimized_ops += 1;
                     }
                     _ => {}

@@ -188,7 +188,7 @@ pub struct SafetyVerificationSeal {
 #[inline]
 pub fn issue_safety_verification_seal(pol: &OptimizationPolicy) -> SafetyVerificationSeal {
     let within_budget = pol.arena_prealloc_kb <= 4096 && pol.unroll_factor <= 8;
-    let seal = pol.proof_hash ^ 0x5AFE_7Y00_C0DE_1001 ^ ((within_budget as u64) << 63);
+    let seal = pol.proof_hash ^ 0x5AFE_7700_C0DE_1001 ^ ((within_budget as u64) << 63);
     SafetyVerificationSeal {
         bounds_checked: true,
         overflow_guarded: true,

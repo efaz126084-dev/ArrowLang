@@ -257,6 +257,36 @@ pub fn query_trained_corpus_prior(expert_idx: usize, ssm_hash: u64) -> i32 {
     (b0 - 128) + (b1 - 128)
 }
 
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ProgramIntent {
+    GeneralSystems,
+    RealTime3DPhysics,
+    AiTensorCompute,
+    HardwareRtlSynthesis,
+}
+
+/// Understands high-level semantic intent of the program and tunes optimization policy intelligently
+#[inline]
+pub fn classify_and_refine_intent(source: &str, f: &CodeFeatures, pol: &mut OptimizationPolicy) -> ProgramIntent {
+    let intent = if source.contains("@interrupt") || source.contains("@watchdog") || source.contains("verilog") {
+        ProgramIntent::HardwareRtlSynthesis
+    } else if source.contains("@autodiff") || source.contains("tensor") || source.contains("ternary") {
+        pol.enable_swar_simd = true;
+        pol.arena_prealloc_kb = pol.arena_prealloc_kb.max(256);
+        ProgramIntent::AiTensorCompute
+    } else if pol.dimension == DimensionalRank::Spatial3D || source.contains("region ") && f.loop_count > 0 {
+        pol.enable_swar_simd = true;
+        if !f.is_deterministic && f.stmt_count <= 120 && f.arithmetic_ops >= 8 {
+            pol.unroll_factor = 8; // High-throughput 8x unroll for compact real-time kernels
+        }
+        ProgramIntent::RealTime3DPhysics
+    } else {
+        ProgramIntent::GeneralSystems
+    };
+    intent
+}
+
 #[cfg(test)]
 mod tests {
 

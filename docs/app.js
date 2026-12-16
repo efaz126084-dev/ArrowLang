@@ -841,19 +841,19 @@ window.downloadCode = function(encodedCode, filename = 'code.arw') {
   function setupResizer() {
     const pg = document.getElementById('pane-playground');
     if (!pg || document.getElementById('vscode-split-bar')) return;
-    const editorWrap = pg.querySelector('.editor-container, .code-editor-wrapper, textarea')?.parentElement;
-    const outputWrap = pg.querySelector('.output-container, .console-panel, #console-output')?.parentElement;
-    if (!editorWrap || !outputWrap || editorWrap === outputWrap) return;
+    const editorBox = pg.querySelector('.editor-container');
+    const outputBox = editorBox ? editorBox.nextElementSibling : null;
+    if (!editorBox || !outputBox) return;
 
     const bar = document.createElement('div');
     bar.id = 'vscode-split-bar';
     bar.title = 'Drag up/down to resize Editor & Console (Double-click to reset)';
-    bar.style.cssText = 'height:7px; background:#21262d; border-top:1px solid #30363d; border-bottom:1px solid #30363d; cursor:row-resize; display:flex; align-items:center; justify-content:center; user-select:none; transition:background 0.15s; z-index:20;';
-    bar.innerHTML = '<span style="width:36px; height:3px; border-radius:2px; background:#58a6ff; opacity:0.65;"></span>';
+    bar.style.cssText = 'height:8px; min-height:8px; background:#161b22; border-top:1px solid #30363d; border-bottom:1px solid #30363d; cursor:row-resize; display:flex; align-items:center; justify-content:center; user-select:none; z-index:30; flex-shrink:0;';
+    bar.innerHTML = '<span style="width:44px; height:3px; border-radius:3px; background:#58a6ff;"></span>';
     bar.onmouseenter = () => bar.style.background = '#1f6feb';
-    bar.onmouseleave = () => bar.style.background = '#21262d';
+    bar.onmouseleave = () => bar.style.background = '#161b22';
 
-    outputWrap.parentNode.insertBefore(bar, outputWrap);
+    pg.insertBefore(bar, outputBox);
 
     let dragging = false;
     bar.addEventListener('mousedown', (e) => {
@@ -864,11 +864,12 @@ window.downloadCode = function(encodedCode, filename = 'code.arw') {
     window.addEventListener('mousemove', (e) => {
       if (!dragging) return;
       const rect = pg.getBoundingClientRect();
-      const topH = Math.max(120, Math.min(rect.height - 140, e.clientY - rect.top - 52));
-      editorWrap.style.flex = 'none';
-      editorWrap.style.height = topH + 'px';
-      outputWrap.style.flex = '1 1 auto';
-      outputWrap.style.height = 'auto';
+      const headerH = pg.querySelector('.playground-header')?.offsetHeight || 52;
+      const newEditorH = Math.max(90, Math.min(rect.height - headerH - 90, e.clientY - rect.top - headerH));
+      editorBox.style.flex = 'none';
+      editorBox.style.height = newEditorH + 'px';
+      outputBox.style.flex = '1 1 0%';
+      outputBox.style.minHeight = '80px';
     });
     window.addEventListener('mouseup', () => {
       if (dragging) {
@@ -877,13 +878,13 @@ window.downloadCode = function(encodedCode, filename = 'code.arw') {
       }
     });
     bar.addEventListener('dblclick', () => {
-      editorWrap.style.flex = '';
-      editorWrap.style.height = '';
-      outputWrap.style.flex = '';
-      outputWrap.style.height = '';
+      editorBox.style.flex = '';
+      editorBox.style.height = '';
+      outputBox.style.flex = '';
+      outputBox.style.minHeight = '';
     });
   }
   window.addEventListener('DOMContentLoaded', setupResizer);
   window.addEventListener('load', setupResizer);
-  setTimeout(setupResizer, 300);
+  setTimeout(setupResizer, 150);
 })();

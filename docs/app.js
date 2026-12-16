@@ -18,7 +18,7 @@ let currentChapterIndex = 0;
 
 document.addEventListener('DOMContentLoaded', () => {
     initTheme();
-    initTabs();
+    // initTabs handled by initGlobalDelegation
     try { initBook(); } catch (e) { console.error("Book init:", e); }
     try { initPlayground(); } catch (e) { console.error("Playground init:", e); }
     try { initTutor(); } catch (e) { console.error("Tutor init:", e); }
@@ -76,9 +76,7 @@ function switchTab(tab, updateHash = true) {
     document.querySelectorAll('.pane').forEach(p => p.classList.remove('active-mobile-pane'));
     const pane = document.getElementById(`pane-${tab}`);
     if (pane) pane.classList.add('active-mobile-pane');
-    if (updateHash) {
-        window.location.hash = `#tab=${tab}`;
-    }
+    if (updateHash && history.replaceState) { history.replaceState(null, '', window.location.pathname); }
 }
 
 function initTabs() {
@@ -830,25 +828,4 @@ window.downloadCode = function(encodedCode, filename = 'code.arw') {
     }
   });
   obs.observe(document.body, { childList: true, subtree: true });
-})();
-
-
-
-
-(function forceInitialBookRender() {
-  function renderCh1Now() {
-    if (typeof loadChapter === "function") {
-      loadChapter(0);
-    } else {
-      const firstItem = document.querySelector("#chapter-list li, .chapter-item");
-      if (firstItem) firstItem.click();
-    }
-  }
-  window.addEventListener("load", () => setTimeout(renderCh1Now, 60));
-  document.addEventListener("click", (e) => {
-    const tab = e.target.closest("[data-tab='book'], #tab-book, a[href='#book'], button");
-    if (tab && /the book/i.test(tab.textContent || "")) {
-      setTimeout(renderCh1Now, 30);
-    }
-  });
 })();

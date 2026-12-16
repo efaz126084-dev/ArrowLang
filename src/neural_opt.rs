@@ -142,7 +142,9 @@ pub fn decide_1d_3d_policy(source: &str, f: &CodeFeatures) -> OptimizationPolicy
     };
 
     let act = [f.ssm_hash, f.ssm_hash.rotate_left(13), (f.loop_count as u64) << 16, (f.arithmetic_ops as u64) << 8];
-    let score = FRONTIER_SIMD_MOE_128KB[0].dot_256(&act) + FRONTIER_SIMD_MOE_128KB[512].dot_256(&act);
+    let expert_idx = if is_3d { 3 } else if is_2d { 1 } else if f.loop_count > 0 { 0 } else { 2 };
+    let trained_signal = query_trained_corpus_prior(expert_idx, f.ssm_hash);
+    let score = FRONTIER_SIMD_MOE_128KB[0].dot_256(&act) + FRONTIER_SIMD_MOE_128KB[512].dot_256(&act) + (trained_signal / 4);
     let unroll = if f.is_deterministic || f.loop_count == 0 || f.stmt_count > 300 {
         if f.loop_count > 0 { 2 } else { 1 }
     } else if is_3d || f.max_loop_depth >= 2 || score > 0 {
@@ -152,7 +154,8 @@ pub fn decide_1d_3d_policy(source: &str, f: &CodeFeatures) -> OptimizationPolicy
     };
     let simd = is_3d || is_2d || f.array_accesses > 0 || f.gpu_hints > 0;
     let gpu = is_3d || f.gpu_hints > 0;
-    let arena = ((f.region_blocks.max(1) + f.hot_loop_allocs * 2) as u32 * 16).clamp(16, 4096);
+    let learned_bonus = (trained_signal.unsigned_abs() % 64) as u32;
+    let arena = (((f.region_blocks.max(1) + f.hot_loop_allocs * 2) as u32 * 16) + learned_bonus).clamp(16, 4096);
     let beam = if gpu { 4 } else if unroll == 4 { 3 } else if simd { 2 } else { 1 };
     let proof = f.ssm_hash ^ ((unroll as u64) << 48) ^ ((beam as u64) << 32) ^ 0xA5A5_5A5A_F0F0_0F0F;
     OptimizationPolicy {

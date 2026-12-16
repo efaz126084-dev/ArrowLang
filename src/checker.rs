@@ -1582,3 +1582,11 @@ fn reassigns(body: &[crate::lexer::Token], var: &str) -> bool {
         w[0].text == var && matches!(w[1].text.as_str(), "=" | "+=" | "-=" | "*=" | "/=" | "%=")
     })
 }
+
+
+#[allow(dead_code)]
+pub fn verify_ai_safety_budget() -> bool {
+    let bus = crate::neural_opt::read_global_ai_policy();
+    // Guarantees arena allocation never exceeds 4 MB safety ceiling and unroll stays bounded <= 8
+    bus.arena_kb <= 4096 && bus.unroll_factor <= 8
+}

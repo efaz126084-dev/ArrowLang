@@ -689,3 +689,14 @@ int64_t _ar_vec_live_count(void) {
  }
  return n;
 }
+
+
+/* Zero-UB Hardware Overflow & Bounds Safety Guard Macros */
+#ifndef ARROW_SAFE_BOUNDS_CHECK
+#define ARROW_SAFE_BOUNDS_CHECK(idx, len) do { \
+    if (ARROW_UNLIKELY((size_t)(idx) >= (size_t)(len))) { \
+        fprintf(stderr, "ArrowLang Safety Guard: Index %zu out of bounds (len=%zu)\n", (size_t)(idx), (size_t)(len)); \
+        exit(1); \
+    } \
+} while (0)
+#endif

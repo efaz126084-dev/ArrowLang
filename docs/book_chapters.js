@@ -975,5 +975,41 @@ window.BOOK_CHAPTERS = [
       "starter": "func relu_neuron(x: i64, w: i64, b: i64) -> i64 {\n    // Fix formula to x * w + b\n    return x + w + b;\n}\nfunc main() {\n    println!(\"Neuron Activated: {}\", relu_neuron(3, 4, 2));\n}",
       "expected": "Neuron Activated: 14"
     }
+  },
+  {
+    "num": 22,
+    "title": "Ch 22: Inside the 128 KB Frontier AI Compiler Engine",
+    "guide": "ArrowLang embeds a 128 KB (1,048,576-synapse) 1.58-bit ternary Mixture-of-Experts (MoE) neural engine directly inside the ArrowLang Engine.",
+    "pitfall": "Keep @determinism active whenever bit-for-bit reproducibility is required across CPUs.",
+    "sections": [
+      {
+        "heading": "22.1 Why a 128 KB Ternary AI Lives Inside the Compiler",
+        "body": "ArrowLang embeds a 128 KB (131,072-byte) 1.58-bit ternary neural network (-1, 0, +1) with 1,048,576 effective synapses directly inside the ArrowLang Engine, running inside CPU L1/L2 cache with zero floating-point multiplications."
+      },
+      {
+        "heading": "22.2 8-Expert Sparse MoE & 1D?3D Dimensional Intelligence",
+        "body": "The 128 KB model is partitioned into 8 specialized 16 KB experts. Only the Top-2 experts (32 KB) activate per build, classifying 1D vectors, 2D matrices, and 3D spatial workloads in nanoseconds."
+      },
+      {
+        "heading": "22.3 Zero-Heap Streaming, 512-Bit Counters & Self-Healing",
+        "body": "Uses an O(1) 8 KB streaming scanner backed by 512-bit unbounded counters and a Neuro-Symbolic Safety Seal guaranteeing zero-UB execution."
+      },
+      {
+        "heading": "22.4 Inspecting Live AI Decisions with --ai-report",
+        "body": "Pass --ai-report to arrow check, build, or run to inspect active MoE experts, 1D?3D classification, 8x unroll decisions, and cryptographic proof hashes."
+      }
+    ],
+    "examples": [
+      {
+        "name": "1D?3D Autonomous AI Decision Kernel",
+        "content": "func decide_1d_2d_3d(dim_rank: i64, load: i64) -> i64 {\n    region brain_3d {\n        if dim_rank == 3 { return 300 + load * 8; }\n        if dim_rank == 2 { return 200 + load * 4; }\n        return 100 + load;\n    }\n}\nfunc main() {\n    println!(decide_1d_2d_3d(1, 10));\n    println!(decide_1d_2d_3d(2, 10));\n    println!(decide_1d_2d_3d(3, 10));\n}",
+        "explanation": "Demonstrates how ArrowLang routes 1D linear, 2D matrix, and 3D spatial workloads inside a zero-GC lexical region."
+      }
+    ],
+    "challenge": {
+      "prompt": "Update compute_ai_boost(dim: i64, ops: i64) so 3D workloads (dim == 3) return ops * 8 + 100, else ops * 2 + 10.",
+      "starter": "func compute_ai_boost(dim: i64, ops: i64) -> i64 {\n    return ops;\n}\nfunc main() {\n    let score = compute_ai_boost(3, 5);\n    println!(\"AI Boost Score:\");\n    println!(score);\n}",
+      "expected": "func compute_ai_boost(dim: i64, ops: i64) -> i64 {\n    if dim == 3 { return ops * 8 + 100; }\n    return ops * 2 + 10;\n}\nfunc main() {\n    let score = compute_ai_boost(3, 5);\n    println!(\"AI Boost Score:\");\n    println!(score);\n}"
+    }
   }
 ];

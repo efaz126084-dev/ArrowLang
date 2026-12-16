@@ -197,7 +197,7 @@ function loadChapter(idx) {
     contentEl.innerHTML = `
         <h3>${escapeHtml(ch.title)}</h3>
         <div class="guide-box" style="margin-bottom: 24px; font-size: 15px; color: var(--text-primary); line-height: 1.7; white-space: pre-line;">
-            ${escapeHtml(ch.guide)}
+            ${(ch.sections && ch.sections.length) ? ch.sections.map(s => `<div class="arrow-branch-card" style="margin-bottom:22px; padding:16px 18px; border-left:3px solid #3b82f6; background:#161b22; border-radius:6px; white-space:normal;"><h4 style="margin:0 0 8px 0; color:#60a5fa; font-size:17px;">${escapeHtml(s.heading)}</h4><p style="margin:0; line-height:1.75; white-space:pre-line; color:#e6edf3;">${escapeHtml(s.body)}</p></div>`).join("") : escapeHtml(ch.guide)}
         </div>
         ${examplesHtml}
         <div class="pitfall-box"><strong>Common Pitfalls & Compiler Diagnostics</strong><p style="white-space: pre-line;">${escapeHtml(ch.pitfall)}</p></div>
@@ -804,33 +804,4 @@ window.downloadCode = function(encodedCode, filename = 'code.arw') {
       if (btn) btn.click();
     }
   }, true);
-})();
-
-(function renderChapterBranches() {
-  function applyBranchesNow() {
-    const contentEl = document.getElementById("book-content");
-    if (!contentEl) return;
-    const h3 = contentEl.querySelector("h3");
-    const guideBox = contentEl.querySelector(".guide-box");
-    if (!h3 || !guideBox) return;
-    if (guideBox.querySelector(".arrow-branch-card")) return;
-
-    const title = h3.textContent.trim();
-    const ch = (window.BOOK_CHAPTERS || []).find(c => c.title === title)
-      || (/Ch\s*1[:\s]/i.test(title) ? (window.BOOK_CHAPTERS || [])[0] : null);
-    if (!ch || !ch.sections) return;
-
-    guideBox.innerHTML = ch.sections.map(s => `
-      <div class="arrow-branch-card" style="margin-bottom:22px; padding:16px 18px; border-left:3px solid #3b82f6; background:#161b22; border-radius:6px;">
-        <h4 style="margin:0 0 8px 0; color:#60a5fa; font-size:17px;">${s.heading}</h4>
-        <p style="margin:0; line-height:1.75; white-space:pre-line; color:#e6edf3;">${s.body}</p>
-      </div>
-    `).join("");
-  }
-
-  const obs = new MutationObserver(applyBranchesNow);
-  obs.observe(document.body, { childList: true, subtree: true });
-  window.addEventListener("DOMContentLoaded", applyBranchesNow);
-  window.addEventListener("load", applyBranchesNow);
-  setTimeout(applyBranchesNow, 100);
 })();

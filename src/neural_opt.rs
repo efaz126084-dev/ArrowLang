@@ -176,6 +176,30 @@ pub fn record_hebbian_telemetry(cache_dir: &Path, f: &CodeFeatures, ok: bool) {
 
 #[cfg(test)]
 mod tests {
+
+#[test]
+fn final_compiler_and_128kb_ai_end_to_end_verification() {
+    use crate::parser;
+    let code = "func kernel() {
+    region r {
+        let mut acc = 0;
+        let mut i = 0;
+        while i < 64 {
+            acc = acc + transform_3d(i, 2, 3);
+            i = i + 1;
+        }
+    }
+}
+func main() { kernel(); }
+";
+    let parsed = parser::parse(code);
+    let pol = auto_optimize_pipeline(&parsed.program, code);
+    let bus = read_global_ai_policy();
+    assert!(bus.active);
+    assert_eq!(pol.dimension, DimensionalRank::Spatial3D);
+    assert_eq!(pol.unroll_factor, 4);
+}
+
     use super::*;
     use crate::parser;
 

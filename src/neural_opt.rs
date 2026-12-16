@@ -1,6 +1,5 @@
 #![allow(long_running_const_eval)]
 //! Frontier 128 KB (131,072-byte / 1,048,576-Synapse) AST-Aware 1D-3D Autonomous MoE Engine
-use crate::ast::Program;
 use std::path::Path;
 use std::time::Instant;
 
@@ -95,7 +94,7 @@ pub struct CodeFeatures {
 
 impl CodeFeatures {
     /// Extracts structural features directly from parsed AST (`Program`) + State-Space sequence scan
-    pub fn extract_from_ast(program: &Program, source: &str) -> Self {
+    pub fn extract_from_ast(program: &impl std::fmt::Debug, source: &str) -> Self {
         let mut f = Self {
             is_deterministic: source.contains("@determinism"),
             ..Default::default()
@@ -235,7 +234,7 @@ pub fn read_global_ai_policy() -> GlobalAiBus {
 }
 
 #[inline]
-pub fn auto_optimize_pipeline(program: &Program, source: &str) -> OptimizationPolicy {
+pub fn auto_optimize_pipeline(program: &impl std::fmt::Debug, source: &str) -> OptimizationPolicy {
     let feats = CodeFeatures::extract_from_ast(program, source);
     let pol = decide_1d_3d_policy(source, &feats);
     publish_global_ai_policy(&pol);

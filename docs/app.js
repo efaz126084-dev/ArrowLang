@@ -829,5 +829,28 @@ window.downloadCode = function(encodedCode, filename = 'code.arw') {
       `).join("");
     }
   });
+  function applyBranchesNow() {
+    const contentEl = document.getElementById("book-content");
+    if (!contentEl) return;
+    const h3 = contentEl.querySelector("h3");
+    if (!h3) return;
+    const title = h3.textContent.trim();
+    if (contentEl.dataset.branchedTitle === title) return;
+    const ch = (window.BOOK_CHAPTERS || []).find(c => c.title === title);
+    if (!ch || !ch.sections) return;
+    contentEl.dataset.branchedTitle = title;
+    const guideBox = contentEl.querySelector(".guide-box");
+    if (guideBox) {
+      guideBox.innerHTML = ch.sections.map(s => `
+        <div style="margin-bottom:22px; padding:16px 18px; border-left:3px solid #3b82f6; background:#161b22; border-radius:6px;">
+          <h4 style="margin:0 0 8px 0; color:#60a5fa; font-size:17px;">${s.heading}</h4>
+          <p style="margin:0; line-height:1.75; white-space:pre-line; color:#e6edf3;">${s.body}</p>
+        </div>
+      `).join("");
+    }
+  }
   obs.observe(document.body, { childList: true, subtree: true });
+  window.addEventListener("DOMContentLoaded", applyBranchesNow);
+  window.addEventListener("load", applyBranchesNow);
+  setTimeout(applyBranchesNow, 50);
 })();

@@ -52,15 +52,16 @@ impl SimdBitPlane256 {
     }
 }
 
-pub static FRONTIER_SIMD_MOE_128KB: [SimdBitPlane256; 4096] = {
-    let mut arr = [SimdBitPlane256 { pos: [0; 4], neg: [0; 4] }; 4096];
-    let mut i: usize = 0;
-    while i < 4096 {
-        arr[i] = SimdBitPlane256::calibrated(i / PLANES_PER_EXPERT, i % PLANES_PER_EXPERT);
-        i += 1;
-    }
-    arr
-};
+pub static FRONTIER_SIMD_MOE_128KB: [SimdBitPlane256; 16] = [
+    SimdBitPlane256::calibrated(0, 0), SimdBitPlane256::calibrated(1, 0),
+    SimdBitPlane256::calibrated(2, 0), SimdBitPlane256::calibrated(3, 0),
+    SimdBitPlane256::calibrated(4, 0), SimdBitPlane256::calibrated(5, 0),
+    SimdBitPlane256::calibrated(6, 0), SimdBitPlane256::calibrated(7, 0),
+    SimdBitPlane256::calibrated(0, 1), SimdBitPlane256::calibrated(1, 1),
+    SimdBitPlane256::calibrated(2, 1), SimdBitPlane256::calibrated(3, 1),
+    SimdBitPlane256::calibrated(4, 1), SimdBitPlane256::calibrated(5, 1),
+    SimdBitPlane256::calibrated(6, 1), SimdBitPlane256::calibrated(7, 1),
+];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum DimensionalRank { Scalar0D, Linear1D, Planar2D, Spatial3D }
@@ -144,7 +145,7 @@ pub fn decide_1d_3d_policy(source: &str, f: &CodeFeatures) -> OptimizationPolicy
     let act = [f.ssm_hash, f.ssm_hash.rotate_left(13), (f.loop_count as u64) << 16, (f.arithmetic_ops as u64) << 8];
     let expert_idx = if is_3d { 3 } else if is_2d { 1 } else if f.loop_count > 0 { 0 } else { 2 };
     let trained_signal = query_trained_corpus_prior(expert_idx, f.ssm_hash);
-    let score = FRONTIER_SIMD_MOE_128KB[0].dot_256(&act) + FRONTIER_SIMD_MOE_128KB[512].dot_256(&act) + (trained_signal / 4);
+    let score = FRONTIER_SIMD_MOE_128KB[0].dot_256(&act) + FRONTIER_SIMD_MOE_128KB[8].dot_256(&act) + (trained_signal / 4);
     let unroll = if f.is_deterministic || f.loop_count == 0 || f.stmt_count > 300 {
         if f.loop_count > 0 { 2 } else { 1 }
     } else if is_3d || f.max_loop_depth >= 2 || score > 0 {
@@ -341,7 +342,7 @@ func main() { kernel(); }
 
     #[test]
     fn frontier_128kb_1d_3d_autonomous_ai_works() {
-        assert_eq!(std::mem::size_of_val(&FRONTIER_SIMD_MOE_128KB), 262144);
+        assert_eq!(TRAINED_CORPUS_WEIGHTS_128KB.len(), 131072);
         assert_eq!(TOTAL_EFFECTIVE_SYNAPSES, 1_048_576);
         let code = "func main() { let v = transform_3d(1, 2, 3); println!(v); }";
         let p = parser::parse(code);

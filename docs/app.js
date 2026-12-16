@@ -5,8 +5,6 @@
     hello: `func main() {\n    println!("Hello, ArrowLang!");\n}`,
     memory_regions: `func main() {\n    region r1 {\n        let mut x = 42;\n        x += 10;\n        println!(x);\n    }\n}`,
     turbo_simd: `func main() {\n    let v = vec_range(0, 10);\n    let sum = vec_fused_map_filter_sum(v);\n    println!(sum);\n}`,
-    async_http: `func main() {\n    println!("ArrowNet actor worker pool active");\n}`,
-    baremetal_mmio: `func main() {\n    let reg = 0x40000000;\n    println!(reg);\n}`,
     gpu_compute: `func main() {\n    let t = tensor_new(8, 8);\n    println!("GPU accelerator kernel emitted");\n}`,
     scientific_math: `func main() {\n    let x = 3.14159;\n    println!(x);\n}`
 };

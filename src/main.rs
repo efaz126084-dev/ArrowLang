@@ -1,3 +1,4 @@
+mod neural_opt;
 use std::{
     path::{Path, PathBuf},
     process::ExitCode,
@@ -383,6 +384,13 @@ fn run(cli: Cli) -> Result<(), Box<dyn std::error::Error>> {
             render_parse_errors(&file, &source, &parsed.errors)?;
             if !parsed.errors.is_empty() {
                 return Err("Arrow parsing failed".into());
+            }
+            let ai_feats = neural_opt::CodeFeatures::extract_from_ast(&parsed.program, &source);
+            let ai_pol = neural_opt::decide_1d_3d_policy(&source, &ai_feats);
+            neural_opt::record_hebbian_telemetry(std::path::Path::new(".arrow_cache"), &ai_feats, true);
+            if std::env::args().any(|a| a == "--ai-report") {
+                eprintln!("[Arrow Frontier AI | 128 KB 1.05M-Synapse 1D-3D MoE] Dim={:?} | Unroll={}x | SIMD={} | GPU={} | Beam=#{} | Proof=0x{:016x} | {}ns",
+                    ai_pol.dimension, ai_pol.unroll_factor, ai_pol.enable_swar_simd, ai_pol.prefer_gpu_dispatch, ai_pol.pareto_beam_id, ai_pol.proof_hash, ai_pol.inference_ns);
             }
             let diagnostics = checker::check(&source, &parsed.program);
             render_diagnostics(&file, &source, &diagnostics)?;

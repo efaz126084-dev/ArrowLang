@@ -26,7 +26,7 @@ fn core_rejects_type_mismatch_and_immutable_mutation_cleanly() {
 
     // 3. Valid region + nested loop + function pipeline must compile and run deterministically
     let ok_file = base.join("valid_stress.arw");
-    fs::write(&ok_file, "func add1(v: i64) -> i64 { return v + 1; }\nfunc main() {\n    region r {\n        let mut s = 0;\n        let mut i = 1;\n        while i <= 5 {\n            s = s + (i |> add1());\n            i = i + 1;\n        }\n        println!(\"{s}\");\n    }\n}\n").unwrap();
+    fs::write(&ok_file, "func add1(v: i64) -> i64 { return v + 1; }\nfunc main() {\n    region r {\n        let mut s = 0;\n        let mut i = 1;\n        while i <= 5 {\n            s = s + (i |> add1());\n            i = i + 1;\n        }\n        println!(s);\n    }\n}\n").unwrap();
     let out3 = Command::new(bin).args(["run", ok_file.to_str().unwrap()]).output().unwrap();
     assert!(out3.status.success(), "valid stress program failed");
     assert_eq!(String::from_utf8_lossy(&out3.stdout).trim(), "20");

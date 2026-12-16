@@ -834,3 +834,56 @@ window.downloadCode = function(encodedCode, filename = 'code.arw') {
     }, 30);
   }, true);
 })();
+
+
+// VS Code-style draggable split resizer & console expand toggle for Playground
+(function initVsCodeSplitResizer() {
+  function setupResizer() {
+    const pg = document.getElementById('pane-playground');
+    if (!pg || document.getElementById('vscode-split-bar')) return;
+    const editorWrap = pg.querySelector('.editor-container, .code-editor-wrapper, textarea')?.parentElement;
+    const outputWrap = pg.querySelector('.output-container, .console-panel, #console-output')?.parentElement;
+    if (!editorWrap || !outputWrap || editorWrap === outputWrap) return;
+
+    const bar = document.createElement('div');
+    bar.id = 'vscode-split-bar';
+    bar.title = 'Drag up/down to resize Editor & Console (Double-click to reset)';
+    bar.style.cssText = 'height:7px; background:#21262d; border-top:1px solid #30363d; border-bottom:1px solid #30363d; cursor:row-resize; display:flex; align-items:center; justify-content:center; user-select:none; transition:background 0.15s; z-index:20;';
+    bar.innerHTML = '<span style="width:36px; height:3px; border-radius:2px; background:#58a6ff; opacity:0.65;"></span>';
+    bar.onmouseenter = () => bar.style.background = '#1f6feb';
+    bar.onmouseleave = () => bar.style.background = '#21262d';
+
+    outputWrap.parentNode.insertBefore(bar, outputWrap);
+
+    let dragging = false;
+    bar.addEventListener('mousedown', (e) => {
+      dragging = true;
+      document.body.style.cursor = 'row-resize';
+      e.preventDefault();
+    });
+    window.addEventListener('mousemove', (e) => {
+      if (!dragging) return;
+      const rect = pg.getBoundingClientRect();
+      const topH = Math.max(120, Math.min(rect.height - 140, e.clientY - rect.top - 52));
+      editorWrap.style.flex = 'none';
+      editorWrap.style.height = topH + 'px';
+      outputWrap.style.flex = '1 1 auto';
+      outputWrap.style.height = 'auto';
+    });
+    window.addEventListener('mouseup', () => {
+      if (dragging) {
+        dragging = false;
+        document.body.style.cursor = '';
+      }
+    });
+    bar.addEventListener('dblclick', () => {
+      editorWrap.style.flex = '';
+      editorWrap.style.height = '';
+      outputWrap.style.flex = '';
+      outputWrap.style.height = '';
+    });
+  }
+  window.addEventListener('DOMContentLoaded', setupResizer);
+  window.addEventListener('load', setupResizer);
+  setTimeout(setupResizer, 300);
+})();

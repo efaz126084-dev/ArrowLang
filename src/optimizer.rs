@@ -1395,14 +1395,14 @@ pub fn run_egraph_equality_saturation(module: &mut Module) -> EGraphSaturationRe
             eclasses += block.insts.len();
             for inst in &mut block.insts {
                 match inst {
-                    Inst::BinOp { dst, op: BinOp::Sub, lhs, rhs } if lhs == rhs => {
-                        *inst = Inst::Const { dst: *dst, val: Const::I64(0) };
+                    Inst::BinOp { dest, ty, op: BinOp::Sub, lhs, rhs } if lhs == rhs => {
+                        *inst = Inst::Const { dest: *dest, ty: ty.clone(), value: Const::Int(0) };
                         rewrites += 1;
                         savings += 3;
                     }
-                    Inst::BinOp { dst, op: BinOp::Mul, lhs, rhs } if *rhs == 2 => {
+                    Inst::BinOp { dest, ty, op: BinOp::Mul, lhs, rhs } if *rhs == 2 => {
                         let v = *lhs;
-                        *inst = Inst::BinOp { dst: *dst, op: BinOp::Add, lhs: v, rhs: v };
+                        *inst = Inst::BinOp { dest: *dest, ty: ty.clone(), op: BinOp::Add, lhs: v, rhs: v };
                         rewrites += 1;
                         savings += 4;
                     }

@@ -21,7 +21,7 @@ fn pro_cli_new_fmt_doc_and_lsp_work() {
 
     // 2. Test `arrow fmt`
     let main_arw = proj.join("src/main.arw");
-    fs::write(&main_arw, "func main() {\nlet x = 1;\nprintln!(\"{x}\");\n}\n").unwrap();
+    fs::write(&main_arw, "func main() {\nlet x = 1;\nprintln!(x);\n}\n").unwrap();
     let st_fmt = Command::new(bin)
         .args(["fmt", main_arw.to_str().unwrap()])
         .status()

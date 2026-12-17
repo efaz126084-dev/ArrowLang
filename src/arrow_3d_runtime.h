@@ -11,6 +11,7 @@
 static int g_closed = 0, g_left = 0, g_right = 0;
 static float g_mx = 450.0f, g_my = 325.0f, g_dx = 0.0f, g_dy = 0.0f, g_wheel = 0.0f;
 
+#ifdef _WIN32
 static LRESULT CALLBACK VexWndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
  if (msg == WM_CLOSE || msg == WM_DESTROY) { g_closed = 1; PostQuitMessage(0); return 0; }
  if (msg == WM_LBUTTONDOWN) { g_left = 1; SetCapture(hwnd); return 0; }
@@ -24,6 +25,7 @@ static LRESULT CALLBACK VexWndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
  }
  return DefWindowProcA(hwnd, msg, wp, lp);
 }
+#endif
 
 static void proj3d(float x, float y, float z, float yaw, float pitch, float w, float h, float* ox, float* oy, float* oz) {
  float sy = sinf(yaw), cy = cosf(yaw), sp = sinf(pitch), cp = cosf(pitch);
@@ -69,6 +71,9 @@ static void draw_pbr_sphere(uint32_t* buf, int w, int h, float cx, float cy, flo
 }
 
 int64_t _ar_runtime_window_3d(int64_t grav_i, int64_t bounce_i) {
+#ifndef _WIN32
+ (void)grav_i; (void)bounce_i; return 0;
+#else
  int w = 920, h = 660;
  float gravity = (grav_i == 0) ? -9.8f : -(float)grav_i;
  float bounce = (bounce_i <= 0 || bounce_i > 100) ? 0.84f : ((float)bounce_i / 100.0f);
@@ -155,3 +160,5 @@ int64_t _ar_runtime_window_3d(int64_t grav_i, int64_t bounce_i) {
  SelectObject(mem_dc, old_bmp); DeleteObject(hbmp); DeleteDC(mem_dc); ReleaseDC(hwnd, hdc);
  return 0;
 }
+
+#endif

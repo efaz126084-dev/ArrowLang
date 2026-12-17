@@ -6206,3 +6206,10 @@ pub mod hyper_opt {
         }
     }
 }
+
+
+#[allow(dead_code)]
+pub fn verify_polyhedral_tile_safety(sched: &PolyhedralTileSchedule) -> bool {
+    let total_elems = sched.tile_x.saturating_mul(sched.tile_y).saturating_mul(sched.tile_z);
+    sched.tile_x > 0 && sched.tile_y > 0 && sched.tile_z > 0 && total_elems <= 4096
+}

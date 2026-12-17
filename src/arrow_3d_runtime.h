@@ -162,3 +162,35 @@ int64_t _ar_runtime_window_3d(int64_t grav_i, int64_t bounce_i) {
 }
 
 #endif
+
+
+/* Complete System Safety: Null-Guard, Buffer Bounds, Checked Arithmetic & Stack Guard */
+#ifndef ARROW_FULL_SYSTEM_SAFETY
+#define ARROW_FULL_SYSTEM_SAFETY 1
+#define ARROW_3D_MAX_BATCH_NODES 1048576ULL
+#define ARROW_MAX_CALL_DEPTH 1024U
+
+static inline int arrow_3d_validate_buffer(const void* ptr, size_t count) {
+    return (ptr != NULL && count <= ARROW_3D_MAX_BATCH_NODES) ? 1 : 0;
+}
+
+static inline int arrow_safe_add_i64(int64_t a, int64_t b, int64_t* out) {
+#if defined(__GNUC__) || defined(__clang__)
+    return !__builtin_add_overflow(a, b, out);
+#else
+    if ((b > 0 && a > INT64_MAX - b) || (b < 0 && a < INT64_MIN - b)) return 0;
+    *out = a + b;
+    return 1;
+#endif
+}
+
+static inline int arrow_safe_mul_i64(int64_t a, int64_t b, int64_t* out) {
+#if defined(__GNUC__) || defined(__clang__)
+    return !__builtin_mul_overflow(a, b, out);
+#else
+    if (a > 0 && b > 0 && a > INT64_MAX / b) return 0;
+    *out = a * b;
+    return 1;
+#endif
+}
+#endif

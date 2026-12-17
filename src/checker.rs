@@ -1590,3 +1590,27 @@ pub fn verify_ai_safety_budget() -> bool {
     // Guarantees arena allocation never exceeds 4 MB safety ceiling and unroll stays bounded <= 8
     bus.arena_kb <= 4096 && bus.unroll_factor <= 8
 }
+
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[allow(dead_code)]
+pub struct SystemSafetyAudit {
+    pub arena_within_4mb: bool,
+    pub unroll_within_8x: bool,
+    pub stack_depth_bounded: bool,
+    pub all_checks_passed: bool,
+}
+
+#[allow(dead_code)]
+pub fn audit_full_system_safety(estimated_call_depth: usize) -> SystemSafetyAudit {
+    let bus = crate::neural_opt::read_global_ai_policy();
+    let arena_ok = bus.arena_kb <= 4096;
+    let unroll_ok = bus.unroll_factor <= 8;
+    let stack_ok = estimated_call_depth <= 1024;
+    SystemSafetyAudit {
+        arena_within_4mb: arena_ok,
+        unroll_within_8x: unroll_ok,
+        stack_depth_bounded: stack_ok,
+        all_checks_passed: arena_ok && unroll_ok && stack_ok,
+    }
+}

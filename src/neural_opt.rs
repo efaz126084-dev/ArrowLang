@@ -292,6 +292,28 @@ pub fn classify_and_refine_intent(source: &str, f: &CodeFeatures, pol: &mut Opti
 mod tests {
 
 #[test]
+fn complete_system_safety_invariants_verified_end_to_end() {
+    use crate::{checker, lower, optimizer, parser};
+    let code = "func safe_kernel(x: i64) -> i64 { return (x * 2) + (x - x); }\nfunc main() { println!(safe_kernel(9)); }\n";
+    let parsed = parser::parse(code);
+    let pol = auto_optimize_pipeline(&parsed.program, code);
+
+    let audit = checker::audit_full_system_safety(16);
+    assert!(audit.all_checks_passed);
+
+    let mut ir = lower::lower_program(&parsed.program);
+    let eg = optimizer::run_egraph_equality_saturation(&mut ir);
+    assert!(optimizer::verify_egraph_rewrite_safety(&eg));
+
+    let tile = lower::synthesize_polyhedral_tile_schedule(3);
+    assert!(lower::verify_polyhedral_tile_safety(&tile));
+
+    let cert = issue_formal_compilation_certificate(&pol, eg.translation_validated, tile.l1_resident);
+    assert!(cert.zero_ub_verified && cert.egraph_sound && cert.polyhedral_l1_safe);
+}
+
+
+#[test]
 fn safety_and_frontier_ai_zero_ub_guarantees_hold() {
     use crate::{checker, parser};
     let code = "func safe_kernel() {

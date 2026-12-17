@@ -1375,3 +1375,8 @@ pub fn run_final_ai_driven_ssa_pass(module: &mut Module) -> usize {
     }
     optimized_ops
 }
+
+
+pub fn verify_egraph_rewrite_safety(rep: &EGraphSaturationReport) -> bool {
+    rep.translation_validated && rep.rewrites_applied <= rep.eclasses_explored
+}

@@ -1,5 +1,10 @@
 #define WIN32_LEAN_AND_MEAN
+#ifdef _WIN32
 #include <windows.h>
+#else
+#include <time.h>
+#include <unistd.h>
+#endif
 #include <stdint.h>
 #include <math.h>
 

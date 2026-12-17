@@ -288,6 +288,34 @@ pub fn classify_and_refine_intent(source: &str, f: &CodeFeatures, pol: &mut Opti
     intent
 }
 
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct FormalCompilationCertificate {
+    pub egraph_sound: bool,
+    pub polyhedral_l1_safe: bool,
+    pub zero_ub_verified: bool,
+    pub certificate_digest: u64,
+}
+
+#[inline]
+pub fn issue_formal_compilation_certificate(
+    pol: &OptimizationPolicy,
+    egraph_validated: bool,
+    l1_safe: bool,
+) -> FormalCompilationCertificate {
+    let seal = issue_safety_verification_seal(pol);
+    let digest = seal.seal_hash
+        ^ ((egraph_validated as u64) << 62)
+        ^ ((l1_safe as u64) << 61)
+        ^ 0xCE17_F02A_1100_9988;
+    FormalCompilationCertificate {
+        egraph_sound: egraph_validated,
+        polyhedral_l1_safe: l1_safe,
+        zero_ub_verified: seal.bounds_checked && seal.overflow_guarded && seal.arena_within_budget,
+        certificate_digest: digest,
+    }
+}
+
 #[cfg(test)]
 mod tests {
 

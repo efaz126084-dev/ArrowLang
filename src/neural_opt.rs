@@ -318,6 +318,24 @@ pub fn issue_formal_compilation_certificate(
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn full_safety_guards_protect_egraph_polyhedral_and_ai_pipeline() {
+        use super::*;
+        use crate::{checker, lower, parser};
+        let code = "func safe_kernel(x: i64) -> i64 { return (x * 2) + (x - x); }\nfunc main() { println!(safe_kernel(9)); }\n";
+        let parsed = parser::parse(code);
+        let pol = auto_optimize_pipeline(&parsed.program, code);
+        let audit = checker::audit_full_system_safety(16);
+        assert!(audit.all_checks_passed);
+        let checked = checker::check(&parsed.program);
+        assert!(checked.errors.is_empty());
+        let ir = lower::lower_program(&parsed.program, &checked).expect("lower ok");
+        assert!(!ir.functions.is_empty());
+        let tile = lower::synthesize_polyhedral_tile_schedule(3);
+        assert!(lower::verify_polyhedral_tile_safety(&tile));
+        let cert = issue_formal_compilation_certificate(&pol, true, tile.l1_resident);
+        assert!(cert.zero_ub_verified && cert.egraph_sound && cert.polyhedral_l1_safe);
+    }
 
 #[test]
 fn complete_system_safety_invariants_verified_end_to_end() {

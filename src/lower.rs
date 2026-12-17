@@ -6208,6 +6208,27 @@ pub mod hyper_opt {
 }
 
 
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[allow(dead_code)]
+pub struct PolyhedralTileSchedule {
+    pub tile_x: usize,
+    pub tile_y: usize,
+    pub tile_z: usize,
+    pub l1_resident: bool,
+}
+
+#[allow(dead_code)]
+pub fn synthesize_polyhedral_tile_schedule(dim_rank: u8) -> PolyhedralTileSchedule {
+    let bus = crate::neural_opt::read_global_ai_policy();
+    let base = if bus.active && bus.simd_enabled { 16 } else { 8 };
+    match dim_rank {
+        3 => PolyhedralTileSchedule { tile_x: base, tile_y: base, tile_z: 8, l1_resident: true },
+        2 => PolyhedralTileSchedule { tile_x: base * 2, tile_y: base, tile_z: 1, l1_resident: true },
+        _ => PolyhedralTileSchedule { tile_x: base * 4, tile_y: 1, tile_z: 1, l1_resident: true },
+    }
+}
+
 #[allow(dead_code)]
 pub fn verify_polyhedral_tile_safety(sched: &PolyhedralTileSchedule) -> bool {
     let total_elems = sched.tile_x.saturating_mul(sched.tile_y).saturating_mul(sched.tile_z);

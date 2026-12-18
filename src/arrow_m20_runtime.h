@@ -9,6 +9,9 @@
 #include <windows.h>
 #else
 #include <sys/socket.h>
+#include <netinet/in.h>
+#include <arpa/inet.h>
+#include <fcntl.h>
 #include <unistd.h>
 #endif
 static inline int64_t* _ar_vd(int64_t h);

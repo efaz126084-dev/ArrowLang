@@ -403,7 +403,7 @@ pub fn format_source(src: &str) -> String {
             cleaned.push(c);
         }
         let line = cleaned.trim_end().to_string();
-        out.push_str(&" ".repeat(depth as usize));
+        out.push_str(&" ".repeat((depth as usize) * 4));
         out.push_str(&line);
         out.push('\n');
         if line.ends_with('{') {

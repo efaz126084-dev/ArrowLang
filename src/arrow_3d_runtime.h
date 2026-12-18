@@ -159,9 +159,8 @@ int64_t _ar_runtime_window_3d(int64_t grav_i, int64_t bounce_i) {
  }
  SelectObject(mem_dc, old_bmp); DeleteObject(hbmp); DeleteDC(mem_dc); ReleaseDC(hwnd, hdc);
  return 0;
-}
-
 #endif
+}
 
 
 /* Complete System Safety: Null-Guard, Buffer Bounds, Checked Arithmetic & Stack Guard */

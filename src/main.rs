@@ -1100,3 +1100,13 @@ fn render_diagnostics(
     }
     Ok(())
 }
+
+
+#[allow(dead_code)]
+fn normalize_mobile_target_triple(raw: &str) -> &str {
+    match raw.trim() {
+        "android" | "android-arm64" | "aarch64-linux-android" => "aarch64-linux-android",
+        "ios" | "ios-arm64" | "aarch64-apple-ios" => "aarch64-apple-ios",
+        other => other,
+    }
+}

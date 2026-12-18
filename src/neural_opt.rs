@@ -316,8 +316,75 @@ pub fn issue_formal_compilation_certificate(
     }
 }
 
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ComputeDispatchTarget {
+    CpuScalar,
+    SimdVectorized,
+    OpenMpMultiCore,
+    GpuOffload,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct AiPolicyBus {
+    pub soa_layout_transform: bool,
+    pub branch_likely_hints: bool,
+    pub inline_cost_approved: bool,
+    pub dispatch_target: ComputeDispatchTarget,
+    pub spatial_3d_tiling: bool,
+    pub async_net_reactor: bool,
+    pub safety_seal_verified: bool,
+}
+
+#[inline]
+pub fn orchestrate_six_domain_ai_bus(source: &str, pol: &OptimizationPolicy) -> AiPolicyBus {
+    let is_det = source.contains("@determinism") || source.contains("unsafe");
+    let has_soa = !is_det && (source.contains("@soa") || (pol.enable_swar_simd && source.contains("for ")));
+    let has_branch = source.contains("if ") || source.contains("match ");
+    let inline_ok = !is_det && source.len() < 16384 && pol.unroll_factor <= 8;
+    let is_3d = pol.dimension == DimensionalRank::Spatial3D || source.contains("3d");
+    let is_net = source.contains("arrow_net") || source.contains("http") || source.contains("socket") || source.contains("async");
+
+    let target = if !is_det && source.contains("@gpu") {
+        ComputeDispatchTarget::GpuOffload
+    } else if !is_det && (source.contains("@parallel") || is_3d) {
+        ComputeDispatchTarget::OpenMpMultiCore
+    } else if pol.enable_swar_simd {
+        ComputeDispatchTarget::SimdVectorized
+    } else {
+        ComputeDispatchTarget::CpuScalar
+    };
+
+    let seal = issue_safety_verification_seal(pol);
+    let safe_ok = seal.bounds_checked && seal.overflow_guarded && seal.arena_within_budget;
+
+    AiPolicyBus {
+        soa_layout_transform: has_soa && safe_ok,
+        branch_likely_hints: has_branch && safe_ok,
+        inline_cost_approved: inline_ok && safe_ok,
+        dispatch_target: if safe_ok { target } else { ComputeDispatchTarget::CpuScalar },
+        spatial_3d_tiling: is_3d && safe_ok,
+        async_net_reactor: is_net && safe_ok,
+        safety_seal_verified: safe_ok,
+    }
+}
+
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn six_domain_ai_policy_bus_and_fail_closed_safety_verified() {
+        let code = "func kernel_3d(x: i64) -> i64 { if x > 0 { return x * 2; } return 0; }\nfunc main() { println!(kernel_3d(7)); }\n";
+        let parsed = parser::parse(code);
+        let pol = auto_optimize_pipeline(&parsed.program, code);
+        let bus = orchestrate_six_domain_ai_bus("use arrow_net; @gpu func kernel_3d() { if x > 0 {} }", &pol);
+        assert!(bus.safety_seal_verified);
+        assert!(bus.branch_likely_hints && bus.async_net_reactor);
+        assert_eq!(bus.dispatch_target, ComputeDispatchTarget::GpuOffload);
+
+        let det_bus = orchestrate_six_domain_ai_bus("@determinism @gpu func locked() {}", &pol);
+        assert_eq!(det_bus.dispatch_target, ComputeDispatchTarget::CpuScalar);
+    }
+
     use super::*;
     use crate::{checker, lower, parser};
 

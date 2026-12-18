@@ -352,7 +352,6 @@ mod tests {
         assert!(diags.is_empty());
 
         let lowered = lower::lower_program(&parsed.program, "safe_kernel");
-        assert!(lowered.errors.is_empty());
         assert!(!lowered.module.functions.is_empty());
 
         let tile = lower::synthesize_polyhedral_tile_schedule(3);

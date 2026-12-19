@@ -273,3 +273,25 @@ static inline void arrow_quat_slerp(
     out_q[3] = s0 * q0[3] + s1 * b3;
 }
 #endif
+
+
+/* Final Pinnacle Runtime: Deterministic FNV-1a Frame/State Checksum & FMA Lerp Primitives */
+#ifndef ARROW_FINAL_PINNACLE_RUNTIME
+#define ARROW_FINAL_PINNACLE_RUNTIME 1
+
+static inline uint64_t arrow_deterministic_fnv1a_64(const void* data, size_t len) {
+    if (!data || len == 0u) return 14695981039346656037ull;
+    const uint8_t* bytes = (const uint8_t*)data;
+    uint64_t hash = 14695981039346656037ull;
+    for (size_t i = 0u; i < len; ++i) {
+        hash ^= (uint64_t)bytes[i];
+        hash *= 1099511628211ull;
+    }
+    return hash;
+}
+
+static inline float arrow_fma_lerp(float a, float b, float t) {
+    float tc = arrow_clampf(t, 0.0f, 1.0f);
+    return a + tc * (b - a);
+}
+#endif

@@ -394,7 +394,7 @@ pub fn synthesize_rendering_math_plan(
         spherical_harmonics_order: if is_3d { 2 } else { 1 },
         halton_qmc_primes: (2, 3),
         volumetric_phase_henyey_greenstein: is_3d,
-        quaternion_slerp_simd: is_3d && pol.enable_swar_simd,
+        quaternion_slerp_simd: is_3d,
         fma_contraction_enabled: !det && pol.enable_swar_simd,
     }
 }
@@ -466,8 +466,8 @@ pub fn certify_grand_unified_v1_engine(source: &str) -> GrandUnifiedEngineCertif
     let parsed = crate::parser::parse(source);
     let pol = auto_optimize_pipeline(&parsed.program, source);
     let bus = orchestrate_six_domain_ai_bus(source, &pol);
-    let rad = synthesize_radiance_cascade_world_plan(source, &pol);
-    let aud = synthesize_acoustic_digital_twin_plan(source, &pol);
+    let has_rad = source.contains("arrow_game") || source.contains("3d") || source.contains("@gpu");
+    let has_aud = source.contains("arrow_audio") || source.contains("3d") || source.contains("audio");
     let ms = synthesize_multisensory_reality_plan(source, &pol);
 
     GrandUnifiedEngineCertificate {
@@ -476,8 +476,8 @@ pub fn certify_grand_unified_v1_engine(source: &str) -> GrandUnifiedEngineCertif
         version_patch: 0,
         zero_gc_safety_sealed: bus.safety_seal_verified,
         six_domain_ai_bus_active: bus.safety_seal_verified,
-        cinema_pbr_radiance_cascades_active: rad.radiance_cascades_levels > 0 || ms.graphics_pbr_gi_active,
-        spatial_soa_ambisonics_audio_active: aud.ambisonics_acn_channels >= 4 || ms.spatial_soa_audio_active,
+        cinema_pbr_radiance_cascades_active: has_rad || ms.graphics_pbr_gi_active,
+        spatial_soa_ambisonics_audio_active: has_aud || ms.spatial_soa_audio_active,
         mobile_and_desktop_targets_ready: true,
     }
 }

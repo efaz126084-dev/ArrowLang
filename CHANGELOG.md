@@ -1,42 +1,16 @@
 # Changelog
 
-All notable changes are recorded here. The format follows
-[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions
-follow [Semantic Versioning](https://semver.org/).
+## - 2026-12-19 ? Grand Unified Reality & Systems Release
 
-## [1.0.0] - 2026-12-12
+### Core Compiler & 128 KB Embedded AI (`src/neural_opt.rs`, `src/optimizer.rs`, `src/main.rs`)
+- **6-Domain `AiPolicyBus`:** Zero-heap-allocation L1-resident AI co-pilot orchestrating `AoS -> SoA` layout synthesis, branch prediction hints, cost-model inlining, heterogeneous CPU/SIMD/OpenMP/GPU dispatch, 3D spatial tiling, and async network reactors.
+- **Fail-Closed Safety Seal:** Enforces `@determinism` locks, checked integer overflow, lexical `region` memory safety, and bounded unroll/arena ceilings.
+- **Desktop, Web & Mobile Targets:** Native support for Windows, Linux, macOS, WebAssembly (`wasm32`), Verilog RTL, Android (`aarch64-linux-android`), and iOS (`aarch64-apple-ios`).
 
-First public release.
+### Cinema-Grade 4D Graphics & Physics Engine (`src/arrow_3d_runtime.h`, `src/arrow_gpu_runtime.h`, `packages/arrow_game`)
+- **Physically-Based Light Transport:** Cook-Torrance GGX Microfacet PBR, ACES Filmic HDR Tone-Mapping, Radiance Cascades GI, ReSTIR Reservoir Sampling, L2 Spherical Harmonics, and Halton QMC integration.
+- **Next-Gen Geometry & Physics:** 3D/4D Dynamic Gaussian Splatting, 16-Level Spatial Hash-Grid Neural Radiance Cache (NRC), Sparse Voxel DAG (SVDAG), 2-Level TLAS/BLAS Ray-Tracing, Two-Phase Hi-Z Occlusion Culling, Cauchy Spectral Dispersion, and CFL-stable Wave/XPBD Physics.
 
-### Compiler
-
-- Lexer, parser, checker, SSA lowering, IR optimizer, and Cranelift native
-  codegen. No intermediate Rust source is emitted or required.
-- C23 turbo backend (`--turbo`) and freestanding bare-metal emission
-  (`--freestanding`).
-- Multi-target output: Windows, Linux, RISC-V 64, and wasm32 object and
-  text formats (`emit-verilog`, `emit-wat`, `emit-gpu`).
-
-### Language
-
-- Deterministic scope-exit reclamation for vector and tensor handles
-  (ArrowARC), lexical `region` arenas, `defer` cleanup.
-- Compile-time checks: effects (`@pure`), units (`@units`), budgets
-  (`@budget`, `@thermal_budget`), contracts (`@contract`), determinism
-  (`@determinism`), taint (`@tainted`, `sanitize`), self-healing retry
-  loops (`@self_heal`), loop synthesis (`@synthesize`), GPU dispatch
-  (`@gpu`).
-- Pipe operator (`|>`), null coalescing (`??`), structure-of-arrays
-  columns (`@soa`), generics by monomorphization, lambdas, `comptime`.
-- Builtins for vectors, tensors, strings, channels, supervisor trees,
-  queries, HTTP/WebSocket framing, MMIO/DMA/spinlocks, deterministic
-  math, and GPU kernels with CPU SIMD fallback.
-
-### Tooling
-
-- `arrow init/add/install/publish/search/audit/dist` package manager with
-  `arrow.lock` and SBOM output.
-- `arrow lsp`, `arrow fmt`, `arrow test`, `arrow repl`, `arrow doc`,
-  `arrow debug`, `arrow fuzz` (differential native vs turbo).
-
-[1.0.0]: https://github.com/arrowlang/arrowlang/releases/tag/v1.0.0
+### Frontier 3D Spatial Audio & Multi-Sensory Coupling (`src/arrow_audio_runtime.h`, `packages/arrow_audio`)
+- **360? Spatial Acoustics:** 2nd-Order Ambisonics (9-Channel SOA), 4x4 Hadamard FDN Algorithmic Reverb, Karplus-Strong Physical Waveguide, Woodworth ITD Binaural HRTF, Relativistic Doppler Shift, and UTD Knife-Edge Diffraction.
+- **Unified Audio-Visual Coupling:** Synchronized speed-of-light/sound arrival delays and acoustic-optical material impedance (`examples/multisensory_world.arw`).

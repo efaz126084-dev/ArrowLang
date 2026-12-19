@@ -399,8 +399,42 @@ pub fn synthesize_rendering_math_plan(
     }
 }
 
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct MultiSensoryRealityAiPlan {
+    pub unified_av_physics_coupled: bool,
+    pub graphics_pbr_gi_active: bool,
+    pub spatial_soa_audio_active: bool,
+    pub frame_sync_budget_us: u32,
+}
+
+#[inline]
+pub fn synthesize_multisensory_reality_plan(
+    source: &str,
+    pol: &OptimizationPolicy,
+) -> MultiSensoryRealityAiPlan {
+    let has_gfx = source.contains("arrow_game") || source.contains("render") || source.contains("pbr") || pol.dimension == DimensionalRank::Spatial3D;
+    let has_aud = source.contains("arrow_audio") || source.contains("audio") || source.contains("sound") || source.contains("ambisonic");
+    MultiSensoryRealityAiPlan {
+        unified_av_physics_coupled: has_gfx && has_aud,
+        graphics_pbr_gi_active: has_gfx,
+        spatial_soa_audio_active: has_aud,
+        frame_sync_budget_us: if has_gfx && has_aud { 8333 } else { 16666 },
+    }
+}
+
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn unified_multisensory_audio_visual_ai_verified() {
+        let code = "func world_av_3d() -> i64 { return 120; }\nfunc main() { println!(world_av_3d()); }\n";
+        let parsed = parser::parse(code);
+        let pol = auto_optimize_pipeline(&parsed.program, code);
+        let av = synthesize_multisensory_reality_plan("use arrow_game; use arrow_audio; func world_av_3d() {}", &pol);
+        assert!(av.unified_av_physics_coupled && av.graphics_pbr_gi_active && av.spatial_soa_audio_active);
+        assert_eq!(av.frame_sync_budget_us, 8333);
+    }
+
     #[test]
     fn rendering_math_sh_qmc_phase_and_quaternion_ai_verified() {
         let code = "func integrate_radiance_3d() -> i64 { return 60; }\nfunc main() { println!(integrate_radiance_3d()); }\n";

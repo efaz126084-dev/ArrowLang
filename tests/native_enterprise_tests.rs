@@ -184,6 +184,14 @@ fn native_cache_diamond_selective_rebuild() {
     let mtime = |g: &ModuleGraph, n: &str| -> Option<std::time::SystemTime> {
         g.cached_object(n, CodegenOptions::default().target, &dir)
             .and_then(|p| fs::metadata(p).ok())
+            .or_else(|| {
+                let obj_dir = dir.join(".arrow_cache").join("obj");
+                fs::read_dir(obj_dir).ok().and_then(|rd| {
+                    rd.filter_map(|e| e.ok())
+                        .find(|e| e.file_name().to_string_lossy().starts_with(&format!("{n}_")))
+                        .and_then(|e| e.metadata().ok())
+                })
+            })
             .and_then(|m| m.modified().ok())
     };
     let g1b = ModuleGraph::discover(&main, CodegenOptions::default().target, "binary-base2", 2).unwrap();

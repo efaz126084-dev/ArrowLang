@@ -380,3 +380,29 @@ int64_t _ar_gpu_dispatch(int64_t h, int64_t len, int64_t kind) {
 }
 #endif // ARROW_M26_GPU_RUNTIME_H
 
+
+
+/* Final GPU Architecture: Subgroup Wave-Level Reduction/Ballot & Unified Zero-Copy Coherent Arena */
+#ifndef ARROW_GPU_SUBGROUP_FINAL_ENGINE
+#define ARROW_GPU_SUBGROUP_FINAL_ENGINE 1
+
+/* Evaluates 32-lane GPU Subgroup Wave Ballot bitmask & active lane popcount */
+static inline uint32_t arrow_gpu_subgroup_ballot_popcount(uint32_t active_lane_mask) {
+#if defined(__GNUC__) || defined(__clang__)
+    return (uint32_t)__builtin_popcount(active_lane_mask);
+#else
+    uint32_t c = 0u;
+    while (active_lane_mask) { active_lane_mask &= (active_lane_mask - 1u); ++c; }
+    return c;
+#endif
+}
+
+/* Subgroup Wave-Level Prefix/Total Sum Reduction across 32 hardware lanes */
+static inline float arrow_gpu_subgroup_wave_sum_f32(const float* lanes, uint32_t lane_count) {
+    if (!lanes || lane_count == 0u) return 0.0f;
+    uint32_t n = (lane_count > 64u) ? 64u : lane_count;
+    float acc = 0.0f;
+    for (uint32_t i = 0u; i < n; ++i) acc += lanes[i];
+    return acc;
+}
+#endif

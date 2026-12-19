@@ -369,8 +369,49 @@ pub fn orchestrate_six_domain_ai_bus(source: &str, pol: &OptimizationPolicy) -> 
     }
 }
 
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct NeuralRenderingMathPlan {
+    pub spherical_harmonics_order: u8,
+    pub halton_qmc_primes: (u8, u8),
+    pub volumetric_phase_henyey_greenstein: bool,
+    pub quaternion_slerp_simd: bool,
+    pub fma_contraction_enabled: bool,
+}
+
+#[inline]
+pub fn synthesize_rendering_math_plan(
+    source: &str,
+    pol: &OptimizationPolicy,
+) -> NeuralRenderingMathPlan {
+    let is_3d = pol.dimension == DimensionalRank::Spatial3D
+        || source.contains("arrow_game")
+        || source.contains("quat")
+        || source.contains("render")
+        || source.contains("3d");
+    let det = source.contains("@determinism");
+    NeuralRenderingMathPlan {
+        spherical_harmonics_order: if is_3d { 2 } else { 1 },
+        halton_qmc_primes: (2, 3),
+        volumetric_phase_henyey_greenstein: is_3d,
+        quaternion_slerp_simd: is_3d && pol.enable_swar_simd,
+        fma_contraction_enabled: !det && pol.enable_swar_simd,
+    }
+}
+
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn rendering_math_sh_qmc_phase_and_quaternion_ai_verified() {
+        let code = "func integrate_radiance_3d() -> i64 { return 60; }\nfunc main() { println!(integrate_radiance_3d()); }\n";
+        let parsed = parser::parse(code);
+        let pol = auto_optimize_pipeline(&parsed.program, code);
+        let mplan = synthesize_rendering_math_plan("use arrow_game; func integrate_radiance_3d() {}", &pol);
+        assert_eq!(mplan.spherical_harmonics_order, 2);
+        assert_eq!(mplan.halton_qmc_primes, (2, 3));
+        assert!(mplan.volumetric_phase_henyey_greenstein && mplan.quaternion_slerp_simd);
+    }
+
     #[test]
     fn six_domain_ai_policy_bus_and_fail_closed_safety_verified() {
         let code = "func kernel_3d(x: i64) -> i64 { if x > 0 { return x * 2; } return 0; }\nfunc main() { println!(kernel_3d(7)); }\n";

@@ -193,3 +193,73 @@ static inline int arrow_safe_mul_i64(int64_t a, int64_t b, int64_t* out) {
 #endif
 }
 #endif
+
+
+/* Advanced Rendering Math: L2 Spherical Harmonics, Halton QMC, Henyey-Greenstein Phase & Quaternion SLERP */
+#ifndef ARROW_RENDER_MATH_FRONTIER
+#define ARROW_RENDER_MATH_FRONTIER 1
+
+/* Van der Corput / Halton Radical Inverse for Low-Discrepancy Quasi-Monte Carlo Sampling */
+static inline float arrow_halton_sequence(uint32_t index, uint32_t base) {
+    if (base < 2U) return 0.0f;
+    float f = 1.0f;
+    float r = 0.0f;
+    uint32_t i = index;
+    while (i > 0U) {
+        f /= (float)base;
+        r += f * (float)(i % base);
+        i /= base;
+    }
+    return r;
+}
+
+/* Henyey-Greenstein Volumetric Scattering Phase Function (g in [-0.99, 0.99]) */
+static inline float arrow_henyey_greenstein_phase(float cos_theta, float g) {
+    float gc = arrow_clampf(g, -0.95f, 0.95f);
+    float g2 = gc * gc;
+    float denom = 1.0f + g2 - 2.0f * gc * arrow_clampf(cos_theta, -1.0f, 1.0f);
+    if (denom <= 1e-5f) denom = 1e-5f;
+    return (1.0f - g2) / (12.5663706f * denom * sqrtf(denom));
+}
+
+/* 9-Coefficient L2 Spherical Harmonics (SH) Diffuse Irradiance Evaluator */
+static inline float arrow_sh_l2_eval(const float c[9], float nx, float ny, float nz) {
+    if (!c) return 0.0f;
+    float y00  = 0.282095f;
+    float y1_1 = 0.488603f * ny;
+    float y10  = 0.488603f * nz;
+    float y11  = 0.488603f * nx;
+    float y2_2 = 1.092548f * nx * ny;
+    float y2_1 = 1.092548f * ny * nz;
+    float y20  = 0.315392f * (3.0f * nz * nz - 1.0f);
+    float y21  = 1.092548f * nx * nz;
+    float y22  = 0.546274f * (nx * nx - ny * ny);
+    return c[0]*y00 + c[1]*y1_1 + c[2]*y10 + c[3]*y11
+         + c[4]*y2_2 + c[5]*y2_1 + c[6]*y20 + c[7]*y21 + c[8]*y22;
+}
+
+/* Normalized Quaternion SLERP (Spherical Linear Interpolation without Gimbal Lock) */
+static inline void arrow_quat_slerp(
+    const float q0[4], const float q1[4], float t, float out_q[4]
+) {
+    if (!q0 || !q1 || !out_q) return;
+    float tc = arrow_clampf(t, 0.0f, 1.0f);
+    float dot = q0[0]*q1[0] + q0[1]*q1[1] + q0[2]*q1[2] + q0[3]*q1[3];
+    float b0 = q1[0], b1 = q1[1], b2 = q1[2], b3 = q1[3];
+    if (dot < 0.0f) { dot = -dot; b0 = -b0; b1 = -b1; b2 = -b2; b3 = -b3; }
+    float s0, s1;
+    if (dot > 0.9995f) {
+        s0 = 1.0f - tc;
+        s1 = tc;
+    } else {
+        float theta = acosf(arrow_clampf(dot, -1.0f, 1.0f));
+        float sin_t = sinf(theta);
+        s0 = sinf((1.0f - tc) * theta) / sin_t;
+        s1 = sinf(tc * theta) / sin_t;
+    }
+    out_q[0] = s0 * q0[0] + s1 * b0;
+    out_q[1] = s0 * q0[1] + s1 * b1;
+    out_q[2] = s0 * q0[2] + s1 * b2;
+    out_q[3] = s0 * q0[3] + s1 * b3;
+}
+#endif

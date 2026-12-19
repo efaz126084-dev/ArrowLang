@@ -1,3 +1,21 @@
+# ArrowLang ? Zero-GC Systems, Embedded Sovereign AI, 4D Reality & Silicon RTL Language
+
+**ArrowLang (`.arw`)** is a high-performance, statically typed, **zero-garbage-collection systems programming language**, **1.58-bit ternary AI compiler**, **real-time 3D/4D graphics & spatial audio engine**, and **Verilog RTL hardware description language** powered by the **Unified Hybrid Arrow Engine** (Cranelift Native Machine Codegen + C23 Hardware SIMD + 128KB L1-Resident Sovereign AI).
+
+### Why Developers Choose ArrowLang
+- **Zero-GC Memory Safety (`region { ... }` & `ArrowARC`):** Deterministic, pause-free stack/arena memory management without manual `malloc`/`free` or complex borrow-checker lifetime annotations.
+- **128KB L1-Resident Sovereign Master AI (`@private`, `arrow ai-status`):** Built-in 100+ year domain archetype mastery, 1D?4D tensor topology planning, and air-gapped per-project `SovereignLoRA` auto-tuning with zero outbound code leakage.
+- **Unified Multi-Target Compilation:** Compile a single `.arw` codebase to **Native CPU Binaries** (Windows, Linux, macOS), **C23 Turbo SIMD** (`-O3 -flto -fopenmp`), **WebAssembly (`wasm32`)**, **GPU Work Graphs / Vulkan 1.3 RT**, and **Silicon Hardware Chips (`arrow emit-verilog`)**.
+- **Native 3D/4D Graphics & 48kHz Spatial Audio:** Built-in Cook-Torrance GGX PBR, ACES HDR, Wavefront `.OBJ` / `.BMP` loaders, 2nd-Order Ambisonics, and direct screen/speaker hardware APIs (`launch_3d_window`, `play_spatial_sound`).
+
+| Capability | C / C++ | Rust | Python + PyTorch | **ArrowLang (`.arw`)** |
+| :--- | :--- | :--- | :--- | :--- |
+| **Zero-GC Native Speed** | Yes (Manual) | Yes (Lifetimes) | No (GC + GIL) | **Yes (Lexical `region` + Cranelift/C23)** |
+| **Built-in Sovereign Compiler AI** | No | No | External Heavy Runtime | **Yes (128KB L1 Air-Gapped Master AI)** |
+| **Compile-Time Units & Contracts** | No | Partial | Runtime Only | **Yes (`@units`, `@contract`, `@budget`)** |
+| **Direct Silicon Chip RTL Output** | No | No | No | **Yes (`arrow emit-verilog` & `--freestanding`)** |
+| **Native 3D PBR & Spatial Audio** | External SDKs | External Crates | External Libraries | **Yes (Built-in `launch_3d_window` & `play_spatial_sound`)** |
+
 [![CI](https://github.comefaz126084-dev/ArrowLang/actions/workflows/ci.yml/badge.svg)](https://github.comefaz126084-dev/ArrowLang/actions/workflows/ci.yml) [![License: Apache-2.0](https://shields.io)](https://github.comefaz126084-dev/ArrowLang/blob/main/LICENSE) [![Live Docs](https://shields.io)](https://efaz126084-dev.github.io/ArrowLang/)
 
 # ArrowLang

@@ -1,0 +1,19 @@
+
+
+// Frontier Declarative 3D Audio & Acoustic Twin Syntax APIs
+func utd_diffraction_permille(extra_path_cm: i64, freq_hz: i64) -> i64 {
+    if extra_path_cm <= 0 { return 1000; }
+    let f = if freq_hz < 20 { 20 } else { freq_hz };
+    let atten = (extra_path_cm * f) / 34300;
+    let gain = 1000 - atten;
+    return if gain < 25 { 25 } else { gain };
+}
+
+func simulate_acoustic_twin_frame(dist_m: i64, room_vol_m3: i64, material_id: i64) -> i64 {
+    let atten = spatial_attenuation_permille(dist_m);
+    let pitch = doppler_pitch_hz(440, 5, 18);
+    let rt60 = room_reverb_decay_ms(room_vol_m3);
+    let refl = wall_reflection_gain_permille(material_id);
+    let ch = ambisonics_channel_count(2);
+    return atten + pitch + rt60 + refl + ch;
+}

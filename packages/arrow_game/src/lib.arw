@@ -36,3 +36,31 @@ func halton_base2_fixed16(index: i64) -> i64 {
     }
     return r;
 }
+
+
+// Frontier Declarative Graphics & Physics Syntax APIs
+func ggx_ndf_milli(ndoth_milli: i64, roughness_milli: i64) -> i64 {
+    let r = if roughness_milli < 45 { 45 } else if roughness_milli > 1000 { 1000 } else { roughness_milli };
+    let a = (r * r) / 1000;
+    let a2 = (a * a) / 1000;
+    let nh = if ndoth_milli < 0 { 0 } else if ndoth_milli > 1000 { 1000 } else { ndoth_milli };
+    let nh2 = (nh * nh) / 1000;
+    let d = (nh2 * (a2 - 1000)) / 1000 + 1000;
+    let denom = (3141 * ((d * d) / 1000)) / 1000;
+    return if denom <= 0 { 1000 } else { (a2 * 1000) / denom };
+}
+
+func frustum_sphere_visible(z_m: i64, radius_m: i64, max_draw_m: i64) -> i64 {
+    if z_m + radius_m < 0 { return 0; }
+    if z_m - radius_m > max_draw_m { return 0; }
+    return 1;
+}
+
+func simulate_light_transport_frame(dist_m: i64, roughness_milli: i64) -> i64 {
+    let lod = compute_lod_level(dist_m);
+    let steps = adaptive_raymarch_steps(lod);
+    let fresnel = pbr_fresnel_schlick_milli(850, 40);
+    let ndf = ggx_ndf_milli(920, roughness_milli);
+    let hdr = aces_tonemap_fixed(1650);
+    return steps + fresnel + ndf + hdr;
+}

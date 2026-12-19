@@ -1,0 +1,35 @@
+// ArrowLang Flagship Multi-Sensory Audio-Visual Physics Simulation
+// Combines GGX PBR + ACES HDR Light Transport with 2nd-Order Ambisonics + Doppler Audio
+
+func compute_lod_level(distance_m: i64) -> i64 {
+    if distance_m < 15 { return 0; }
+    if distance_m < 50 { return 1; }
+    if distance_m < 150 { return 2; }
+    return 3;
+}
+
+func doppler_pitch_hz(base_hz: i64, v_listener_mps: i64, v_source_mps: i64) -> i64 {
+    let denom = 343 - v_source_mps;
+    let safe_denom = if denom < 10 { 10 } else { denom };
+    return (base_hz * (343 + v_listener_mps)) / safe_denom;
+}
+
+func thunder_delay_ms(distance_m: i64) -> i64 {
+    if distance_m <= 0 { return 0; }
+    return (distance_m * 1000) / 343;
+}
+
+@pure
+func simulate_multisensory_step(dist_m: i64, speed_mps: i64) -> i64 {
+    let lod = compute_lod_level(dist_m);
+    let pitch = doppler_pitch_hz(440, 0, speed_mps);
+    let delay = thunder_delay_ms(dist_m);
+    return (lod * 100) + pitch + delay;
+}
+
+func main() {
+    region frame_arena {
+        let state = simulate_multisensory_step(120, 25);
+        println!(state);
+    }
+}

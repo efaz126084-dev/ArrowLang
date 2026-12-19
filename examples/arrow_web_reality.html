@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>ArrowLang Kerr Geodesic Raytracer & Quantum-Acoustic Studio</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #03050a; color: #e2e8f0; font-family: system-ui, -apple-system, sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; overflow: hidden; }
+  canvas { width: 94vw; max-width: 1200px; height: 65vh; border: 1px solid #1e293b; border-radius: 14px; box-shadow: 0 25px 80px rgba(0,0,0,0.92); cursor: grab; }
+  canvas:active { cursor: grabbing; }
+  .bar { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: center; }
+  button, select { background: #111827; color: #f8fafc; border: 1px solid #334155; padding: 9px 15px; border-radius: 9px; font-weight: 600; cursor: pointer; font-size: 13px; }
+  button.primary { background: #2563eb; border-color: #3b82f6; }
+  button.primary:hover { background: #1d4ed8; }
+  button:hover, select:hover { border-color: #60a5fa; }
+  .badge { font-size: 12px; color: #93c5fd; padding: 7px 12px; background: #0b1120; border-radius: 8px; border: 1px solid #1e3a8a; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<canvas id="glc"></canvas>
+<div class="bar">
+  <button class="primary" id="audioToggle">Start 3D HRTF Quantum Audio</button>
+  <select id="modeSelect">
+    <option value="0">Physics: Kerr Spinning Black Hole & Photon Ring</option>
+    <option value="1">Physics: Cook-Torrance GGX PBR + Volumetric Nebula</option>
+    <option value="2">Physics: Quantum Wave-Interference & Spectral Caustics</option>
+  </select>
+  <button id="pulseBtn">Emit Gravitational Wave Chirp</button>
+  <span class="badge" id="telemetry">GPU WebGL2 Geodesic Engine &bull; 60 FPS</span>
+</div>
+<script id="vs" type="x-shader/x-vertex">#version 300 es
+in vec2 a_pos;
+void main() { gl_Position = vec4(a_pos, 0.0, 1.0); }
+</script>
+<script id="fs" type="x-shader/x-fragment">#version 300 es
+precision highp float;
+out vec4 fragColor;
+uniform vec2 u_res;
+uniform float u_time;
+uniform vec2 u_cam;
+uniform int u_mode;
+
+float hash31(vec3 p) {
+  p = fract(p * 0.1031);
+  p += dot(p, p.yzx + 33.33);
+  return fract((p.x + p.y) * p.z);
+}
+float noise3(vec3 p) {
+  vec3 i = floor(p), f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(
+    mix(mix(hash31(i), hash31(i + vec3(1,0,0)), f.x),
+        mix(hash31(i + vec3(0,1,0)), hash31(i + vec3(1,1,0)), f.x), f.y),
+    mix(mix(hash31(i + vec3(0,0,1)), hash31(i + vec3(1,0,1)), f.x),
+        mix(hash31(i + vec3(0,1,1)), hash31(i + vec3(1,1,1)), f.x), f.y), f.z
+  );
+}
+float fbm(vec3 p) {
+  float v = 0.0, a = 0.5;
+  for (int i = 0; i < 4; i++) { v += a * noise3(p); p *= 2.04; a *= 0.5; }
+  return v;
+}
+vec3 acesFilmic(vec3 x) {
+  return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0);
+}
+vec3 blackbody(float temp) {
+  vec3 c = vec3(1.0, 0.42, 0.12) * temp;
+  c += vec3(0.35, 0.65, 1.25) * max(0.0, temp - 0.85);
+  return c;
+}
+void main() {
+  vec2 uv = (gl_FragCoord.xy * 2.0 - u_res) / min(u_res.x, u_res.y);
+  float yaw = u_cam.x + u_time * 0.14;
+  float pitch = clamp(u_cam.y, -0.55, 0.85);
+  vec3 ro = vec3(sin(yaw) * 4.4 * cos(pitch), sin(pitch) * 4.4 + 0.25, cos(yaw) * 4.4 * cos(pitch));
+  vec3 fw = normalize(-ro);
+  vec3 rt = normalize(cross(fw, vec3(0.0, 1.0, 0.0)));
+  vec3 up = cross(rt, fw);
+  vec3 rd = normalize(fw + uv.x * rt * 0.82 + uv.y * up * 0.82);
+  vec3 col = vec3(0.0);
+
+  if (u_mode == 0) {
+    vec3 p = ro, v = rd;
+    float rs = 0.68, spin = 0.28;
+    vec3 accum = vec3(0.0);
+    bool captured = false;
+    for (int i = 0; i < 110; i++) {
+      float r2 = dot(p, p);
+      float r = sqrt(r2);
+      if (r < rs) { captured = true; break; }
+      if (r > 18.0) break;
+      vec3 hvec = cross(p, v);
+      float h2 = dot(hvec, hvec);
+      vec3 frameDrag = spin * cross(vec3(0.0, 1.0, 0.0), p) / (r2 * r + 0.05);
+      vec3 accel = -1.5 * rs * h2 * p / (r2 * r2 * r + 1e-4) + frameDrag * 0.18;
+      float dt = clamp(r * 0.075, 0.03, 0.35);
+      vec3 nextP = p + v * dt + 0.5 * accel * dt * dt;
+      v = normalize(v + accel * dt);
+      float photonGlow = exp(-abs(r - rs * 1.5) * 14.0) * 0.025;
+      accum += vec3(0.95, 0.72, 0.45) * photonGlow;
+      if ((p.y * nextP.y <= 0.0) && r > rs * 1.32 && r < 3.5) {
+        float tHit = abs(p.y) / (abs(p.y - nextP.y) + 1e-5);
+        vec3 hit = mix(p, nextP, tHit);
+        float rad = length(hit.xz);
+        float ang = atan(hit.z, hit.x) + u_time * (1.85 / (rad + 0.3));
+        float turb = fbm(vec3(rad * 3.5, ang * 2.0, u_time * 0.35));
+        float ring = smoothstep(rs * 1.32, rs * 1.85, rad) * (1.0 - smoothstep(2.2, 3.5, rad));
+        vec3 tang = normalize(vec3(-hit.z, 0.0, hit.x));
+        float doppler = clamp(1.0 + 0.58 * dot(tang, -v), 0.35, 2.0);
+        accum += blackbody(ring * (0.65 + 0.85 * turb) * doppler) * 1.35;
+      }
+      p = nextP;
+    }
+    if (!captured) {
+      float stars = pow(hash31(floor(v * 260.0)), 28.0) * 2.5;
+      float neb = fbm(v * 3.2 + vec3(0.0, u_time * 0.03, 0.0));
+      col += vec3(stars) + vec3(0.06, 0.12, 0.28) * pow(neb, 2.2);
+    }
+    col += accum;
+  } else if (u_mode == 1) {
+    vec3 lightDir = normalize(vec3(0.6, 0.75, 0.5));
+    float t = 0.0; bool hit = false;
+    for (int i = 0; i < 80; i++) {
+      float d = length(ro + rd * t) - 1.05;
+      if (d < 0.002) { hit = true; break; }
+      t += d; if (t > 16.0) break;
+    }
+    float neb = fbm(rd * 4.0 + vec3(u_time * 0.08));
+    col = mix(vec3(0.03, 0.06, 0.15), vec3(0.28, 0.14, 0.45), neb);
+    if (hit) {
+      vec3 p = ro + rd * t, n = normalize(p), h = normalize(lightDir - rd);
+      float diff = max(dot(n, lightDir), 0.0);
+      float spec = pow(max(dot(n, h), 0.0), 96.0) * 2.2;
+      float fres = 0.04 + 0.96 * pow(1.0 - max(dot(n, -rd), 0.0), 5.0);
+      col = vec3(0.95, 0.72, 0.24) * (0.15 + 0.85 * diff) + vec3(1.0, 0.9, 0.7) * (spec + fres * 0.5);
+    }
+  } else {
+    float w1 = sin(length(uv - vec2(cos(u_time)*0.4, sin(u_time)*0.3)) * 26.0 - u_time * 5.0);
+    float w2 = sin(length(uv + vec2(cos(u_time*0.8)*0.4, sin(u_time*0.7)*0.3)) * 26.0 - u_time * 5.0);
+    float amp = (w1 + w2) * 0.5;
+    col = vec3(0.5 + 0.5 * sin(amp * 3.1), 0.5 + 0.5 * sin(amp * 3.1 + 2.1), 0.5 + 0.5 * sin(amp * 3.1 + 4.2)) * 0.85;
+  }
+  col = pow(acesFilmic(col), vec3(0.4545));
+  fragColor = vec4(col, 1.0);
+}
+</script>
+
+<script>
+const canvas = document.getElementById('glc');
+const gl = canvas.getContext('webgl2');
+function compile(type, src) {
+  const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s;
+}
+const prog = gl.createProgram();
+gl.attachShader(prog, compile(gl.VERTEX_SHADER, document.getElementById('vs').textContent));
+gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, document.getElementById('fs').textContent));
+gl.linkProgram(prog); gl.useProgram(prog);
+
+const buf = gl.createBuffer();
+gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+const loc = gl.getAttribLocation(prog, 'a_pos');
+gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+const uRes = gl.getUniformLocation(prog, 'u_res');
+const uTime = gl.getUniformLocation(prog, 'u_time');
+const uCam = gl.getUniformLocation(prog, 'u_cam');
+const uMode = gl.getUniformLocation(prog, 'u_mode');
+
+let camX = 0.25, camY = 0.18, drag = false, lx = 0, ly = 0, mode = 0;
+canvas.onmousedown = e => { drag = true; lx = e.clientX; ly = e.clientY; };
+window.onmouseup = () => drag = false;
+window.onmousemove = e => {
+  if (!drag) return;
+  camX += (e.clientX - lx) * 0.008; camY += (e.clientY - ly) * 0.006;
+  lx = e.clientX; ly = e.clientY;
+};
+document.getElementById('modeSelect').onchange = e => mode = parseInt(e.target.value, 10);
+
+let actx = null, panner = null, osc1 = null, osc2 = null, audioOn = false;
+function createImpulseReverb(ctx, seconds = 1.8, decay = 2.4) {
+  const len = Math.floor(ctx.sampleRate * seconds);
+  const ir = ctx.createBuffer(2, len, ctx.sampleRate);
+  for (let ch = 0; ch < 2; ch++) {
+    const d = ir.getChannelData(ch);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay);
+  }
+  const conv = ctx.createConvolver(); conv.buffer = ir; return conv;
+}
+
+document.getElementById('audioToggle').onclick = () => {
+  if (!actx) {
+    actx = new (window.AudioContext || window.webkitAudioContext)();
+    osc1 = actx.createOscillator(); osc2 = actx.createOscillator();
+    const gain = actx.createGain(), wet = actx.createGain();
+    panner = actx.createPanner(); panner.panningModel = 'HRTF';
+    const conv = createImpulseReverb(actx);
+    osc1.type = 'sine'; osc1.frequency.value = 110;
+    osc2.type = 'triangle'; osc2.frequency.value = 220.5;
+    gain.gain.value = 0.12; wet.gain.value = 0.38;
+    osc1.connect(panner); osc2.connect(panner);
+    panner.connect(gain); panner.connect(conv); conv.connect(wet);
+    gain.connect(actx.destination); wet.connect(actx.destination);
+    osc1.start(); osc2.start();
+    audioOn = true;
+    document.getElementById('audioToggle').textContent = '3D HRTF Quantum Audio: ON';
+  } else if (audioOn) {
+    actx.suspend(); audioOn = false;
+    document.getElementById('audioToggle').textContent = '3D HRTF Quantum Audio: PAUSED';
+  } else {
+    actx.resume(); audioOn = true;
+    document.getElementById('audioToggle').textContent = '3D HRTF Quantum Audio: ON';
+  }
+};
+
+document.getElementById('pulseBtn').onclick = () => {
+  const c = actx || new (window.AudioContext || window.webkitAudioContext)();
+  const o = c.createOscillator(), p = c.createStereoPanner(), g = c.createGain();
+  o.type = 'sine';
+  o.frequency.setValueAtTime(55, c.currentTime);
+  o.frequency.exponentialRampToValueAtTime(380, c.currentTime + 0.65);
+  o.frequency.exponentialRampToValueAtTime(42, c.currentTime + 1.35);
+  p.pan.setValueAtTime(-0.9, c.currentTime);
+  p.pan.linearRampToValueAtTime(0.9, c.currentTime + 1.35);
+  g.gain.setValueAtTime(0.35, c.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 1.4);
+  o.connect(p).connect(g).connect(c.destination);
+  o.start(); o.stop(c.currentTime + 1.4);
+};
+
+let lastFpsT = performance.now(), frames = 0;
+const tel = document.getElementById('telemetry');
+function frame(ms) {
+  const t = ms * 0.001;
+  frames++;
+  if (ms - lastFpsT >= 500) {
+    const fps = Math.round((frames * 1000) / (ms - lastFpsT));
+    tel.textContent = 'GPU WebGL2 Geodesic Engine ? ' + fps + ' FPS ? ' + canvas.width + 'x' + canvas.height;
+    frames = 0; lastFpsT = ms;
+  }
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+  gl.viewport(0, 0, w, h);
+  gl.uniform2f(uRes, w, h);
+  gl.uniform1f(uTime, t);
+  gl.uniform2f(uCam, camX, camY);
+  gl.uniform1i(uMode, mode);
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+  if (audioOn && panner && osc1 && osc2) {
+    panner.positionX.value = Math.cos(t * 1.1) * 3.0;
+    panner.positionZ.value = Math.sin(t * 1.1) * 3.0;
+    const doppler = 1.0 + 0.14 * Math.sin(t * 1.1);
+    osc1.frequency.value = 110 * doppler;
+    osc2.frequency.value = 220.5 * doppler;
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

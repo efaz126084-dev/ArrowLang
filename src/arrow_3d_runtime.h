@@ -1,3 +1,13 @@
+#ifndef ARROW_CLAMPF_DEFINED
+#define ARROW_CLAMPF_DEFINED 1
+#include <stdint.h>
+#include <stddef.h>
+#include <math.h>
+static inline float arrow_clampf(float v, float lo, float hi) {
+    return v < lo ? lo : (v > hi ? hi : v);
+}
+#endif
+
 #define WIN32_LEAN_AND_MEAN
 #ifdef _WIN32
 #include <windows.h>

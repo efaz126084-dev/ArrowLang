@@ -32,11 +32,12 @@ fn pro_cli_new_fmt_doc_and_lsp_work() {
 
     // 3. Test `arrow doc`
     let st_doc = Command::new(bin)
+        .current_dir(&proj)
         .args(["doc", main_arw.to_str().unwrap()])
         .status()
         .expect("failed to run arrow doc");
     assert!(st_doc.success(), "arrow doc failed");
-    assert!(proj.join("src/arrow_docs.html").exists(), "arrow doc did not emit html");
+    assert!(proj.join("API_DOCS.md").exists(), "arrow doc did not emit API_DOCS.md");
 
     let _ = fs::remove_dir_all(&base);
 }

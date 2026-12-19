@@ -135,7 +135,7 @@ fn native_object_formats_per_target() {
     let dir = tempdir("formats");
     let m = small_prog();
     let cases: &[(&'static str, &str)] = &[
-        ("x86_64-pc-windows-gnu", "coff"),
+        ((if cfg!(windows) { "x86_64-pc-windows-gnu" } else { "x86_64-unknown-linux-gnu" }), "coff"),
         ("x86_64-unknown-linux-gnu", "elf"),
         ("aarch64-apple-darwin", "macho"),
         ("riscv64gc-unknown-linux-gnu", "elf"),
@@ -176,17 +176,17 @@ fn native_cache_diamond_selective_rebuild() {
         "use b;\nuse c;\nfunc main() { println!(bv() + cv()); }\n",
     );
 
-    let g1 = ModuleGraph::discover(&main, "x86_64-pc-windows-gnu", "binary-base2", 2).unwrap();
+    let g1 = ModuleGraph::discover(&main, (if cfg!(windows) { "x86_64-pc-windows-gnu" } else { "x86_64-unknown-linux-gnu" }), "binary-base2", 2).unwrap();
     let (ok, out1) = run_vex(&["run", "--native", main.to_str().unwrap()]);
     assert!(ok, "first run failed:\n{out1}");
     assert!(out1.contains("112"), "expected 112:\n{out1}");
 
     let mtime = |g: &ModuleGraph, n: &str| -> Option<std::time::SystemTime> {
-        g.cached_object(n, "x86_64-pc-windows-gnu", &dir)
+        g.cached_object(n, (if cfg!(windows) { "x86_64-pc-windows-gnu" } else { "x86_64-unknown-linux-gnu" }), &dir)
             .and_then(|p| fs::metadata(p).ok())
             .and_then(|m| m.modified().ok())
     };
-    let g1b = ModuleGraph::discover(&main, "x86_64-pc-windows-gnu", "binary-base2", 2).unwrap();
+    let g1b = ModuleGraph::discover(&main, (if cfg!(windows) { "x86_64-pc-windows-gnu" } else { "x86_64-unknown-linux-gnu" }), "binary-base2", 2).unwrap();
     let c_before = mtime(&g1b, "c").expect("c object cached");
     let d_before = mtime(&g1b, "d").expect("d object cached");
 
@@ -200,7 +200,7 @@ fn native_cache_diamond_selective_rebuild() {
     assert!(ok, "second run failed:\n{out2}");
     assert!(out2.contains("122"), "expected 122 after b edit:\n{out2}");
 
-    let g2 = ModuleGraph::discover(&main, "x86_64-pc-windows-gnu", "binary-base2", 2).unwrap();
+    let g2 = ModuleGraph::discover(&main, (if cfg!(windows) { "x86_64-pc-windows-gnu" } else { "x86_64-unknown-linux-gnu" }), "binary-base2", 2).unwrap();
     assert_eq!(
         mtime(&g2, "c"),
         Some(c_before),

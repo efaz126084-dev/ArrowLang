@@ -67,7 +67,7 @@ int64_t _ar_std_load_score(void) {
  FILE* f = fopen("savegame.txt", "r");
  if (!f) return 0;
  long long val = 0;
- fscanf(f, "ArrowLang SaveData | Player High Score: %lld", &val);
+ if (fscanf(f, "ArrowLang SaveData | Player High Score: %lld", &val) != 1) { val = 0; }
  fclose(f);
  return (int64_t)val;
 }

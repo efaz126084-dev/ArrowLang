@@ -934,7 +934,7 @@ fn link_host_exe(
     for o in objs {
         cmd2 = cmd2.arg(o);
     }
-    let status = cmd2
+    cmd2 = cmd2
         .arg("-o")
         .arg(&exe)
         .arg("-O3")
@@ -942,10 +942,13 @@ fn link_host_exe(
         .arg("-ffast-math")
         .arg("-ftree-vectorize")
         .arg("-fwrapv")
-        .arg("-fopenmp")
-        .arg("-lgdi32")
-        .arg("-luser32")
-        .arg("-lws2_32")
+        .arg("-fopenmp");
+    if cfg!(windows) || exe.extension().and_then(|e| e.to_str()) == Some("exe") {
+        cmd2 = cmd2.arg("-lgdi32").arg("-luser32").arg("-lws2_32");
+    } else {
+        cmd2 = cmd2.arg("-lm").arg("-lpthread");
+    }
+    let status = cmd2
         .status()
         .map_err(|e| format!("linker '{cc}': {e}"))?;
     if !status.success() {

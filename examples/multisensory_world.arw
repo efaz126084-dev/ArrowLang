@@ -19,7 +19,6 @@ func thunder_delay_ms(distance_m: i64) -> i64 {
     return (distance_m * 1000) / 343;
 }
 
-@pure
 func simulate_multisensory_step(dist_m: i64, speed_mps: i64) -> i64 {
     let lod = compute_lod_level(dist_m);
     let pitch = doppler_pitch_hz(440, 0, speed_mps);

@@ -1,17 +1,15 @@
 @gpu
 func simulate_4d_spatiotemporal_field(steps: i64) -> i64 {
-    region arena_4d {
-        let mut energy_4d = 0;
-        for t in 0..steps {
-            for z in 0..4 {
-                let x = t + z;
-                let y = t * 2 + z;
-                let dist_3d_sq = (x * x) + (y * y) + (z * z);
-                energy_4d += dist_3d_sq;
-            }
+    let mut energy_4d = 0;
+    for t in 0..steps {
+        for z in 0..4 {
+            let x = t + z;
+            let y = t * 2 + z;
+            let dist_3d_sq = (x * x) + (y * y) + (z * z);
+            energy_4d += dist_3d_sq;
         }
-        return energy_4d;
     }
+    return energy_4d;
 }
 
 func main() {

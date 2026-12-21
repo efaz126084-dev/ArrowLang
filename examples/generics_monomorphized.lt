@@ -1,0 +1,29 @@
+@pure @determinism
+func clamp_val<T: Numeric + Comparable>(v: T, lo: T, hi: T) -> T {
+    if v < lo {
+        return lo;
+    } else if v > hi {
+        return hi;
+    } else {
+        return v;
+    }
+}
+
+@pure @determinism
+func pick_branch<T: Primitive>(cond: bool, a: T, b: T) -> T {
+    if cond {
+        return a;
+    } else {
+        return b;
+    }
+}
+
+func main() {
+    region gen_final_arena {
+        let int_clamped = clamp_val(150, 0, 100);
+        let float_clamped = clamp_val(3.5, 0.0, 2.0);
+        let chosen = pick_branch(true, int_clamped, 0);
+        println!(chosen);
+        println!(float_clamped);
+    }
+}

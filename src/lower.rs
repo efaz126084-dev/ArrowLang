@@ -3159,6 +3159,45 @@ fn mono_name(base: &str, subst: &[(String, Ty)]) -> String {
 }
 
 /// clone a generic AST function with substitution + mangled name.
+fn verify_generic_bounds(g: &GenericInfo, subst: &[(String, Ty)]) -> Result<(), String> {
+    if subst.len() > 16 {
+        return Err(g.ast.span.format_error("", "monomorphization arity limit (16) exceeded"));
+    }
+    if let Some(gp) = &g.ast.generic_params {
+        for item in gp.trim().trim_start_matches('<').trim_end_matches('>').split(',') {
+            if let Some((param, bounds)) = item.split_once(':') {
+                let pname = param.trim();
+                if let Some((_, ty)) = subst.iter().find(|(n, _)| n == pname) {
+                    let tsp = ty_spelling(*ty);
+                    for raw_b in bounds.split('+') {
+                        let bname = raw_b.trim();
+                        if bname.is_empty() { continue; }
+                        let ok = match bname {
+                            "Numeric" => tsp == "i64" || tsp == "f64",
+                            "Integral" => tsp == "i64",
+                            "Float" => tsp == "f64",
+                            "Bitwise" => tsp == "i64" || tsp == "bool",
+                            "Comparable" => tsp == "i64" || tsp == "f64" || tsp == "bool",
+                            "Primitive" => tsp == "i64" || tsp == "f64" || tsp == "bool",
+                            _ => {
+                                return Err(g.ast.span.format_error("", &format!(
+                                    "unknown generic capability bound `{bname}` on `{pname}`"
+                                )));
+                            }
+                        };
+                        if !ok {
+                            return Err(g.ast.span.format_error("", &format!(
+                                "type `{tsp}` does not satisfy compound capability bound `{bname}` on `{pname}`"
+                            )));
+                        }
+                    }
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
 fn monomorphize(g: &GenericInfo, subst: &[(String, Ty)], mangled: &str) -> AstFunction {
     let mut f = g.ast.clone();
     f.name = mangled.to_string();
@@ -3198,6 +3237,7 @@ fn ensure_mono(l: &mut Lowerer, fname: &str, subst: &[(String, Ty)]) -> Result<S
         .get(fname)
         .cloned()
         .ok_or_else(|| format!("unknown generic function `{fname}`"))?;
+    verify_generic_bounds(&g, subst)?;
     let mangled = mono_name(&g.base_name, subst);
     if l.mono_done.contains(&mangled) || l.fn_sigs.contains_key(&mangled) {
         return Ok(mangled);

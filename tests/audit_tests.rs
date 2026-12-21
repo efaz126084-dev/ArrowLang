@@ -7,12 +7,12 @@ use std::{
     },
 };
 
-use arrowlang::{autofix, checker, lower, ownership, parser, runtime::VexArena};
+use lightning::{autofix, checker, lower, ownership, parser, runtime::VexArena};
 
 fn temporary_path(extension: &str) -> PathBuf {
     static NEXT_ID: AtomicUsize = AtomicUsize::new(0);
     std::env::temp_dir().join(format!(
-        "arrowlang-audit-{}-{}.{}",
+        "lightning-audit-{}-{}.{}",
         std::process::id(),
         NEXT_ID.fetch_add(1, Ordering::Relaxed),
         extension
@@ -90,7 +90,7 @@ fn malformed_utf8_and_deep_inputs_return_diagnostics_without_panicking() {
     let lp = lower::lower_program(&parsed.program, "deep");
     let _ = lp;
 
-    let oversized = " ".repeat(arrowlang::lexer::MAX_SOURCE_BYTES + 1);
+    let oversized = " ".repeat(lightning::lexer::MAX_SOURCE_BYTES + 1);
     assert!(
         parser::parse(&oversized)
             .errors
@@ -229,7 +229,7 @@ fn file_autofix_applies_safe_clones_and_refuses_unfixable_diagnostics() {
 #[test]
 fn arena_clear_drops_cyclic_shared_nodes_once() {
     struct Node {
-        next: Option<arrowlang::runtime::Shared<Node>>,
+        next: Option<lightning::runtime::Shared<Node>>,
         drops: Arc<AtomicUsize>,
     }
 

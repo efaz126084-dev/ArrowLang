@@ -22,4 +22,4 @@ jobs:
       - name: Build Release Compiler
         run: cargo build --release --bin arrow
       - name: Run Fuzz Shard ${{ matrix.shard }}
-        run: ./target/release/arrow fuzz --iterations ${{ github.event.inputs.iterations_per_shard || '5000' }}
+        run: ./target/release/lightning fuzz --iterations ${{ github.event.inputs.iterations_per_shard || '5000' }}

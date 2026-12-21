@@ -3,11 +3,11 @@
 //! (diamond graph selective rebuild), cycle/missing-import diagnostics, and
 //! end-to-end native execution of compiled programs.
 
-use arrowlang::backend::RadixArchitecture;
-use arrowlang::ir::Ty;
-use arrowlang::module_graph::ModuleGraph;
-use arrowlang::native_codegen::{CodegenOptions, compile_module, detect_format};
-use arrowlang::optimizer::OptLevel;
+use lightning::backend::RadixArchitecture;
+use lightning::ir::Ty;
+use lightning::module_graph::ModuleGraph;
+use lightning::native_codegen::{CodegenOptions, compile_module, detect_format};
+use lightning::optimizer::OptLevel;
 use std::{fs, path::PathBuf, process::Command};
 
 fn exe() -> &'static str {
@@ -35,11 +35,11 @@ fn run_vex(args: &[&str]) -> (bool, String) {
     (out.status.success(), s.replace("\r\n", "\n"))
 }
 
-fn small_prog() -> arrowlang::ir::Module {
+fn small_prog() -> lightning::ir::Module {
     let src = "func main() { let mut s: i64 = 0; for i in 0..5 { s += i; } println!(s); }\n";
-    let p = arrowlang::parser::parse(src);
+    let p = lightning::parser::parse(src);
     assert!(p.errors.is_empty(), "{:?}", p.errors);
-    let lp = arrowlang::lower::lower_program(&p.program, "main");
+    let lp = lightning::lower::lower_program(&p.program, "main");
     assert!(lp.native, "lowering failed: {}", lp.reason);
     lp.module
 }
@@ -49,7 +49,7 @@ fn native_exec_computes_loop_sum() {
     let dir = tempdir("exec_sum");
     let f = write(
         &dir,
-        "main.arw",
+        "main.lt",
         "func main() { let mut s = 0; for i in 0..5 { s += i; } println!(s); }\n",
     );
     let (ok, out) = run_vex(&["run", "--native", f.to_str().unwrap()]);
@@ -66,12 +66,12 @@ fn native_exec_cross_module_call() {
     let dir = tempdir("exec_xmod");
     write(
         &dir,
-        "math_util.arw",
+        "math_util.lt",
         "func add3(a: i64, b: i64, c: i64) -> i64 { return a + b + c; }\n",
     );
     let f = write(
         &dir,
-        "main.arw",
+        "main.lt",
         "use math_util;\nfunc main() { let r = add3(10, 20, 12); println!(r); }\n",
     );
     let (ok, out) = run_vex(&["run", "--native", f.to_str().unwrap()]);
@@ -85,7 +85,7 @@ fn native_exec_zero_iteration_loop() {
     let dir = tempdir("exec_zero");
     let f = write(
         &dir,
-        "main.arw",
+        "main.lt",
         "func main() { let mut s = 7; for i in 5..5 { s += i; } println!(s); }\n",
     );
     let (ok, out) = run_vex(&["run", "--native", f.to_str().unwrap()]);
@@ -159,20 +159,20 @@ fn native_object_formats_per_target() {
 #[test]
 fn native_cache_diamond_selective_rebuild() {
     let dir = tempdir("diamond");
-    write(&dir, "d.arw", "func dv() -> i64 { return 1; }\n");
+    write(&dir, "d.lt", "func dv() -> i64 { return 1; }\n");
     write(
         &dir,
-        "b.arw",
+        "b.lt",
         "use d;\nfunc bv() -> i64 { return dv() + 10; }\n",
     );
     write(
         &dir,
-        "c.arw",
+        "c.lt",
         "use d;\nfunc cv() -> i64 { return dv() + 100; }\n",
     );
     let main = write(
         &dir,
-        "main.arw",
+        "main.lt",
         "use b;\nuse c;\nfunc main() { println!(bv() + cv()); }\n",
     );
 
@@ -201,7 +201,7 @@ fn native_cache_diamond_selective_rebuild() {
     std::thread::sleep(std::time::Duration::from_millis(30));
     write(
         &dir,
-        "b.arw",
+        "b.lt",
         "use d;\nfunc bv() -> i64 { return dv() + 20; }\n",
     );
     let (ok, out2) = run_vex(&["run", "--native", main.to_str().unwrap()]);
@@ -232,11 +232,11 @@ fn native_cache_diamond_selective_rebuild() {
 #[test]
 fn native_import_cycle_is_clear_error() {
     let dir = tempdir("cycle");
-    write(&dir, "a.arw", "use b;\nfunc av() -> i64 { return bv(); }\n");
-    write(&dir, "b.arw", "use a;\nfunc bv() -> i64 { return av(); }\n");
+    write(&dir, "a.lt", "use b;\nfunc av() -> i64 { return bv(); }\n");
+    write(&dir, "b.lt", "use a;\nfunc bv() -> i64 { return av(); }\n");
     let main = write(
         &dir,
-        "main.arw",
+        "main.lt",
         "use a;\nfunc main() { println!(av()); }\n",
     );
     let (ok, out) = run_vex(&["run", "--native", main.to_str().unwrap()]);
@@ -254,7 +254,7 @@ fn native_missing_import_no_panic() {
     let dir = tempdir("missing");
     let f = write(
         &dir,
-        "main.arw",
+        "main.lt",
         "use nope;\nfunc main() { println!(1); }\n",
     );
     let (_ok, out) = run_vex(&["run", "--native", f.to_str().unwrap()]);
@@ -267,7 +267,7 @@ fn native_exec_nested_if_else_inside_while() {
     let dir = tempdir("while_if_else");
     let f = write(
         &dir,
-        "main.arw",
+        "main.lt",
         "func main() { let mut n = 0; let mut sum = 0; while n < 5 { if n % 2 == 0 { sum += n; } else { sum += 1; } n += 1; } println!(sum); }\n",
     );
     let (ok, out) = run_vex(&["run", "--native", f.to_str().unwrap()]);
@@ -285,7 +285,7 @@ fn native_exec_nested_for_loops() {
     let dir = tempdir("nested_for");
     let f = write(
         &dir,
-        "main.arw",
+        "main.lt",
         "func main() { let mut sum = 0; for i in 0..3 { for j in 0..2 { sum += i * 2 + j; } } println!(sum); }\n",
     );
     let (ok, out) = run_vex(&["run", "--native", f.to_str().unwrap()]);
@@ -323,7 +323,7 @@ fn native_path_with_spaces_runs() {
     let base = tempdir("spaces");
     let dir = base.join("my proj");
     fs::create_dir_all(&dir).unwrap();
-    let f = write(&dir, "main.arw", "func main() { println!(99); }\n");
+    let f = write(&dir, "main.lt", "func main() { println!(99); }\n");
     let (ok, out) = run_vex(&["run", "--native", f.to_str().unwrap()]);
     assert!(ok, "run in spaced path failed:\n{out}");
     assert!(out.contains("99"), "expected 99:\n{out}");

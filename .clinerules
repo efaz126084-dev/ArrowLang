@@ -1,0 +1,5 @@
+﻿# ArrowLang Autonomous Multi-Agent Engineering Protocol
+- **Context Strategy**: Always load `.arrow_1m_context_bundle.txt` or inspect `src/*.rs`, `src/*.h`, and `tests/*.rs` together before modifying any file.
+- **Cross-Platform C23 Law**: Wrap all Win32/Winsock2 headers and APIs inside `#ifdef _WIN32` and provide full POSIX headers (`<sys/socket.h>`, `<netinet/in.h>`, `<arpa/inet.h>`, `<fcntl.h>`, `<unistd.h>`, `<time.h>`) in `#else`.
+- **Zero-GC & Safety Invariant**: Never introduce GC overhead, unchecked pointer arithmetic, or integer overflow in compiler passes or runtime headers.
+- **Verification Loop**: After editing, verify syntax and run targeted tests before finalizing.

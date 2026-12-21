@@ -1,4 +1,4 @@
-use arrowlang::{checker, lower, parser, runtime};
+use lightning::{checker, lower, parser, runtime};
 #[allow(unused_imports)]
 use std::process::Command;
 
@@ -130,8 +130,8 @@ fn cli_scaffold_templates() {
             !proj.join("Cargo.toml").exists(),
             "M17: scaffold must not write a Cargo manifest"
         );
-        let main_vx = std::fs::read_to_string(proj.join("src/main.arw")).unwrap();
-        assert!(main_vx.contains(needle), "{tmpl} main.arw={main_vx}");
+        let main_vx = std::fs::read_to_string(proj.join("src/main.lt")).unwrap();
+        assert!(main_vx.contains(needle), "{tmpl} main.lt={main_vx}");
         let _ = std::fs::remove_dir_all(&dir);
     }
 }

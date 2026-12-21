@@ -1,4 +1,4 @@
-//! step debugger over the ArrowLang IR trace (`arrow debug <file.arw>`).
+//! step debugger over the Lightning IR trace (`arrow debug <file.lt>`).
 //! Maps IR instructions to exact (line, col) spans; supports scripted
 //! breakpoints, step execution, variable inspection, and deterministic
 //! `@replayable` reverse-step trace inspection.

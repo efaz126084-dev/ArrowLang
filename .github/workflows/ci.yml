@@ -38,13 +38,13 @@ jobs:
 
       - name: Fuzz & Self-Consistency (Unified Arrow Engine)
         shell: bash
-        run: ./target/release/arrow fuzz --iterations 250
+        run: ./target/release/lightning fuzz --iterations 250
 
       - name: Run examples
         shell: bash
         run: |
-          for f in examples/*.arw; do
+          for f in examples/*.lt; do
             echo "== $f"
-            ./target/release/arrow run "$f"
+            ./target/release/lightning run "$f"
           done
 

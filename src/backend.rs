@@ -1,5 +1,5 @@
-//! Pluggable radix/hardware abstraction. ArrowLang SSA IR is lowered through
-//! a `BackendEmitter` selected by `--radix`, so `.arw` source never changes.
+//! Pluggable radix/hardware abstraction. Lightning SSA IR is lowered through
+//! a `BackendEmitter` selected by `--radix`, so `.lt` source never changes.
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum RadixArchitecture {
@@ -34,7 +34,7 @@ impl RadixArchitecture {
     }
 }
 
-/// Trait every native backend implements; swap radix without touching `.arw`.
+/// Trait every native backend implements; swap radix without touching `.lt`.
 pub trait BackendEmitter: Send + Sync {
     fn radix(&self) -> RadixArchitecture;
     /// Lower an integer constant to the backend digit representation.

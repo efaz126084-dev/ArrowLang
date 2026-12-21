@@ -17,10 +17,10 @@ fn pro_cli_new_fmt_doc_and_lsp_work() {
         .expect("failed to run arrow new");
     assert!(st_new.success(), "arrow new failed");
     assert!(proj.join("arrow.toml").exists());
-    assert!(proj.join("src/main.arw").exists());
+    assert!(proj.join("src/main.lt").exists());
 
     // 2. Test `arrow fmt`
-    let main_arw = proj.join("src/main.arw");
+    let main_arw = proj.join("src/main.lt");
     fs::write(&main_arw, "func main() {\nlet x = 1;\nprintln!(x);\n}\n").unwrap();
     let st_fmt = Command::new(bin)
         .args(["fmt", main_arw.to_str().unwrap()])

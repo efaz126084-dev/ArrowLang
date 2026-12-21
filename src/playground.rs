@@ -10,7 +10,7 @@ use std::{
 pub fn run_server(port: u16) -> Result<(), Box<dyn std::error::Error>> {
     let addr = format!("127.0.0.1:{port}");
     let listener = TcpListener::bind(&addr)?;
-    println!("ArrowLang playground server running at http://{addr}");
+    println!("Lightning playground server running at http://{addr}");
     println!("Serving static files from 'docs/' and handling /api/run");
 
     for stream in listener.incoming() {
@@ -240,7 +240,7 @@ fn execute_arrow_code(code: &str) -> RunResult {
     let start = Instant::now();
     let temp_dir = std::env::temp_dir();
     let file_id = format!("arrow_run_{}", uuid_simple());
-    let arw_path = temp_dir.join(format!("{file_id}.arw"));
+    let arw_path = temp_dir.join(format!("{file_id}.lt"));
 
     if let Err(e) = fs::write(&arw_path, code) {
         return RunResult {
@@ -252,7 +252,7 @@ fn execute_arrow_code(code: &str) -> RunResult {
         };
     }
 
-    let exe = std::env::current_exe().unwrap_or_else(|_| PathBuf::from("arrow"));
+    let exe = std::env::current_exe().unwrap_or_else(|_| PathBuf::from("lightning"));
     let child_res = Command::new(&exe)
         .arg("run")
         .arg(&arw_path)

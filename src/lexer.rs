@@ -76,7 +76,7 @@ pub fn line_col(source: &str, span: Span) -> (usize, usize) {
     span.line_col(source)
 }
 
-/// `[ArrowLang Error at Line X, Col Y]: <message>` for `span` in `source`.
+/// `[Lightning Error at Line X, Col Y]: <message>` for `span` in `source`.
 pub fn format_error(source: &str, span: Span, message: &str) -> String {
     span.format_error(source, message)
 }

@@ -1,4 +1,4 @@
-use arrowlang::{checker, lower, parser, runtime::ChaserSoA};
+use lightning::{checker, lower, parser, runtime::ChaserSoA};
 
 #[test]
 fn soa_invariants_push_swap_remove() {

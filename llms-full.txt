@@ -1,21 +1,2 @@
-# ArrowLang Specification & AI Tutor Manual
-
-## Rules
-1. Entry point is `func main()`. Types: `i64`, `f64`, `bool`.
-2. `@pure` forbids I/O (`println!`) and external mutation.
-3. `@pure @determinism` functions synthesize to Verilog RTL via `arrow emit-verilog`.
-4. `@contract(requires: ..., ensures: ...)` is statically checked by `arrow prove`.
-
-## Example
-```arrow
-@pure @determinism
-func add_nums(x: i64, y: i64) -> i64 {
-    return x + y;
-}
-
-func main() {
-    region mem {
-        println!(add_nums(12, 30));
-    }
-}
-```
+# Lightning Language Guide
+Use `func`, `let`, `let mut`, `region`, `@pure`, `@contract`, `@determinism`. CLI: `lightning check/prove/run/emit-verilog`.

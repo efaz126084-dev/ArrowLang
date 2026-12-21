@@ -7,14 +7,14 @@ use std::path::{Path, PathBuf};
 
 pub const VCACHE_VERSION: &str = "2";
 
-/// Stamp of the running compiler binary (`arrow.exe`): its `Metadata::modified()`
-/// time plus length. Hashed into every cache key, so recompiling `arrow.exe`
+/// Stamp of the running compiler binary (`lightning.exe`): its `Metadata::modified()`
+/// time plus length. Hashed into every cache key, so recompiling `lightning.exe`
 /// automatically invalidates stale `.arrow_cache` objects. Falls back to a
 /// version-only stamp if the executable metadata is unavailable.
 pub fn compiler_stamp() -> String {
-    // edge fix: the stamp must agree between `arrow.exe` (which writes
+    // edge fix: the stamp must agree between `lightning.exe` (which writes
     // cache objects) and test binaries linking this library (which probe
-    // them). Search ancestors of the running exe for `arrow.exe`/`arrow.exe`
+    // them). Search ancestors of the running exe for `lightning.exe`/`lightning.exe`
     // (target/<triple>/debug|release) and stamp from the newest found;
     // otherwise fall back to the running exe itself.
     let mut candidates: Vec<PathBuf> = Vec::new();
@@ -22,10 +22,10 @@ pub fn compiler_stamp() -> String {
         // audit fix: only stamp from a compiler binary named
         // arrow/arrow. The running exe may be a test harness (deps/*.exe),
         // whose fresh mtime otherwise wins the max and desynchronizes
-        // cache keys between the library probe and the arrow.exe writer.
+        // cache keys between the library probe and the lightning.exe writer.
         let is_compiler = exe
             .file_name()
-            .map(|n| n == "arrow.exe" || n == "arrow.exe" || n == "arrow" || n == "arrow")
+            .map(|n| n == "lightning.exe" || n == "lightning.exe" || n == "lightning" || n == "lightning")
             .unwrap_or(false);
         if is_compiler {
             candidates.push(exe.clone());
@@ -34,10 +34,10 @@ pub fn compiler_stamp() -> String {
         for _ in 0..8 {
             let Some(d) = dir else { break };
             for cand in [
-                d.join("arrow.exe"),
-                d.join("arrow.exe"),
-                d.join("debug/arrow.exe"),
-                d.join("release/arrow.exe"),
+                d.join("lightning.exe"),
+                d.join("lightning.exe"),
+                d.join("debug/lightning.exe"),
+                d.join("release/lightning.exe"),
             ] {
                 if cand.exists() {
                     candidates.push(cand);
@@ -318,12 +318,12 @@ pub fn parse_module_deps(source: &str) -> Vec<String> {
 fn resolve_dep(from_file: &Path, dep: &str) -> Option<PathBuf> {
     let dir = from_file.parent()?;
     let cands = [
-        dir.join(format!("{dep}.arw")),
-        dir.join(format!("{dep}.arw")),
-        dir.join(dep).join("mod.arw"),
-        dir.join(dep).join(format!("{dep}.arw")),
-        dir.join(dep).join("mod.arw"),
-        dir.join(dep).join(format!("{dep}.arw")),
+        dir.join(format!("{dep}.lt")),
+        dir.join(format!("{dep}.lt")),
+        dir.join(dep).join("mod.lt"),
+        dir.join(dep).join(format!("{dep}.lt")),
+        dir.join(dep).join("mod.lt"),
+        dir.join(dep).join(format!("{dep}.lt")),
     ];
     for c in cands {
         if c.exists() {

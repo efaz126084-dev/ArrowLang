@@ -1,4 +1,4 @@
-use arrowlang::{autofix, checker, lower, parser};
+use lightning::{autofix, checker, lower, parser};
 use std::{fs, panic, process::Command};
 
 fn exe() -> &'static str {
@@ -88,9 +88,9 @@ fn gen_compiles(src: &str, tag: &str) {
     let lp = lower::lower_program(&parsed.program, tag);
     if lp.native {
         let dir = tempdir(tag);
-        let out = arrowlang::native_codegen::compile_module(
+        let out = lightning::native_codegen::compile_module(
             &lp.module,
-            arrowlang::native_codegen::CodegenOptions::default(),
+            lightning::native_codegen::CodegenOptions::default(),
             &dir,
         )
         .unwrap_or_else(|e| panic!("{tag}: native compile failed: {e}"));
@@ -109,7 +109,7 @@ fn cli_directory_with_spaces_and_trailing_slash() {
     let base = tempdir("dirtest");
     let proj = base.join("my proj");
     fs::create_dir_all(proj.join("src")).unwrap();
-    fs::write(proj.join("src/main.arw"), "func main() { let _ = 1; }\n").unwrap();
+    fs::write(proj.join("src/main.lt"), "func main() { let _ = 1; }\n").unwrap();
     for target in [proj.clone(), proj.join(".")] {
         let out = Command::new(exe())
             .arg("check")
@@ -141,7 +141,7 @@ fn cli_directory_with_spaces_and_trailing_slash() {
 fn cli_missing_file_clear_diagnostic_no_panic() {
     let out = Command::new(exe())
         .arg("run")
-        .arg("D:\\definitely_missing_arrow_file_12345.arw")
+        .arg("D:\\definitely_missing_arrow_file_12345.lt")
         .output()
         .unwrap();
     assert!(!out.status.success());
@@ -245,7 +245,7 @@ fn every_construct_parses_and_compiles_deny_warnings() {
 #[test]
 fn sim_remainders_zero_one_seven_thirteen_sixtyseven() {
     for n in [0usize, 1, 7, 13, 67] {
-        let mut st = arrowlang::runtime::SimState::new_capacity(0);
+        let mut st = lightning::runtime::SimState::new_capacity(0);
         for i in 0..n {
             st.push(i as f32);
         }
@@ -353,7 +353,7 @@ fn adversarial_inputs_never_panic_and_errors_have_valid_spans() {
 #[test]
 fn invalid_utf8_file_never_panics_cli() {
     let d = tempdir("badutf8");
-    let f = d.join("bad.arw");
+    let f = d.join("bad.lt");
     fs::write(&f, [0xFF, 0xFE, 0xFD, 0x00]).unwrap();
     for sub in ["check", "run", "fix"] {
         let out = Command::new(exe()).arg(sub).arg(&f).output().unwrap();
@@ -370,7 +370,7 @@ fn invalid_utf8_file_never_panics_cli() {
 #[test]
 fn arrow_fix_patches_multi_error_file_to_compiling_code() {
     let d = tempdir("fixmulti");
-    let f = d.join("multi.arw");
+    let f = d.join("multi.lt");
     fs::write(&f, "pub func fix() { let value = String::from(\"x\"); let moved = value; let again = value; let _ = (moved, again); let other = String::from(\"y\"); let a = other; let b = other; let _ = (a, b); }\n").unwrap();
     let out = Command::new(exe()).arg("fix").arg(&f).output().unwrap();
     assert!(
@@ -437,13 +437,13 @@ fn e2e_new_and_run_all_templates_exit_zero() {
             String::from_utf8_lossy(&out.stderr)
         );
         assert!(
-            proj.join("src/main.arw").exists(),
-            "{tmpl} missing main.arw"
+            proj.join("src/main.lt").exists(),
+            "{tmpl} missing main.lt"
         );
         let run_out = Command::new(exe()).arg("run").arg(&proj).output().unwrap();
         assert!(
             run_out.status.success(),
-            "arrow run <{tmpl} dir> failed status={:?}\nstdout:{}\nstderr:{}",
+            "lightning run <{tmpl} dir> failed status={:?}\nstdout:{}\nstderr:{}",
             run_out.status.code(),
             String::from_utf8_lossy(&run_out.stdout),
             String::from_utf8_lossy(&run_out.stderr)
@@ -457,7 +457,7 @@ fn e2e_run_single_file_with_spaces_in_path() {
     let base = tempdir("spacepath");
     let dir = base.join("with space dir");
     fs::create_dir_all(&dir).unwrap();
-    let f = dir.join("hello world.arw");
+    let f = dir.join("hello world.lt");
     fs::write(&f, "func main() { let _ = 42; }\n").unwrap();
     let out = Command::new(exe()).arg("run").arg(&f).output().unwrap();
     assert!(

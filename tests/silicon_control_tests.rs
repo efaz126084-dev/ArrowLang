@@ -1,6 +1,6 @@
 use std::{fs, path::PathBuf, process::Command};
 
-use arrowlang::{
+use lightning::{
     checker,
     ir::Inst,
     lower,
@@ -97,7 +97,7 @@ fn layout_attributes_parse_and_raw_store_lowers() {
 #[test]
 fn native_integer_widths_truncate_and_sign_extend_exactly() {
     let dir = tempdir("integer_widths");
-    let input = dir.join("main.arw");
+    let input = dir.join("main.lt");
     fs::write(
         &input,
         r#"
@@ -156,7 +156,7 @@ fn small_constant_counted_loops_are_unrolled_before_cranelift_lowering() {
 #[test]
 fn native_f32x4_and_f32x8_fma_and_horizontal_sum_execute() {
     let dir = tempdir("simd_execution");
-    let input = dir.join("main.arw");
+    let input = dir.join("main.lt");
     fs::write(
         &input,
         r#"

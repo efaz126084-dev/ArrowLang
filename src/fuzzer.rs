@@ -1,4 +1,4 @@
-//! mutation-guided differential compiler fuzzer (`arrow fuzz`).
+//! mutation-guided differential compiler fuzzer (`lightning fuzz`).
 //! Boundary-value mutation + automatic delta-minimization; verifies 100%
 //! identical stdout/exit codes between --native (Cranelift) and --turbo (C23).
 
@@ -63,7 +63,7 @@ fn gen_program(rng: &mut Rng, idx: usize) -> String {
 }
 
 fn run_with(flag: &str, file: &PathBuf) -> (String, i32) {
-    let exe = std::env::current_exe().unwrap_or_else(|_| PathBuf::from("arrow"));
+    let exe = std::env::current_exe().unwrap_or_else(|_| PathBuf::from("lightning"));
     let out = Command::new(&exe)
         .args(["run", flag])
         .arg(file)
@@ -122,7 +122,7 @@ pub fn fuzz(iterations: usize, seed: u64) -> Result<(), Box<dyn std::error::Erro
     let mut failures = 0usize;
     for i in 0..iterations {
         let src = gen_program(&mut rng, i);
-        let file = dir.join("case.arw");
+        let file = dir.join("case.lt");
         std::fs::write(&file, &src)?;
         let (out_n, code_n) = run_with("--native", &file);
         let (out_t, code_t) = run_with("--turbo", &file);
@@ -137,7 +137,7 @@ pub fn fuzz(iterations: usize, seed: u64) -> Result<(), Box<dyn std::error::Erro
                 code_t
             );
             let minimized = delta_minimize(&src, &|text: &str| {
-                let f = dir.join("min.arw");
+                let f = dir.join("min.lt");
                 if std::fs::write(&f, text).is_err() {
                     return false;
                 }
@@ -150,7 +150,7 @@ pub fn fuzz(iterations: usize, seed: u64) -> Result<(), Box<dyn std::error::Erro
                 minimized.len(),
                 minimized
             );
-            let repro = dir.join(format!("repro_{}.arw", i));
+            let repro = dir.join(format!("repro_{}.lt", i));
             let _ = std::fs::write(&repro, &minimized);
             eprintln!("fuzz: wrote {}", repro.display());
             if failures >= 5 {

@@ -707,7 +707,7 @@ pub fn emit_freestanding_c(
     let stem = sanitize_ident(&module.name);
     let c_path = out_dir.join(format!("{}_free.c", stem));
     let mut s = String::new();
-    s.push_str("/* ArrowLang --freestanding : -ffreestanding -nostdlib -fno-builtin -fstack-protector-strong */\n");
+    s.push_str("/* Lightning --freestanding : -ffreestanding -nostdlib -fno-builtin -fstack-protector-strong */\n");
     s.push_str("typedef signed char ar_i8; typedef short ar_i16; typedef int ar_i32; typedef long long ar_i64;\n");
     s.push_str("typedef unsigned char ar_u8; typedef unsigned short ar_u16; typedef unsigned int ar_u32; typedef unsigned long long ar_u64;\n");
     s.push_str("typedef ar_i8 int8_t; typedef ar_i16 int16_t; typedef ar_i32 int32_t; typedef ar_i64 int64_t;\n");

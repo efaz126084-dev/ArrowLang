@@ -1,5 +1,5 @@
 [package]
-name = "arrowlang"
+name = "lightning"
 version = "1.0.0"
 edition = "2024"
 license = "Apache-2.0"
@@ -7,7 +7,7 @@ description = "A fast, memory-safe systems, AI, and hardware-target programming 
 repository = "https://github.com/arrowlang/arrowlang"
 
 [lib]
-name = "arrowlang"
+name = "lightning"
 path = "src/lib.rs"
 
 [profile.release]
@@ -33,6 +33,6 @@ sha2 = "0.10"
 
 
 [[bin]]
-name = "arrow"
+name = "lightning"
 path = "src/main.rs"
 

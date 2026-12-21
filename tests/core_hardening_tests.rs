@@ -9,7 +9,7 @@ fn core_rejects_type_mismatch_and_immutable_mutation_cleanly() {
     fs::create_dir_all(&base).unwrap();
 
     // 1. Immutable mutation must fail compilation cleanly without panicking
-    let immut_file = base.join("immut_err.arw");
+    let immut_file = base.join("immut_err.lt");
     fs::write(&immut_file, "func main() {\n    let x = 10;\n    x = 20;\n}\n").unwrap();
     let out1 = Command::new(bin).args(["check", immut_file.to_str().unwrap()]).output().unwrap();
     assert!(!out1.status.success(), "immutable reassignment should be rejected");
@@ -17,7 +17,7 @@ fn core_rejects_type_mismatch_and_immutable_mutation_cleanly() {
     assert!(!stderr1.contains("panicked at"), "compiler must never panic on user error");
 
     // 2. Type mismatch (assigning string to i64) must fail cleanly without panicking
-    let type_file = base.join("type_err.arw");
+    let type_file = base.join("type_err.lt");
     fs::write(&type_file, "func main() {\n    let n: i64 = \"hello\";\n}\n").unwrap();
     let out2 = Command::new(bin).args(["check", type_file.to_str().unwrap()]).output().unwrap();
     assert!(!out2.status.success(), "type mismatch should be rejected");
@@ -25,7 +25,7 @@ fn core_rejects_type_mismatch_and_immutable_mutation_cleanly() {
     assert!(!stderr2.contains("panicked at"), "compiler must never panic on type mismatch");
 
     // 3. Valid region + loop + function call must pass check cleanly
-    let ok_file = base.join("valid_stress.arw");
+    let ok_file = base.join("valid_stress.lt");
     fs::write(&ok_file, "func add1(v: i64) -> i64 { return v + 1; }\nfunc main() {\n    region r {\n        let mut s = 0;\n        let mut i = 1;\n        while i <= 5 {\n            s = s + add1(i);\n            i = i + 1;\n        }\n        println!(s);\n    }\n}\n").unwrap();
     let out3 = Command::new(bin).args(["check", ok_file.to_str().unwrap()]).output().unwrap();
     assert!(out3.status.success(), "valid stress program failed: {}", String::from_utf8_lossy(&out3.stderr));
@@ -35,7 +35,7 @@ fn core_rejects_type_mismatch_and_immutable_mutation_cleanly() {
 
 #[test]
 fn frontier_safety_verifier_enforces_region_and_linear_invariants() {
-    use arrowlang::ownership::frontier_safety::FrontierSafetyVerifier;
+    use lightning::ownership::frontier_safety::FrontierSafetyVerifier;
     let mut verifier = FrontierSafetyVerifier::new();
     verifier.bind_in_current_region("global_ref", false);
     verifier.enter_region();

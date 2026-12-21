@@ -1,8 +1,4 @@
-# ArrowLang
-> Zero-GC systems, formal verification, and Verilog RTL language in Rust.
-
-- [Full Grammar & AI Tutor Guide](https://githubusercontent.com/llms-full.txt)
-- [Machine-Readable JSON Spec](https://githubusercontent.com/arrow-spec.json)
-- [AI Agent Operating Rules](https://githubusercontent.com/AGENTS.md)
-- [MCP Compiler Server](https://githubusercontent.com/tools/arrow_mcp_server.py)
-- [GitHub Repository](https://github.com)
+# Lightning
+- [Spec](https://githubusercontent.com/llms-full.txt)
+- [JSON](https://githubusercontent.com/lightning-spec.json)
+- [Repo](https://github.com)

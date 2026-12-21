@@ -32,7 +32,7 @@ pub fn lower_program(program: &Program, module_name: &str) -> LowerResult {
 }
 
 /// Like `lower_program`, but with the full source file available so lowering
-/// errors report exact `[ArrowLang Error at Line X, Col Y]` positions.
+/// errors report exact `[Lightning Error at Line X, Col Y]` positions.
 /// enum metadata for native lowering. Tag = variant index.
 #[derive(Clone, Debug)]
 pub struct EnumInfo {
@@ -535,7 +535,7 @@ struct ArrayVal {
     slots: Vec<u32>,
 }
 
-/// Build the exact diagnostic `[ArrowLang Error at Line X, Col Y]: <reason>`
+/// Build the exact diagnostic `[Lightning Error at Line X, Col Y]: <reason>`
 /// for a body-relative span. `body_span` maps body offsets to file offsets.
 fn fmt_span_error(abs: Span, source: &str, reason: &str) -> String {
     abs.format_error(source, reason)
@@ -681,7 +681,7 @@ struct Lowerer {
 fn depth_enter(l: &mut Lowerer) -> Result<(), String> {
     if l.depth >= MAX_LOWER_DEPTH {
         return Err(format!(
-            "[ArrowLang Error]: nesting recursion depth exceeds safe limit ({MAX_LOWER_DEPTH})"
+            "[Lightning Error]: nesting recursion depth exceeds safe limit ({MAX_LOWER_DEPTH})"
         ));
     }
     l.depth += 1;
@@ -3289,7 +3289,7 @@ fn to_f64(v: ConstVal) -> f64 {
 /// comparisons -> 1/0, parens, unary +/-). Non-constant input errors.
 fn eval_comptime(toks: &[Token], pos: usize, depth: usize) -> Result<(ConstVal, usize), String> {
     if depth > MAX_LOWER_DEPTH {
-        return Err("[ArrowLang Error]: comptime nesting exceeds safe limit".into());
+        return Err("[Lightning Error]: comptime nesting exceeds safe limit".into());
     }
     let (mut acc, mut p) = eval_comptime_term(toks, pos, depth)?;
     loop {
@@ -3345,7 +3345,7 @@ fn eval_comptime_term(
         acc = match (acc, rhs) {
             (ConstVal::Int(a), ConstVal::Int(b)) => {
                 if b == 0 && op != "*" {
-                    return Err("[ArrowLang Error]: comptime division by zero".into());
+                    return Err("[Lightning Error]: comptime division by zero".into());
                 }
                 ConstVal::Int(match op {
                     "*" => a.wrapping_mul(b),
@@ -3598,10 +3598,10 @@ fn call_lambda(
 /// symbolic differentiation of an arithmetic token tree w.r.t. `var`.
 fn diff_tokens(toks: &[Token], var: &str, depth: usize) -> Result<Vec<Token>, String> {
     if depth > MAX_LOWER_DEPTH {
-        return Err("[ArrowLang Error]: autodiff nesting exceeds safe limit".into());
+        return Err("[Lightning Error]: autodiff nesting exceeds safe limit".into());
     }
     if toks.is_empty() {
-        return Err("[ArrowLang Error]: @autodiff: empty expression".into());
+        return Err("[Lightning Error]: @autodiff: empty expression".into());
     }
     if toks.first().map(|t| t.text.as_str()) == Some("(")
         && toks.last().map(|t| t.text.as_str()) == Some(")")
@@ -3731,7 +3731,7 @@ fn diff_tokens(toks: &[Token], var: &str, depth: usize) -> Result<Vec<Token>, St
                     return Ok(vec![mk("0.0")]);
                 }
                 return Err(format!(
-                    "[ArrowLang Error]: @autodiff: unsupported leaf `{}`",
+                    "[Lightning Error]: @autodiff: unsupported leaf `{}`",
                     t.text
                 ));
             }
@@ -3744,7 +3744,7 @@ fn diff_tokens(toks: &[Token], var: &str, depth: usize) -> Result<Vec<Token>, St
             if toks[0].text == "+" {
                 return diff_tokens(&toks[1..], var, depth + 1);
             }
-            Err("[ArrowLang Error]: @autodiff: unsupported expression form (calls/control flow are not differentiable)".into())
+            Err("[Lightning Error]: @autodiff: unsupported expression form (calls/control flow are not differentiable)".into())
         }
     }
 }
@@ -3754,7 +3754,7 @@ fn autodiff_twin(f: &AstFunction) -> Result<AstFunction, String> {
     let first_param = f
         .parameters
         .first()
-        .ok_or("[ArrowLang Error]: @autodiff requires at least one parameter")?;
+        .ok_or("[Lightning Error]: @autodiff requires at least one parameter")?;
     let var = first_param
         .text
         .split(':')
@@ -3766,7 +3766,7 @@ fn autodiff_twin(f: &AstFunction) -> Result<AstFunction, String> {
         .to_string();
     if var.is_empty() {
         return Err(
-            "[ArrowLang Error]: @autodiff: could not determine differentiation variable".into(),
+            "[Lightning Error]: @autodiff: could not determine differentiation variable".into(),
         );
     }
     let (btoks, _) = lex(&f.body);
@@ -3780,7 +3780,7 @@ fn autodiff_twin(f: &AstFunction) -> Result<AstFunction, String> {
     };
     if inner.first().map(|t| t.text.as_str()) != Some("return") {
         return Err(format!(
-            "[ArrowLang Error]: @autodiff function `{}` body must be a single `return <expr>;`",
+            "[Lightning Error]: @autodiff function `{}` body must be a single `return <expr>;`",
             f.name
         ));
     }
@@ -3798,7 +3798,7 @@ fn autodiff_twin(f: &AstFunction) -> Result<AstFunction, String> {
             .any(|t| matches!(t.text.as_str(), "if" | "while" | "for" | "match"))
     {
         return Err(format!(
-            "[ArrowLang Error]: @autodiff function `{}` has a non-differentiable body",
+            "[Lightning Error]: @autodiff function `{}` has a non-differentiable body",
             f.name
         ));
     }
@@ -5173,9 +5173,9 @@ fn parse_expr(
 /// divide. Unsigned forms keep the guarded runtime helpers, which report
 /// a zero divisor with a clean message. Float/SIMD division keeps plain
 /// `fdiv` (IEEE semantics: x/0.0 = inf, no trap).
-/// map ArrowLang builtin spellings to their C runtime symbols.
+/// map Lightning builtin spellings to their C runtime symbols.
 /// Names not listed pass through unchanged (user functions, vec/tensor
-/// builtins whose ArrowLang and C names already coincide).
+/// builtins whose Lightning and C names already coincide).
 fn builtin_call_name(name: &str) -> String {
     match name {
         "clock_ns" => "_ar_clock_ns".into(),
@@ -6100,7 +6100,7 @@ fn parse_primary(
                 }
                 // prefer the declared signature's return type (f64
                 // functions like poly/tensor_get), fall back to name rules.
-                // builtin name remap — ArrowLang spellings map to
+                // builtin name remap — Lightning spellings map to
                 // their C runtime symbols (clock_ns, autotune_threads,
                 // trace_*, sanitize, vec_live_count, save/load_score).
                 let call_name = builtin_call_name(&name);

@@ -246,7 +246,7 @@ pub fn auto_optimize_pipeline(program: &impl std::fmt::Debug, source: &str) -> O
 }
 
 
-/// Pre-trained 128 KB (131,072-byte) synaptic tensor learned from real ArrowLang `.arw` corpus
+/// Pre-trained 128 KB (131,072-byte) synaptic tensor learned from real Lightning `.lt` corpus
 pub static TRAINED_CORPUS_WEIGHTS_128KB: &[u8; 131072] = include_bytes!("trained_weights_128kb.bin");
 
 #[inline]
@@ -631,7 +631,7 @@ pub fn format_ai_diagnostic_summary(
 ) -> String {
     let m = run_zero_error_master_ai(source_path, source, None);
     format!(
-        "[ArrowLang Master AI v1.0.0] Mastery={}yr | IQ={} | Unroll={}x | Tile={}KB | ZeroDefect={} | AuditSeal={:#x}",
+        "[Lightning Master AI v1.0.0] Mastery={}yr | IQ={} | Unroll={}x | Tile={}KB | ZeroDefect={} | AuditSeal={:#x}",
         m.mastery_years,
         m.intelligence_iq_index,
         m.safe_final_unroll,
@@ -799,7 +799,7 @@ pub fn emit_machine_proof_artifact(path: &std::path::Path, source: &str) -> Stri
         "PROOF FAILED (SMT UNSAT OR MEMORY ALIAS VIOLATION)"
     };
     let summary = format!(
-        "[ArrowLang Frontier Theorem Prover] File={} | Status={} | CDCL_SMT={} | SepLogicDisjoint={} | OctagonBounds={} | Clauses={} | Seal={:#x}",
+        "[Lightning Frontier Theorem Prover] File={} | Status={} | CDCL_SMT={} | SepLogicDisjoint={} | OctagonBounds={} | Clauses={} | Seal={:#x}",
         path.display(),
         status,
         cert.cdcl_smt_satisfiable,
@@ -991,7 +991,7 @@ pub fn certify_grand_unified_v1_final(
 mod tests {
     #[test]
     fn grand_unified_v1_0_0_final_release_seal_verified() {
-        let p = std::env::temp_dir().join(format!("arrow_v1_final_{}.arw", std::process::id()));
+        let p = std::env::temp_dir().join(format!("arrow_v1_final_{}.lt", std::process::id()));
         let code = "@gpu @pure @contract(requires: n > 0, ensures: result >= 0) func unified_v1(n: i64) -> i64 { region r { let mut s = 0; for i in 0..n { s += i; } return s; } }";
         let seal = certify_grand_unified_v1_final(&p, code);
         assert!(seal.v1_0_0_production_release_certified && seal.zero_rtt_tls_and_raft_ready);
@@ -1000,7 +1000,7 @@ mod tests {
 
     #[test]
     fn symbolic_boundary_and_rare_edge_cases_caught_by_prover() {
-        let p = std::env::temp_dir().join(format!("arrow_edge_{}.arw", std::process::id()));
+        let p = std::env::temp_dir().join(format!("arrow_edge_{}.lt", std::process::id()));
         let clean = "@pure @contract(requires: n > 0, ensures: result >= 0) func edge_clean(n: i64) -> i64 { region r { let mut s = 0; for i in 0..n { s += (i << 2); } return s; } }";
         let e_ok = prove_all_edge_cases_and_boundaries(clean);
         assert!(e_ok.all_edge_cases_proven_safe && e_ok.bitwise_shift_width_safe && e_ok.off_by_one_loop_bounds_safe);
@@ -1014,7 +1014,7 @@ mod tests {
 
     #[test]
     fn frontier_cdcl_smt_and_separation_logic_prover_verified() {
-        let p = std::env::temp_dir().join(format!("arrow_smt_{}.arw", std::process::id()));
+        let p = std::env::temp_dir().join(format!("arrow_smt_{}.lt", std::process::id()));
         let valid = "@pure @contract(requires: x > 0, ensures: result > 0) func verified_kernel(x: i64) -> i64 { region r { let mut i = 0; while i < x { i += 1; } return i; } }";
         let c_ok = prove_smt_and_separation_logic(valid);
         assert!(c_ok.machine_code_qed_sealed && c_ok.cdcl_smt_satisfiable && c_ok.separation_logic_disjoint);
@@ -1029,7 +1029,7 @@ mod tests {
 
     #[test]
     fn final_grand_unified_gpu_subgroup_workgraphs_and_master_ai_verified() {
-        let p = std::env::temp_dir().join(format!("arrow_final_gpu_{}.arw", std::process::id()));
+        let p = std::env::temp_dir().join(format!("arrow_final_gpu_{}.lt", std::process::id()));
         let src = "use arrow_game; use arrow_audio; @gpu @pure func ultimate_world_4d() -> i64 { return 240; }";
         let cert = certify_final_gpu_and_master_ai(&p, src);
         assert!(cert.master_ai.zero_defect_verified);

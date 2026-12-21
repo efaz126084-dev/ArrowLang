@@ -1,4 +1,4 @@
-//! ArrowLang SSA IR: blocks of instructions over named values (explicit dests).
+//! Lightning SSA IR: blocks of instructions over named values (explicit dests).
 
 use std::collections::BTreeMap;
 

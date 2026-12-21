@@ -28,10 +28,10 @@ impl Span {
         (line, col)
     }
 
-    /// Exact user-facing diagnostic: `[ArrowLang Error at Line X, Col Y]: <msg>`.
+    /// Exact user-facing diagnostic: `[Lightning Error at Line X, Col Y]: <msg>`.
     pub fn format_error(self, source: &str, message: &str) -> String {
         let (line, col) = self.line_col(source);
-        format!("[ArrowLang Error at Line {line}, Col {col}]: {message}")
+        format!("[Lightning Error at Line {line}, Col {col}]: {message}")
     }
 }
 

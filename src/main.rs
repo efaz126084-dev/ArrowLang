@@ -5,7 +5,7 @@ use std::{
 };
 
 use ariadne::{Color, Label, Report, ReportKind, Source};
-use arrowlang::{
+use lightning::{
     autofix,
     backend::RadixArchitecture,
     checker, lower,
@@ -22,9 +22,9 @@ fn out_and_opt(n: &NativeArgs) -> Result<OptLevel, Box<dyn std::error::Error>> {
 
 #[derive(Parser)]
 #[command(
-    name = "arrow",
+    name = "lightning",
     version,
-    about = "ArrowLang native compiler (Cranelift backend)"
+    about = "Lightning native compiler (Cranelift backend)"
 )]
 struct Cli {
     #[command(subcommand)]
@@ -32,7 +32,7 @@ struct Cli {
 }
 
 /// Native (Cranelift) codegen flags shared by `build`/`run`.
-/// ArrowLang is a 100% standalone native compiler: the Rust
+/// Lightning is a 100% standalone native compiler: the Rust
 /// transpiler (`.rs` output) was removed entirely. `--native` is accepted
 /// for backward compatibility; the native path is always used.
 #[derive(clap::Args)]
@@ -127,7 +127,7 @@ enum Command {
     Init {
         name: String,
     },
-    /// `arrow add <pkg> --path <dir_or_url>` register a dependency.
+    /// `lightning add <pkg> --path <dir_or_url>` register a dependency.
     Add {
         pkg: String,
         #[arg(long = "path")]
@@ -185,17 +185,17 @@ enum Command {
     },
 }
 
-/// Resolve a user-supplied path to a concrete `.arw` file.
+/// Resolve a user-supplied path to a concrete `.lt` file.
 ///
-/// Accepts a file, a directory (project root containing `src/main.arw` or a
-/// single `.arw` file), relative paths, paths with spaces and trailing
+/// Accepts a file, a directory (project root containing `src/main.lt` or a
+/// single `.lt` file), relative paths, paths with spaces and trailing
 /// slashes. Missing inputs produce a clear diagnostic instead of leaking
 /// raw OS errors such as "Access is denied".
 fn resolve_input(path: &Path) -> Result<PathBuf, Box<dyn std::error::Error>> {
     let path = &path.components().collect::<PathBuf>();
     if path.is_dir() {
         let mut candidates: Vec<PathBuf> =
-            vec![path.join("src").join("main.arw"), path.join("main.arw")];
+            vec![path.join("src").join("main.lt"), path.join("main.lt")];
         for dir in [path.to_path_buf(), path.join("src")] {
             if let Ok(entries) = std::fs::read_dir(&dir) {
                 let _ = &dir;
@@ -213,7 +213,7 @@ fn resolve_input(path: &Path) -> Result<PathBuf, Box<dyn std::error::Error>> {
             return Ok(found);
         }
         return Err(format!(
-            "no .arw file found in directory '{}' (expected src/main.arw)",
+            "no .lt file found in directory '{}' (expected src/main.lt)",
             path.display()
         )
         .into());
@@ -221,7 +221,7 @@ fn resolve_input(path: &Path) -> Result<PathBuf, Box<dyn std::error::Error>> {
     if path.is_file() {
         return Ok(path.to_path_buf());
     }
-    // Extension-less convenience: `arrow check myfile` -> `myfile.arw`.
+    // Extension-less convenience: `lightning check myfile` -> `myfile.lt`.
     if path.extension().is_none() {
         let with_ext = path.with_extension("arw");
         if with_ext.is_file() {
@@ -446,45 +446,45 @@ fn run(cli: Cli) -> Result<(), Box<dyn std::error::Error>> {
         }
         Command::EmitVerilog { file, out } => emit_target(&file, out.as_deref(), true)?,
         Command::EmitWat { file, out } => emit_target(&file, out.as_deref(), false)?,
-        Command::Init { name } => arrowlang::pkg::init_project(&name)?,
-        Command::Add { pkg, path } => arrowlang::pkg::add_package(&pkg, path.as_deref())?,
-        Command::Install => arrowlang::pkg::install_dependencies()?,
-        Command::Publish { registry } => arrowlang::pkg::publish(registry.as_deref())?,
-        Command::Search { query } => arrowlang::pkg::search(&query)?,
+        Command::Init { name } => lightning::pkg::init_project(&name)?,
+        Command::Add { pkg, path } => lightning::pkg::add_package(&pkg, path.as_deref())?,
+        Command::Install => lightning::pkg::install_dependencies()?,
+        Command::Publish { registry } => lightning::pkg::publish(registry.as_deref())?,
+        Command::Search { query } => lightning::pkg::search(&query)?,
         Command::PkgBuild { native } => {
             let cur = std::env::current_dir()?;
             let entry = resolve_input(&cur)?;
             build_or_run(&entry, false, false, &native)?;
         }
-        Command::Audit { file } => arrowlang::pkg::audit(file.as_deref())?,
-        Command::Dist { file } => arrowlang::pkg::dist(file.as_deref())?,
-        Command::Lsp => arrowlang::lsp::run_stdio()?,
+        Command::Audit { file } => lightning::pkg::audit(file.as_deref())?,
+        Command::Dist { file } => lightning::pkg::dist(file.as_deref())?,
+        Command::Lsp => lightning::lsp::run_stdio()?,
         Command::Fmt { file } => {
             let f = resolve_input(&file)?;
-            arrowlang::pkg::fmt_file(&f)?;
+            lightning::pkg::fmt_file(&f)?;
         }
         Command::Test { file } => {
             let f = resolve_input(&file)?;
-            arrowlang::pkg::run_tests(&f)?;
+            lightning::pkg::run_tests(&f)?;
         }
-        Command::Repl => arrowlang::pkg::repl(std::io::stdin().lock())?,
-        Command::Doc { target } => arrowlang::pkg::doc(&target)?,
+        Command::Repl => lightning::pkg::repl(std::io::stdin().lock())?,
+        Command::Doc { target } => lightning::pkg::doc(&target)?,
         Command::Debug { file, script } => {
             let f = resolve_input(&file)?;
-            arrowlang::debugger::debug_file(&f, script.as_deref())?;
+            lightning::debugger::debug_file(&f, script.as_deref())?;
         }
         Command::Fuzz { iterations, seed } => {
-            arrowlang::fuzzer::fuzz(iterations, seed)?;
+            lightning::fuzzer::fuzz(iterations, seed)?;
         }
         Command::EmitGpu { file, out } => emit_gpu_target(&file, out.as_deref())?,
-        Command::Playground { port } => arrowlang::playground::run_server(port)?,
+        Command::Playground { port } => lightning::playground::run_server(port)?,
     }
     Ok(())
 }
 
 
 fn template_main(template: &str) -> &'static str {
-    // templates are natively lowerable ArrowLang programs (the native
+    // templates are natively lowerable Lightning programs (the native
     // lowerer rejects mob/sim/tensor/hw_reg items, so templates use plain
     // functions the Cranelift backend handles end-to-end).
     match template {
@@ -496,9 +496,9 @@ fn template_main(template: &str) -> &'static str {
     }
 }
 
-/// scaffold a standalone ArrowLang project. No Cargo manifest and no
-/// Rust dependencies are written ? ArrowLang projects build with `arrow`
-/// directly (`arrow run <dir>`), never through an intermediate `.rs` crate.
+/// scaffold a standalone Lightning project. No Cargo manifest and no
+/// Rust dependencies are written ? Lightning projects build with `arrow`
+/// directly (`lightning run <dir>`), never through an intermediate `.rs` crate.
 fn scaffold(name: &str, template: &str) -> Result<(), Box<dyn std::error::Error>> {
     let root = Path::new(name);
     let pkg_name = sanitize_package_name(name);
@@ -508,16 +508,16 @@ fn scaffold(name: &str, template: &str) -> Result<(), Box<dyn std::error::Error>
     std::fs::write(
         root.join("arrow.toml"),
         format!(
-            "# ArrowLang project: template={template} no_std={no_std}\n# Build/run with: arrow run .\n"
+            "# Lightning project: template={template} no_std={no_std}\n# Build/run with: lightning run .\n"
         ),
     )?;
-    std::fs::write(root.join("src/main.arw"), template_main(template))?;
+    std::fs::write(root.join("src/main.lt"), template_main(template))?;
     println!("created {name} (template={template})");
     Ok(())
 }
 
 /// Dispatch : native Cranelift path only. The legacy Rust-transpile
-/// fallback and all `.rs` emission were removed ? ArrowLang never emits or
+/// fallback and all `.rs` emission were removed ? Lightning never emits or
 /// depends on `.rs` intermediate files. Programs the native lowerer cannot
 /// handle fail loudly with the lowering reason.
 fn build_or_run(
@@ -537,7 +537,7 @@ fn build_or_run(
     match try_native_build(file, native, run) {
  Ok(true) => Ok(()),
  Ok(false) => Err(
- "native lowering unsupported for this program (ArrowLang has no Rust-transpile fallback)"
+ "native lowering unsupported for this program (Lightning has no Rust-transpile fallback)"
  .into(),
  ),
  Err(e) => Err(e),
@@ -550,7 +550,7 @@ fn try_native_build(
     native: &NativeArgs,
     run: bool,
 ) -> Result<bool, Box<dyn std::error::Error>> {
-    use arrowlang::native_codegen::{atomic_write, detect_format, is_host_target};
+    use lightning::native_codegen::{atomic_write, detect_format, is_host_target};
     let source = read_source(file)?;
     let parsed = parser::parse(&source);
     render_parse_errors(file, &source, &parsed.errors)?;
@@ -578,7 +578,7 @@ fn try_native_build(
         .unwrap_or_else(|| module_stem(file));
     // Lower every module in the graph (deps first); any unlowerable module
     // fails the build loudly (no legacy fallback exists).
-    let mut lowered: Vec<arrowlang::ir::Module> = Vec::new();
+    let mut lowered: Vec<lightning::ir::Module> = Vec::new();
     for name in &graph.order {
         let node = &graph.nodes[name];
         let lp = if *name == entry_name {
@@ -592,7 +592,7 @@ fn try_native_build(
             lower::lower_program_with_source(&p2.program, name, Some(&node.source))
         };
         if !lp.native {
-            if lp.reason.contains("[ArrowLang Error") {
+            if lp.reason.contains("[Lightning Error") {
                 eprintln!("{}", lp.reason);
             } else if !lp.reason.is_empty() {
                 eprintln!("note: native backend: module '{name}': {}", lp.reason);
@@ -605,8 +605,8 @@ fn try_native_build(
     let mut table: Vec<(
         String,
         String,
-        Vec<arrowlang::ir::Ty>,
-        Option<arrowlang::ir::Ty>,
+        Vec<lightning::ir::Ty>,
+        Option<lightning::ir::Ty>,
     )> = Vec::new();
     for m in &lowered {
         for f in &m.functions {
@@ -645,7 +645,7 @@ fn try_native_build(
                     .cloned()
                     .collect();
                 let out_dir = want.parent().unwrap_or(&root).to_path_buf();
-                let compile = arrowlang::native_codegen::compile_module_with_externs(
+                let compile = lightning::native_codegen::compile_module_with_externs(
                     m, opts, &out_dir, &exts,
                 );
                 match compile {
@@ -717,7 +717,7 @@ fn try_turbo_build(
     let stem = module_stem(file);
     let lowered = lower::lower_program_with_source(&parsed.program, &stem, Some(&source));
     if !lowered.native {
-        if lowered.reason.contains("[ArrowLang Error") {
+        if lowered.reason.contains("[Lightning Error") {
             eprintln!("{}", lowered.reason);
         }
         return Err(format!("turbo lowering unsupported: {}", lowered.reason).into());
@@ -725,8 +725,8 @@ fn try_turbo_build(
     let cache_dir = root.join(".arrow_cache").join("c").join(&stem);
     std::fs::create_dir_all(&cache_dir)?;
     // honor @cImport directives collected by the lowerer (via source scan).
-    let cimports = arrowlang::pkg::collect_cimports(&source);
-    let c_out = arrowlang::emit_c::compile_module_to_c(&lowered.module, opts, &cache_dir)?;
+    let cimports = lightning::pkg::collect_cimports(&source);
+    let c_out = lightning::emit_c::compile_module_to_c(&lowered.module, opts, &cache_dir)?;
     for ci in &cimports {
         c_out.c_path.with_extension("cimports.txt");
         eprintln!("turbo: @cImport(\"{}\") noted for {}", ci, stem);
@@ -738,8 +738,8 @@ fn try_turbo_build(
         return Ok(());
     }
     if native.freestanding {
-        let free_c = arrowlang::emit_c::emit_freestanding_c(&lowered.module, &source, &cache_dir)?;
-        let free_obj = arrowlang::emit_c::compile_freestanding(
+        let free_c = lightning::emit_c::emit_freestanding_c(&lowered.module, &source, &cache_dir)?;
+        let free_obj = lightning::emit_c::compile_freestanding(
             &free_c,
             target,
             out_and_opt(&native)?,
@@ -752,13 +752,13 @@ fn try_turbo_build(
         );
         return Ok(());
     }
-    let obj = arrowlang::emit_c::compile_c_to_obj(&c_out.c_path, target, opt, &cache_dir)?;
+    let obj = lightning::emit_c::compile_c_to_obj(&c_out.c_path, target, opt, &cache_dir)?;
     println!(
         "turbo: {} ({} bytes)",
         obj.display(),
         std::fs::metadata(&obj)?.len()
     );
-    if run && arrowlang::native_codegen::is_host_target(target) {
+    if run && lightning::native_codegen::is_host_target(target) {
         let exe = link_host_exe(file, &stem, &[obj], &root, native.linker.as_deref())?;
         let status = std::process::Command::new(&exe)
             .status()
@@ -799,7 +799,7 @@ fn target_static(s: &str) -> Result<&'static str, Box<dyn std::error::Error>> {
 }
 
 /// SHA-256 over a set of input files. Used to key cached executables:
-/// a repeat `arrow run` of an unchanged program finds the linked binary
+/// a repeat `lightning run` of an unchanged program finds the linked binary
 /// in `.arrow_cache/bin` and runs it without invoking the compiler or
 /// the linker.
 fn hash_files(paths: &[PathBuf], extra: &[u8]) -> String {
@@ -869,7 +869,7 @@ fn link_host_exe(
     let shim_c = shim_dir.join(format!("{stem}_shim.c"));
     let main_sym = format!(
         "_ar_{}_main",
-        arrowlang::native_codegen::sanitize_pub(entry_name)
+        lightning::native_codegen::sanitize_pub(entry_name)
     );
     std::fs::write(
         &shim_c,
@@ -884,7 +884,7 @@ fn link_host_exe(
     // the compiler stamp, so a stale binary can never be served.
     let mut key_inputs: Vec<PathBuf> = objs.to_vec();
     key_inputs.push(shim_c.clone());
-    let mut key_extra = arrowlang::module_graph::compiler_stamp().into_bytes();
+    let mut key_extra = lightning::module_graph::compiler_stamp().into_bytes();
     key_extra.extend_from_slice(main_sym.as_bytes());
     let exe_key = hash_files(&key_inputs, &key_extra);
     if let Some(cached) = cached_exe_lookup(root, &stem, &exe_key) {
@@ -930,7 +930,7 @@ fn link_host_exe(
     let mut cmd2 = cmd
         .arg(&shim_c)
         .arg("-I")
-        .arg(arrowlang::emit_c::runtime_dir());
+        .arg(lightning::emit_c::runtime_dir());
     for o in objs {
         cmd2 = cmd2.arg(o);
     }
@@ -959,11 +959,11 @@ fn link_host_exe(
 }
 
 // `materialize_and_run` (the legacy Rust-transpile path that wrote
-// `.rs` files and shelled out to cargo) was deleted. ArrowLang is a
+// `.rs` files and shelled out to cargo) was deleted. Lightning is a
 // standalone native compiler: `build`/`run` go through Cranelift only.
 
 /// shared driver for `emit-verilog` / `emit-wat`: parse, check, lower
-/// to IR, then render through `arrowlang::emit`. Unlowerable programs fail
+/// to IR, then render through `lightning::emit`. Unlowerable programs fail
 /// loudly with the lowering reason (never a silent empty artifact).
 fn emit_target(
     raw_file: &Path,
@@ -993,9 +993,9 @@ fn emit_target(
         .into());
     }
     let text = if verilog {
-        arrowlang::emit::emit_verilog(&lowered.module)
+        lightning::emit::emit_verilog(&lowered.module)
     } else {
-        arrowlang::emit::emit_wat(&lowered.module)
+        lightning::emit::emit_wat(&lowered.module)
     };
     match out {
         Some(path) => {
@@ -1007,7 +1007,7 @@ fn emit_target(
     Ok(())
 }
 
-/// `arrow emit-gpu <file.arw> [--out DIR]` -- writes `<stem>.cu`
+/// `arrow emit-gpu <file.lt> [--out DIR]` -- writes `<stem>.cu`
 /// (CUDA) and `<stem>.cl` (OpenCL) kernel sources next to the input (or
 /// prints them to stdout when no output dir is given is avoided: files are
 /// always written so pipelines can consume them deterministically).
@@ -1035,8 +1035,8 @@ fn emit_gpu_target(raw_file: &Path, out: Option<&Path>) -> Result<(), Box<dyn st
     std::fs::create_dir_all(&dir)?;
     let cu = dir.join(format!("{stem}.cu"));
     let cl = dir.join(format!("{stem}.cl"));
-    std::fs::write(&cu, arrowlang::emit_gpu::emit_cuda(&parsed.program))?;
-    std::fs::write(&cl, arrowlang::emit_gpu::emit_opencl(&parsed.program))?;
+    std::fs::write(&cu, lightning::emit_gpu::emit_cuda(&parsed.program))?;
+    std::fs::write(&cl, lightning::emit_gpu::emit_opencl(&parsed.program))?;
     println!("wrote {}", cu.display());
     println!("wrote {}", cl.display());
     Ok(())

@@ -1,4 +1,4 @@
-//! Cranelift machine-code emission: ArrowLang SSA IR -> native `.obj`/`.o`.
+//! Cranelift machine-code emission: Lightning SSA IR -> native `.obj`/`.o`.
 //! Deterministic symbol mangling `_ar_<module>_<fn>`, target-matched calling
 //! conventions, host linking via the system linker (MinGW PATH preserved).
 

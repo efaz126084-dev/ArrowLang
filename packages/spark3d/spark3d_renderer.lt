@@ -1,12 +1,6 @@
 // Spark3D v1.1.0 ? Real-Time 3D Voxel Raycaster, Block Editor & Depth Renderer
 // Created by Ifaz (age 14, Bangladesh)
 
-struct RayHit {
-    hit: bool,
-    distance: i64,
-    block_type: i64,
-}
-
 @pure @determinism
 func sample_voxel_world(wx: i64, wy: i64, wz: i64) -> i64 {
     if wy <= 0 {
@@ -18,42 +12,41 @@ func sample_voxel_world(wx: i64, wy: i64, wz: i64) -> i64 {
     }
 }
 
+// Returns packed RayHit (distance * 10 + block_type, or 0 on sky miss) in a single register
 @pure @determinism
-func cast_camera_ray(cam_x: i64, cam_y: i64, cam_z: i64, dir_x: i64, dir_y: i64) -> RayHit {
+func cast_camera_ray(cam_x: i64, cam_y: i64, cam_z: i64, dir_x: i64, dir_y: i64) -> i64 {
     let mut step = 1;
-    let mut hit_flag = false;
-    let mut hit_dist = 16;
-    let mut hit_mat = 0;
+    let mut packed_hit = 0;
 
     while step <= 14 {
-        if !hit_flag {
+        if packed_hit == 0 {
             let rx = cam_x + (dir_x * step) / 8;
             let ry = cam_y + (dir_y * step) / 8;
             let rz = cam_z + step;
             let blk = sample_voxel_world(rx, ry, rz);
             if blk > 0 {
-                hit_flag = true;
-                hit_dist = step;
-                hit_mat = blk;
+                packed_hit = step * 10 + blk;
             }
         }
         step = step + 1;
     }
-    return RayHit { hit: hit_flag, distance: hit_dist, block_type: hit_mat };
+    return packed_hit;
 }
 
 @pure @determinism
-func shade_pixel_level(hit: RayHit) -> i64 {
-    if !hit.hit {
+func shade_pixel_level(packed_hit: i64) -> i64 {
+    if packed_hit == 0 {
         return 0; // Sky
-    } else if hit.distance <= 5 {
-        return 4; // Nearest bright surface (@)
-    } else if hit.distance <= 8 {
-        return 3; // Mid-range surface (#)
-    } else if hit.distance <= 11 {
-        return 2; // Far surface (+)
+    }
+    let dist = packed_hit / 10;
+    if dist <= 5 {
+        return 4; // Nearest bright surface
+    } else if dist <= 8 {
+        return 3; // Mid-range surface
+    } else if dist <= 11 {
+        return 2; // Far surface
     } else {
-        return 1; // Horizon fog (.)
+        return 1; // Horizon fog
     }
 }
 
@@ -64,13 +57,12 @@ func main() {
         let cam_z = 0;
         let mut visible_voxels = 0;
 
-        // Render a 12x24 3D perspective viewport and count lit voxel hits
         for py in 0..12 {
             let dy = 5 - py;
             for px in 0..24 {
                 let dx = px - 12;
-                let res = cast_camera_ray(cam_x, cam_y, cam_z, dx, dy);
-                let lum = shade_pixel_level(res);
+                let hit = cast_camera_ray(cam_x, cam_y, cam_z, dx, dy);
+                let lum = shade_pixel_level(hit);
                 if lum > 0 {
                     visible_voxels = visible_voxels + lum;
                 }

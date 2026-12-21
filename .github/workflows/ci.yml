@@ -31,7 +31,7 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y gcc
 
       - name: Build release
-        run: cargo build --release --bin arrow
+        run: cargo build --release --bin lightning
 
       - name: Run tests
         run: cargo test --release -- --test-threads=2

@@ -20,6 +20,6 @@ jobs:
       - name: Setup Rust
         uses: dtolnay/rust-toolchain@stable
       - name: Build Release Compiler
-        run: cargo build --release --bin arrow
+        run: cargo build --release --bin lightning
       - name: Run Fuzz Shard ${{ matrix.shard }}
         run: ./target/release/lightning fuzz --iterations ${{ github.event.inputs.iterations_per_shard || '5000' }}

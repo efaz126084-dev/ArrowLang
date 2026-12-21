@@ -1,4 +1,4 @@
 # Lightning
-- [Spec](https://https://githubusercontent.comefaz126084-dev/Lightning/main/llms-full.txt)
-- [JSON](https://https://githubusercontent.comefaz126084-dev/Lightning/main/lightning-spec.json)
-- [Repo](https://github.com/efaz126084-dev/Lightning)
+- [Spec](https://githubusercontent.com/llms-full.txt)
+- [JSON](https://githubusercontent.com/lightning-spec.json)
+- [Repo](https://github.com)

@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use Lightning in software, hardware synthesis, or research, please cite it as below."
+title: "Lightning: A Zero-GC Systems, Formal Verification, and Verilog RTL Programming Language"
+version: 1.0.0
+date-released: 2026-12-21
+url: "https://github.com/efaz126084-dev/Lightning"
+repository-code: "https://github.com/efaz126084-dev/Lightning"
+license: Apache-2.0
+authors:
+  - family-names: "Ifaz"
+    given-names: "Ifaz"
+    country: "BD"
+keywords:
+  - programming-language
+  - compiler
+  - rust-alternative
+  - cpp-alternative
+  - formal-verification
+  - verilog-rtl
+  - zero-gc

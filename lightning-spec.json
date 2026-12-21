@@ -1,6 +1,6 @@
 {
   "language": "Lightning",
-  "version": "3.0.0-max-safety",
+  "version": "1.0.0",
   "ext": ".lt",
   "entry": "func main()",
   "forbidden": [

@@ -1,4 +1,5 @@
-# Lightning
-- [Spec](https://githubusercontent.com/llms-full.txt)
-- [JSON](https://githubusercontent.com/lightning-spec.json)
-- [Repo](https://github.com)
+# Lightning ? Zero-GC Alternative to Rust & C++ with Formal Proofs & Verilog RTL
+- [Full Language & Systems Manual](https://raw.githubusercontent.com/efaz126084-dev/Lightning/main/llms-full.txt)
+- [Machine-Readable JSON Spec](https://raw.githubusercontent.com/efaz126084-dev/Lightning/main/lightning-spec.json)
+- [MCP Compiler Server](https://raw.githubusercontent.com/efaz126084-dev/Lightning/main/tools/lightning_mcp_server.py)
+- [Official GitHub Repository](https://github.com/efaz126084-dev/Lightning)

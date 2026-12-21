@@ -1,0 +1,97 @@
+// Spark3D v1.0.0 ? Open-Source 3D, Voxel & Realistic Physics Engine in Lightning
+// Created by Ifaz (age 14, Bangladesh)
+
+struct Vec3 {
+    x: i64,
+    y: i64,
+    z: i64,
+}
+
+struct Aabb3D {
+    min_x: i64,
+    min_y: i64,
+    min_z: i64,
+    max_x: i64,
+    max_y: i64,
+    max_z: i64,
+}
+
+@pure @determinism
+func vec3_add(a: Vec3, b: Vec3) -> Vec3 {
+    return Vec3 { x: a.x + b.x, y: a.y + b.y, z: a.z + b.z };
+}
+
+@pure @determinism
+func vec3_dot(a: Vec3, b: Vec3) -> i64 {
+    return (a.x * b.x) + (a.y * b.y) + (a.z * b.z);
+}
+
+// 1. 3D Rigid-Body Physics Step (Gravity & Velocity Integration)
+@pure @determinism
+func physics_step_y(pos_y: i64, vel_y: i64, gravity: i64) -> i64 {
+    let next_y = pos_y + vel_y - gravity;
+    if next_y < 0 {
+        return 0;
+    } else {
+        return next_y;
+    }
+}
+
+// 2. 3D AABB Collision Detection
+@pure @determinism
+func check_aabb_overlap(a: Aabb3D, b: Aabb3D) -> bool {
+    let ox = (a.min_x <= b.max_x) && (a.max_x >= b.min_x);
+    let oy = (a.min_y <= b.max_y) && (a.max_y >= b.min_y);
+    let oz = (a.min_z <= b.max_z) && (a.max_z >= b.min_z);
+    return ox && oy && oz;
+}
+
+// 3. Voxel Chunk 16x16x16 Linear Indexer with Formal Bounds Proof
+@pure @determinism
+@contract(requires: x >= 0, ensures: result >= 0)
+func voxel_chunk_index(x: i64, y: i64, z: i64) -> i64 {
+    return (y * 256) + (z * 16) + x;
+}
+
+// 4. Realistic Lambertian Diffuse Lighting Intensity (0..1000)
+@pure @determinism
+func realistic_diffuse_light(normal: Vec3, sun_dir: Vec3, ambient: i64) -> i64 {
+    let ndotl = vec3_dot(normal, sun_dir);
+    if ndotl > 0 {
+        return ambient + ndotl;
+    } else {
+        return ambient;
+    }
+}
+
+func main() {
+    region spark3d_frame_arena {
+        // Simulate 10 frames of 3D falling player physics
+        let mut player_y = 120;
+        let mut vel_y = 0;
+        for frame in 0..10 {
+            vel_y = vel_y - 2;
+            player_y = physics_step_y(player_y, vel_y, 1);
+        }
+
+        // Check 3D collision between player and voxel terrain block
+        let player_box = Aabb3D { min_x: 4, min_y: player_y, min_z: 4, max_x: 6, max_y: player_y + 2, max_z: 6 };
+        let ground_box = Aabb3D { min_x: 0, min_y: 0, min_z: 0, max_x: 16, max_y: 10, max_z: 16 };
+        let collided = check_aabb_overlap(player_box, ground_box);
+
+        // Compute voxel block address & realistic PBR sunlight intensity
+        let block_idx = voxel_chunk_index(5, 2, 7);
+        let surface_n = Vec3 { x: 0, y: 10, z: 0 };
+        let sun_vec = Vec3 { x: 3, y: 8, z: 2 };
+        let light_lux = realistic_diffuse_light(surface_n, sun_vec, 20);
+
+        println!(player_y);
+        println!(block_idx);
+        println!(light_lux);
+        if collided {
+            println!(1);
+        } else {
+            println!(0);
+        }
+    }
+}

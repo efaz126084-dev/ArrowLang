@@ -2,9 +2,9 @@
 
 ## Rules
 1. Entry point is `func main()`. Types: `i64`, `f64`, `bool`.
-2. `@pure` forbids I/O (`println!`) and global mutation.
-3. `@pure @determinism` functions synthesize to Verilog via `arrow emit-verilog`.
-4. `@contract(requires: ..., ensures: ...)` is verified by `arrow prove`.
+2. `@pure` forbids I/O (`println!`) and external mutation.
+3. `@pure @determinism` functions synthesize to Verilog RTL via `arrow emit-verilog`.
+4. `@contract(requires: ..., ensures: ...)` is statically checked by `arrow prove`.
 
 ## Example
 ```arrow

@@ -3,7 +3,7 @@
 ## Requirements
 
 - Rust 1.85 or newer (the compiler itself is built with cargo).
-- A C compiler on `PATH`: `gcc`, `cc`, or `clang`. ArrowLang never embeds a
+- A C compiler on `PATH`: `gcc`, `cc`, or `clang`. Lightning never embeds a
   compiler path; it probes `CC`, then `gcc`, `cc`, and `clang` on `PATH`.
 
 ## Build the compiler

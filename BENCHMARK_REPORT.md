@@ -1,4 +1,4 @@
-# ArrowLang v1.0.0 Benchmarks
+# Lightning v1.0.0 Benchmarks
 
 Numbers below were measured with the release binary (`arrow 1.0.0`) on the reference development host. Timing uses `clock_ns()` inside the benchmark program, so process startup is excluded from the per-kernel figures. Re-run on your own hardware before quoting them; absolute values will differ.
 

@@ -1,9 +1,9 @@
 {
-  "name": "arrowlang-vscode",
-  "displayName": "ArrowLang Pro (LSP + Unified Arrow Engine)",
-  "description": "Real-time JSON-RPC LSP diagnostics, hover docs, autocomplete, and syntax highlighting for ArrowLang (.arw)",
+  "name": "lightning-vscode",
+  "displayName": "Lightning Pro (LSP + Unified Arrow Engine)",
+  "description": "Real-time JSON-RPC LSP diagnostics, hover docs, autocomplete, and syntax highlighting for Lightning (.arw)",
   "version": "1.0.0",
-  "publisher": "arrowlang",
+  "publisher": "lightning",
   "engines": {
     "vscode": "^1.80.0"
   },
@@ -14,15 +14,15 @@
     "Formatters"
   ],
   "activationEvents": [
-    "onLanguage:arrowlang"
+    "onLanguage:lightning"
   ],
   "main": "./extension.js",
   "contributes": {
     "languages": [
       {
-        "id": "arrowlang",
+        "id": "lightning",
         "aliases": [
-          "ArrowLang",
+          "Lightning",
           "arrow"
         ],
         "extensions": [
@@ -33,15 +33,15 @@
     ],
     "grammars": [
       {
-        "language": "arrowlang",
-        "scopeName": "source.arrowlang",
-        "path": "./syntaxes/arrowlang.tmLanguage.json"
+        "language": "lightning",
+        "scopeName": "source.lightning",
+        "path": "./syntaxes/lightning.tmLanguage.json"
       }
     ],
     "snippets": [
       {
-        "language": "arrowlang",
-        "path": "./snippets/arrowlang.code-snippets"
+        "language": "lightning",
+        "path": "./snippets/lightning.code-snippets"
       }
     ]
   }

@@ -37,7 +37,7 @@ for f in examples/*.arw; do arrow run "$f"; done
   dividers or release-process tags in comments.
 - No machine-specific paths in source, docs, or comments. The compiler
   finds C compilers and runtime headers at run time.
-- User-facing strings and generated output use `ArrowLang` / `arrow`.
+- User-facing strings and generated output use `Lightning` / `arrow`.
 
 ## Pull requests
 

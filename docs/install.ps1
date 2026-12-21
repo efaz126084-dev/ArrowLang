@@ -1,6 +1,6 @@
 $ErrorActionPreference = "Stop"
 Write-Host "========================================================" -ForegroundColor Cyan
-Write-Host "    ArrowLang v1.0.0 ? Unified Arrow Engine Installer   " -ForegroundColor Cyan
+Write-Host "    Lightning v1.0.0 ? Unified Arrow Engine Installer   " -ForegroundColor Cyan
 Write-Host "========================================================" -ForegroundColor Cyan
 
 # 1. Detect all active FileSystem drives (A-Z) & pick the one with most free space
@@ -9,7 +9,7 @@ $driveSummary = $fsDrives | ForEach-Object { "$($_.Name): ($([math]::Round($_.Fr
 Write-Host ("Detected Drives : " + ($driveSummary -join " | ")) -ForegroundColor Yellow
 
 $bestDrive = if ($fsDrives.Count -gt 0) { $fsDrives[0].Name } else { "C" }
-$defaultDir = "$($bestDrive):\ArrowLang"
+$defaultDir = "$($bestDrive):\Lightning"
 
 $inputPath = Read-Host "Enter drive letter (e.g. C, D, E, F...) or custom path [Default: $defaultDir]"
 if ([string]::IsNullOrWhiteSpace($inputPath)) {
@@ -20,7 +20,7 @@ if ([string]::IsNullOrWhiteSpace($inputPath)) {
         Write-Host "[ERROR] Drive $($letter): does not exist on this PC." -ForegroundColor Red
         exit 1
     }
-    $dir = "$($letter):\ArrowLang"
+    $dir = "$($letter):\Lightning"
 } else {
     $dir = $inputPath.Trim()
 }
@@ -33,7 +33,7 @@ New-Item -ItemType Directory -Force -Path $binDir | Out-Null
 $downloaded = $false
 try {
     Write-Host "Checking for pre-built Arrow Engine binary..." -ForegroundColor Cyan
-    Invoke-WebRequest -Uri "https://github.com/efaz126084-dev/ArrowLang/releases/latest/download/arrow-windows-x86_64.exe" -OutFile $exePath -UseBasicParsing -TimeoutSec 15
+    Invoke-WebRequest -Uri "https://github.com/efaz126084-dev/Lightning/releases/latest/download/arrow-windows-x86_64.exe" -OutFile $exePath -UseBasicParsing -TimeoutSec 15
     if ((Test-Path $exePath) -and ((Get-Item $exePath).Length -gt 100000)) {
         $downloaded = $true
         Write-Host "Downloaded pre-built binary instantly!" -ForegroundColor Green
@@ -55,7 +55,7 @@ if (-not $downloaded) {
         Set-Location $srcDir
         git pull --ff-only
     } else {
-        git clone "https://github.com/efaz126084-dev/ArrowLang.git" $srcDir
+        git clone "https://github.com/efaz126084-dev/Lightning.git" $srcDir
         Set-Location $srcDir
     }
     Write-Host "Compiling Arrow Engine (Release Mode)..." -ForegroundColor Cyan
@@ -72,7 +72,7 @@ $env:Path = "$binDir;$env:Path"
 
 # 5. Self-verify installation
 Write-Host "`n========================================================" -ForegroundColor Green
-Write-Host " SUCCESS! ArrowLang installed at: $binDir" -ForegroundColor Green
+Write-Host " SUCCESS! Lightning installed at: $binDir" -ForegroundColor Green
 & $exePath --version
 Write-Host " Open a new terminal and run: arrow --help" -ForegroundColor Green
 Write-Host "========================================================" -ForegroundColor Green

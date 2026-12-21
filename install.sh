@@ -1,9 +1,9 @@
 #!/bin/sh
-# Installs the ArrowLang compiler on Unix-like systems.
+# Installs the Lightning compiler on Unix-like systems.
 # Requires: Rust (cargo) and a C compiler (gcc, cc, or clang) on PATH.
 set -eu
 
-REPO="${ARROW_REPO:-https://github.com/arrowlang/arrowlang.git}"
+REPO="${ARROW_REPO:-https://github.com/lightning/lightning.git}"
 PREFIX="${ARROW_PREFIX:-$HOME/.local}"
 CONFIG="${ARROW_CONFIGURATION:-release}"
 
@@ -17,8 +17,8 @@ echo "C compiler: $CC_FOUND"
 
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
-git clone --depth 1 "$REPO" "$TMP/arrowlang"
-cd "$TMP/arrowlang"
+git clone --depth 1 "$REPO" "$TMP/lightning"
+cd "$TMP/lightning"
 
 if [ "$CONFIG" = "release" ]; then
     cargo build --release --bin arrow

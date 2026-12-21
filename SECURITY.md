@@ -3,7 +3,7 @@
 ## Reporting a vulnerability
 
 Do not open a public issue for security bugs. Email the maintainers at
-security@arrowlang.dev with:
+security@lightning.dev with:
 
 - a minimal `.arw` reproducer,
 - the `arrow` version (`arrow --version`),

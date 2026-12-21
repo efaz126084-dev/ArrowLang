@@ -1,7 +1,7 @@
-# Installs the ArrowLang compiler on Windows.
+# Installs the Lightning compiler on Windows.
 # Requires: Rust (cargo) and a C compiler (gcc, cc, or clang) on PATH.
 param(
-    [string]$Repo = "https://github.com/arrowlang/arrowlang.git",
+    [string]$Repo = "https://github.com/lightning/lightning.git",
     [ValidateSet("Release", "Debug")]
     [string]$Configuration = "Release"
 )
@@ -16,10 +16,10 @@ if (-not $cc) {
 }
 Write-Host "C compiler: $cc"
 
-$dest = Join-Path $env:LOCALAPPDATA "Programs\ArrowLang"
+$dest = Join-Path $env:LOCALAPPDATA "Programs\Lightning"
 New-Item -ItemType Directory -Force -Path $dest | Out-Null
 
-$tmp = Join-Path $env:TEMP "arrowlang-install"
+$tmp = Join-Path $env:TEMP "lightning-install"
 if (Test-Path $tmp) { Remove-Item -Recurse -Force $tmp }
 git clone --depth 1 $Repo $tmp
 Push-Location $tmp

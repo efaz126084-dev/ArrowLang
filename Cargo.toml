@@ -4,7 +4,7 @@ version = "1.0.0"
 edition = "2024"
 license = "Apache-2.0"
 description = "A fast, memory-safe systems, AI, and hardware-target programming language"
-repository = "https://github.com/arrowlang/arrowlang"
+repository = "https://github.com/lightning/lightning"
 
 [lib]
 name = "lightning"

@@ -1,6 +1,6 @@
-# ArrowLang v1.0.0 Pre-Release Audit
+# Lightning v1.0.0 Pre-Release Audit
 
-Date: 2026-12-12. Binary: `arrow.exe` (Cranelift native + C23 turbo). Crate: `arrowlang` 1.0.0, Apache-2.0.
+Date: 2026-12-12. Binary: `arrow.exe` (Cranelift native + C23 turbo). Crate: `lightning` 1.0.0, Apache-2.0.
 
 ## Checks
 
@@ -24,4 +24,4 @@ Date: 2026-12-12. Binary: `arrow.exe` (Cranelift native + C23 turbo). Crate: `ar
 - `--test-threads=2` is required for the test suite on Windows: tests that link host executables share `.arrow_cache` next to their sources, and higher parallelism can collide on cache writes.
 - The package manager supports local path dependencies only. There is no public registry yet.
 - `arrow run` writes build artifacts next to the source file (`.arrow_cache/`, plus the linked executable). Run examples from a writable directory.
-- Host linking and the turbo backend require a C compiler on `PATH`. ArrowLang probes `CC`, then `gcc`, `cc`, `clang`; it does not embed toolchain paths.
+- Host linking and the turbo backend require a C compiler on `PATH`. Lightning probes `CC`, then `gcc`, `cc`, `clang`; it does not embed toolchain paths.

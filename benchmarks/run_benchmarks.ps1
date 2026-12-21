@@ -1,4 +1,4 @@
-# Runs the ArrowLang benchmarks with the release binary.
+# Runs the Lightning benchmarks with the release binary.
 # The compiler finds gcc/cc/clang on PATH; no toolchain paths are hardcoded.
 param([string]$Arrow = "target\release\arrow.exe")
 $ErrorActionPreference = "Stop"

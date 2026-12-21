@@ -15,7 +15,7 @@ Only local path dependencies are supported; there is no public registry yet.
 ## Editor and formatter
 
 - `arrow lsp` runs a JSON-RPC language server on stdio.
-- `arrow fmt <file>` formats ArrowLang source in place.
+- `arrow fmt <file>` formats Lightning source in place.
 - `arrow new <name> --template <t>` scaffolds from a template
   (`ai`, `chip`, `sim`, `math`, or the default vector example).
 

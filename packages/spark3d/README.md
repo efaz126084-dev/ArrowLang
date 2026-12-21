@@ -12,3 +12,8 @@
 ```bash
 lightning run packages/spark3d/spark3d_demo.lt
 ```
+
+### 3D Perspective Voxel Raycaster
+```bash
+lightning run packages/spark3d/spark3d_renderer.lt
+```

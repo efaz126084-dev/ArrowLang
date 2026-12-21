@@ -1,0 +1,82 @@
+// Spark3D v1.1.0 ? Real-Time 3D Voxel Raycaster, Block Editor & Depth Renderer
+// Created by Ifaz (age 14, Bangladesh)
+
+struct RayHit {
+    hit: bool,
+    distance: i64,
+    block_type: i64,
+}
+
+@pure @determinism
+func sample_voxel_world(wx: i64, wy: i64, wz: i64) -> i64 {
+    if wy <= 0 {
+        return 1; // Ground bedrock layer
+    } else if wx >= 3 && wx <= 6 && wz >= 6 && wz <= 9 && wy <= 4 {
+        return 2; // 3D Voxel Tower Structure
+    } else {
+        return 0; // Air
+    }
+}
+
+@pure @determinism
+func cast_camera_ray(cam_x: i64, cam_y: i64, cam_z: i64, dir_x: i64, dir_y: i64) -> RayHit {
+    let mut step = 1;
+    let mut hit_flag = false;
+    let mut hit_dist = 16;
+    let mut hit_mat = 0;
+
+    while step <= 14 {
+        if !hit_flag {
+            let rx = cam_x + (dir_x * step) / 8;
+            let ry = cam_y + (dir_y * step) / 8;
+            let rz = cam_z + step;
+            let blk = sample_voxel_world(rx, ry, rz);
+            if blk > 0 {
+                hit_flag = true;
+                hit_dist = step;
+                hit_mat = blk;
+            }
+        }
+        step = step + 1;
+    }
+    return RayHit { hit: hit_flag, distance: hit_dist, block_type: hit_mat };
+}
+
+@pure @determinism
+func shade_pixel_level(hit: RayHit) -> i64 {
+    if !hit.hit {
+        return 0; // Sky
+    } else if hit.distance <= 5 {
+        return 4; // Nearest bright surface (@)
+    } else if hit.distance <= 8 {
+        return 3; // Mid-range surface (#)
+    } else if hit.distance <= 11 {
+        return 2; // Far surface (+)
+    } else {
+        return 1; // Horizon fog (.)
+    }
+}
+
+func main() {
+    region spark3d_viewport_arena {
+        let cam_x = 4;
+        let cam_y = 3;
+        let cam_z = 0;
+        let mut visible_voxels = 0;
+
+        // Render a 12x24 3D perspective viewport and count lit voxel hits
+        for py in 0..12 {
+            let dy = 5 - py;
+            for px in 0..24 {
+                let dx = px - 12;
+                let res = cast_camera_ray(cam_x, cam_y, cam_z, dx, dy);
+                let lum = shade_pixel_level(res);
+                if lum > 0 {
+                    visible_voxels = visible_voxels + lum;
+                }
+            }
+        }
+
+        println!(visible_voxels);
+    }
+}

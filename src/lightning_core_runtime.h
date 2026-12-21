@@ -162,4 +162,75 @@ static inline int32_t lt_egraph_select_best_form(LtAi128KbBrain* brain, int32_t 
     return (pred >= 0.0f || shift_add_ops <= mul_ops * 2) ? 1 : 0;
 }
 
+
+/* 9. Lightning Max-Safety Layer: Memory Canaries, Use-After-Reset Poisoning, Constant-Time & Checked Math */
+#ifndef LIGHTNING_MAX_SAFETY_LAYER
+#define LIGHTNING_MAX_SAFETY_LAYER 1
+
+#define LT_ARENA_CANARY 0xDEADBEEFCAFEBABEULL
+
+typedef struct {
+    uint64_t head_canary;
+    uint8_t* base;
+    size_t   offset;
+    size_t   capacity;
+    uint64_t tail_canary;
+} LtSafeArena;
+
+static inline LtSafeArena lt_safe_arena_init(uint8_t* buf, size_t cap) {
+    if (buf && cap > 0u) memset(buf, 0xAA, cap);
+    return (LtSafeArena){ LT_ARENA_CANARY, buf, 0u, buf ? cap : 0u, LT_ARENA_CANARY };
+}
+
+static inline bool lt_safe_arena_verify(const LtSafeArena* a) {
+    return a && a->head_canary == LT_ARENA_CANARY && a->tail_canary == LT_ARENA_CANARY && a->offset <= a->capacity;
+}
+
+static inline void* lt_safe_arena_alloc(LtSafeArena* a, size_t bytes, size_t align) {
+    if (!lt_safe_arena_verify(a) || !a->base || align == 0u || (align & (align - 1u)) != 0u) return NULL;
+    size_t aligned = (a->offset + (align - 1u)) & ~(align - 1u);
+    if (aligned < a->offset || bytes > a->capacity || aligned > a->capacity - bytes) return NULL;
+    void* ptr = a->base + aligned;
+    if (bytes > 0u) memset(ptr, 0, bytes);
+    a->offset = aligned + bytes;
+    return ptr;
+}
+
+static inline void lt_safe_arena_reset_poison(LtSafeArena* a) {
+    if (!lt_safe_arena_verify(a)) return;
+    if (a->base && a->capacity > 0u) memset(a->base, 0xDD, a->capacity);
+    a->offset = 0u;
+}
+
+/* Constant-time byte comparison (immune to timing side-channel attacks) */
+static inline bool lt_ct_memeq(const void* lhs, const void* rhs, size_t len) {
+    if (!lhs || !rhs) return false;
+    const volatile uint8_t* a = (const volatile uint8_t*)lhs;
+    const volatile uint8_t* b = (const volatile uint8_t*)rhs;
+    uint8_t diff = 0u;
+    for (size_t i = 0u; i < len; ++i) diff |= (uint8_t)(a[i] ^ b[i]);
+    return diff == 0u;
+}
+
+/* Overflow-checked multiplication & bounds-checked array read */
+static inline bool lt_checked_mul_i64(int64_t a, int64_t b, int64_t* out) {
+    if (!out) return false;
+#if defined(__GNUC__) || defined(__clang__)
+    return !__builtin_mul_overflow(a, b, out);
+#else
+    if (a == 0 || b == 0) { *out = 0; return true; }
+    if ((a == -1 && b == INT64_MIN) || (b == -1 && a == INT64_MIN)) return false;
+    if (a > 0 ? (b > 0 ? a > INT64_MAX / b : b < INT64_MIN / a) : (b > 0 ? a < INT64_MIN / b : a < INT64_MAX / b)) return false;
+    *out = a * b;
+    return true;
+#endif
+}
+
+static inline bool lt_safe_slice_get(const int64_t* arr, size_t len, size_t idx, int64_t* out) {
+    if (!arr || !out || idx >= len) return false;
+    *out = arr[idx];
+    return true;
+}
+#endif
+
 #endif

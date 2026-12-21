@@ -1,6 +1,6 @@
 {
   "language": "Lightning",
-  "version": "2.0.0",
+  "version": "3.0.0-max-safety",
   "ext": ".lt",
   "entry": "func main()",
   "forbidden": [
@@ -20,5 +20,12 @@
     "LtArenaVec",
     "LtWorkStealingDeque",
     "LtAi128KbBrain"
+  ],
+  "safety_guarantees": [
+    "canary-guarded-arenas",
+    "use-after-reset-poisoning",
+    "constant-time-memeq",
+    "overflow-checked-math",
+    "bounds-checked-slices"
   ]
 }

@@ -1,0 +1,24 @@
+@pure @determinism
+func egraph_strength_reduce_cost(mul_count: i64, shift_add_count: i64, mem_loads: i64) -> i64 {
+    let original_cost = (mul_count * 4) + (mem_loads * 6);
+    let reduced_cost = (shift_add_count * 1) + (mem_loads * 6);
+    if reduced_cost < original_cost {
+        return reduced_cost;
+    } else {
+        return original_cost;
+    }
+}
+
+@pure
+@contract(requires: workers > 0, ensures: result >= 0)
+func work_stealing_victim(self_id: i64, workers: i64) -> i64 {
+    return (self_id + 1) % workers;
+}
+
+func main() {
+    region sovereign_v2_arena {
+        let best_cycles = egraph_strength_reduce_cost(8, 12, 2);
+        let target_core = work_stealing_victim(3, 8);
+        println!(best_cycles + target_core);
+    }
+}

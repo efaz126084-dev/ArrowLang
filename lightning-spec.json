@@ -1,11 +1,24 @@
 {
   "language": "Lightning",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "ext": ".lt",
   "entry": "func main()",
   "forbidden": [
     "fn ",
     "match ",
     "return if "
+  ],
+  "core_types": [
+    "i64",
+    "f64",
+    "bool",
+    "LtStr",
+    "LtResultI64",
+    "LtOptionI64",
+    "LtAdtValue",
+    "LtChannel",
+    "LtArenaVec",
+    "LtWorkStealingDeque",
+    "LtAi128KbBrain"
   ]
 }

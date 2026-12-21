@@ -3,7 +3,7 @@ use std::process::Command;
 
 #[test]
 fn core_rejects_type_mismatch_and_immutable_mutation_cleanly() {
-    let bin = env!("CARGO_BIN_EXE_arrow");
+    let bin = env!("CARGO_BIN_EXE_lightning");
     let base = std::env::temp_dir().join(format!("arrow_core_harden_{}", std::process::id()));
     let _ = fs::remove_dir_all(&base);
     fs::create_dir_all(&base).unwrap();

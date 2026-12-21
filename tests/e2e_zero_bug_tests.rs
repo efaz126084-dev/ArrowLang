@@ -2,7 +2,7 @@ use lightning::{autofix, checker, lower, parser};
 use std::{fs, panic, process::Command};
 
 fn exe() -> &'static str {
-    env!("CARGO_BIN_EXE_arrow")
+    env!("CARGO_BIN_EXE_lightning")
 }
 
 fn tempdir(tag: &str) -> std::path::PathBuf {

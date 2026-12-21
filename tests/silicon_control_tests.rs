@@ -115,7 +115,7 @@ fn native_integer_widths_truncate_and_sign_extend_exactly() {
  "#,
     )
     .unwrap();
-    let output = Command::new(env!("CARGO_BIN_EXE_arrow"))
+    let output = Command::new(env!("CARGO_BIN_EXE_lightning"))
         .arg("run")
         .arg("--native")
         .arg(&input)
@@ -174,7 +174,7 @@ fn native_f32x4_and_f32x8_fma_and_horizontal_sum_execute() {
  "#,
     )
     .unwrap();
-    let output = Command::new(env!("CARGO_BIN_EXE_arrow"))
+    let output = Command::new(env!("CARGO_BIN_EXE_lightning"))
         .arg("run")
         .arg("--native")
         .arg(&input)

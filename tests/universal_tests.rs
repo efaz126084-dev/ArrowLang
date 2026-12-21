@@ -100,7 +100,7 @@ fn external_crate_use_passthrough() {
 }
 #[test]
 fn cli_scaffold_templates() {
-    let exe = env!("CARGO_BIN_EXE_arrow");
+    let exe = env!("CARGO_BIN_EXE_lightning");
     // templates are natively-lowerable programs (no mob/sim/tensor
     // items, no Rust manifest); needles match template_main in main.rs.
     for (tmpl, needle) in [

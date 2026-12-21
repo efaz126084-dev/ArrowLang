@@ -3,7 +3,7 @@ use std::process::Command;
 
 #[test]
 fn pro_cli_new_fmt_doc_and_lsp_work() {
-    let bin = env!("CARGO_BIN_EXE_arrow");
+    let bin = env!("CARGO_BIN_EXE_lightning");
     let base = std::env::temp_dir().join(format!("arrow_pro_cli_{}", std::process::id()));
     let _ = fs::remove_dir_all(&base);
     fs::create_dir_all(&base).unwrap();

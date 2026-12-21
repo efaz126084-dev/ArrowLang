@@ -1,7 +1,7 @@
 use std::{path::PathBuf, process::Command};
 
 fn arrow() -> &'static str {
-    env!("CARGO_BIN_EXE_arrow")
+    env!("CARGO_BIN_EXE_lightning")
 }
 
 fn example(name: &str) -> PathBuf {

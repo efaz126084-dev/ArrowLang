@@ -11,7 +11,7 @@ use lightning::optimizer::OptLevel;
 use std::{fs, path::PathBuf, process::Command};
 
 fn exe() -> &'static str {
-    env!("CARGO_BIN_EXE_arrow")
+    env!("CARGO_BIN_EXE_lightning")
 }
 
 fn tempdir(tag: &str) -> PathBuf {

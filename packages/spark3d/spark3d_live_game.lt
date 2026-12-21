@@ -1,8 +1,6 @@
 // Spark3D v1.2.0 ? Real-Time 3D Game Loop, Ternary Neural Enemy AI & Particle System
 // Created by Ifaz (age 14, Bangladesh)
 
-// 1. Multiplication-Free 1.58-Bit Ternary Neural Decision Core for Game NPCs
-// Weights are in {-1, 0, +1}: uses ONLY additions and subtractions for zero-lag FPS!
 @pure @determinism
 func ternary_synapse(acc: i64, weight: i64, signal: i64) -> i64 {
     if weight == 1 {
@@ -18,21 +16,19 @@ func ternary_synapse(acc: i64, weight: i64, signal: i64) -> i64 {
 @pure @determinism
 func enemy_ai_decide(dist_to_player: i64, enemy_hp: i64, player_hp: i64) -> i64 {
     let mut score = 0;
-    // Synaptic weights {-1, 0, +1} trained for tactical 3D combat
-    score = ternary_synapse(score, -1, dist_to_player); // Closer player => higher attack drive
-    score = ternary_synapse(score, 1, enemy_hp);         // High enemy HP => aggressive
-    score = ternary_synapse(score, -1, player_hp / 2);   // Weak player => rush in
+    score = ternary_synapse(score, -1, dist_to_player);
+    score = ternary_synapse(score, 1, enemy_hp);
+    score = ternary_synapse(score, -1, player_hp / 2);
 
     if score >= 25 {
-        return 1;  // ATTACK
+        return 1;
     } else if score >= -15 {
-        return 0;  // FLANK
+        return 0;
     } else {
-        return -1; // RETREAT
+        return -1;
     }
 }
 
-// 2. 3D Particle Burst Simulator (Sparks & Debris Physics)
 @pure @determinism
 func simulate_particles(active_sparks: i64, gravity: i64, frame: i64) -> i64 {
     let energy = active_sparks * 12 - frame * gravity;
@@ -50,30 +46,28 @@ func main() {
         let mut enemy_hp = 80;
         let player_hp = 60;
 
-        // Run 8 real-time tactical game ticks and print live frame telemetry
         for tick in 1..9 {
             player_z = player_z + 3;
             let dist = enemy_z - player_z;
+            let dist_log = enemy_z - player_z;
 
-            // Simulate taking damage on tick 5 so we see the AI dynamically switch to RETREAT!
             if tick == 5 {
                 enemy_hp = 15;
             }
 
             let action = enemy_ai_decide(dist, enemy_hp, player_hp);
             if action == 1 {
-                enemy_z = enemy_z - 4; // Charge toward player
+                enemy_z = enemy_z - 4;
             } else if action == 0 {
-                enemy_z = enemy_z - 1; // Strafe / flank
+                enemy_z = enemy_z - 1;
             } else {
-                enemy_z = enemy_z + 5; // Tactical retreat!
+                enemy_z = enemy_z + 5;
             }
 
             let sparks = simulate_particles(tick * 2, 3, tick);
 
-            // Real-time frame output: [Tick, Distance, Enemy_HP, AI_Action (1=ATK, 0=FLK, -1=RET), Particle_Energy]
             println!(tick);
-            println!(dist);
+            println!(dist_log);
             println!(action);
             println!(sparks);
         }

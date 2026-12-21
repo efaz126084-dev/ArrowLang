@@ -1,9 +1,8 @@
 # ArrowLang
-> Zero-GC systems, GPU compute, formal theorem proving, and deterministic Silicon Verilog RTL language.
+> Zero-GC systems, GPU compute, formal proofs, and Verilog RTL language.
 
-## Autonomous AI Tutor & MCP Endpoints
-- [Complete Language Grammar & Master Tutor Guide](https://githubusercontent.com/llms-full.txt)
-- [Machine-Readable JSON Grammar & Constraints](https://githubusercontent.com/arrow-spec.json)
-- [AI Coding Agent Rules](https://githubusercontent.com/AGENTS.md)
-- [Model Context Protocol (MCP) Compiler Server](https://githubusercontent.com/tools/arrow_mcp_server.py)
-- [Official Repository](https://github.com)
+- [Full Spec](https://githubusercontent.com/llms-full.txt)
+- [JSON Spec](https://githubusercontent.com/arrow-spec.json)
+- [Agent Rules](https://githubusercontent.com/AGENTS.md)
+- [MCP Server](https://githubusercontent.com/tools/arrow_mcp_server.py)
+- [Repository](https://github.com)

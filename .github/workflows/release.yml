@@ -1,0 +1,27 @@
+name: Release Binaries
+on:
+  push:
+    tags:
+      - 'v*'
+permissions:
+  contents: write
+jobs:
+  publish-binaries:
+    strategy:
+      matrix:
+        include:
+          - os: ubuntu-latest
+            bin: target/release/lightning
+            asset: lightning-linux-x86_64
+          - os: windows-latest
+            bin: target/release/lightning.exe
+            asset: lightning-windows-x86_64.exe
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo build --release --bin lightning
+      - name: Upload Release Binary
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ matrix.bin }}

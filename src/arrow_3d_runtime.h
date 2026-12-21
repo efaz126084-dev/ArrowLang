@@ -294,4 +294,35 @@ static inline float arrow_fma_lerp(float a, float b, float t) {
     float tc = arrow_clampf(t, 0.0f, 1.0f);
     return a + tc * (b - a);
 }
+
+/* 4D Euclidean Polychora & Hypersphere Projection Math (SO(4) Rotation + W-Slice) */
+#ifndef ARROW_4D_REALITY_MATH
+#define ARROW_4D_REALITY_MATH 1
+typedef struct { float x, y, z, w; } ArrowVec4;
+
+static inline ArrowVec4 arrow_4d_rotate_xw_yw(ArrowVec4 p, float a_xw, float a_yw) {
+    float cx = cosf(a_xw), sx = sinf(a_xw);
+    float x1 = p.x * cx - p.w * sx;
+    float w1 = p.x * sx + p.w * cx;
+    float cy = cosf(a_yw), sy = sinf(a_yw);
+    float y2 = p.y * cy - w1 * sy;
+    float w2 = p.y * sy + w1 * cy;
+    return (ArrowVec4){ x1, y2, p.z, w2 };
+}
+
+static inline void arrow_4d_project_to_3d(ArrowVec4 p, float cam_w, float* ox, float* oy, float* oz) {
+    float denom = cam_w - p.w;
+    if (denom < 0.25f) denom = 0.25f;
+    float factor = 1.85f / denom;
+    if (ox) *ox = p.x * factor;
+    if (oy) *oy = p.y * factor;
+    if (oz) *oz = p.z * factor;
+}
+
+static inline float arrow_4d_hypersphere_slice_radius(float r4, float w_slice) {
+    float rem = r4 * r4 - w_slice * w_slice;
+    return (rem > 0.0f) ? sqrtf(rem) : 0.0f;
+}
+#endif
+
 #endif

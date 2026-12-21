@@ -12,7 +12,8 @@ func egraph_strength_reduce_cost(mul_count: i64, shift_add_count: i64, mem_loads
 @pure
 @contract(requires: workers > 0, ensures: result >= 0)
 func work_stealing_victim(self_id: i64, workers: i64) -> i64 {
-    return (self_id + 1) % workers;
+    let next_id = self_id + 1;
+    return next_id % workers;
 }
 
 func main() {

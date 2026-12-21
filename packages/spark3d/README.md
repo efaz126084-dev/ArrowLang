@@ -17,3 +17,8 @@ lightning run packages/spark3d/spark3d_demo.lt
 ```bash
 lightning run packages/spark3d/spark3d_renderer.lt
 ```
+
+### Real-Time Ternary Enemy AI & Particle Simulation
+```bash
+lightning run packages/spark3d/spark3d_live_game.lt
+```

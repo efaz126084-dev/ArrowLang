@@ -1,0 +1,8 @@
+// Transpiled from Rust (.rs) to Lightning (.lt) by Sovereign Transpiler v1.0.0
+struct Rocket { pub thrust: i64, pub mass: i64 }
+@pure @determinism
+func accel(r: Rocket, drag: i64) -> i64 { let _ret_tmp = (r.thrust - drag) / r.mass;
+    return _ret_tmp; }
+func main() {
+    region sovereign_transpiled_arena { let rk = Rocket { thrust: 900, mass: 15 }; let a = accel(rk, 150); println!(a);     }
+}

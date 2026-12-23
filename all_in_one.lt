@@ -1,0 +1,16 @@
+@gpu @pure @determinism
+func compute_kernel(x: i64, limit: i64) -> i64 {
+    if x > limit {
+        return limit;
+    }
+    let scaled = x * 2;
+    return scaled;
+}
+
+func main() {
+    region zero_gc_arena {
+        let res = compute_kernel(45, 100);
+        println!("Native CPU Output:");
+        println!(res);
+    }
+}

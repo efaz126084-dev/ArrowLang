@@ -1,7 +1,7 @@
 {
   "name": "lightning-vscode",
   "displayName": "Lightning Pro (LSP + Unified Arrow Engine)",
-  "description": "Real-time JSON-RPC LSP diagnostics, hover docs, autocomplete, and syntax highlighting for Lightning (.arw)",
+  "description": "Real-time JSON-RPC LSP diagnostics, hover docs, autocomplete, and syntax highlighting for Lightning (.lt)",
   "version": "1.0.0",
   "publisher": "lightning",
   "engines": {
@@ -26,7 +26,7 @@
           "arrow"
         ],
         "extensions": [
-          ".arw"
+          ".lt"
         ],
         "configuration": "./language-configuration.json"
       }

@@ -17,7 +17,7 @@ The binary lands in `target/release/arrow` (`arrow.exe` on Windows).
 ## Run a program
 
 ```sh
-arrow run examples/hello.arw
+arrow run examples/hello.lt
 ```
 
 `arrow build` compiles without running. `arrow check` parses and checks
@@ -25,7 +25,7 @@ without emitting code.
 
 ## Project layout
 
-`arrow init myapp` writes `arrow.toml` and a starter `src/main.arw`. Run it
+`arrow init myapp` writes `arrow.toml` and a starter `src/main.lt`. Run it
 from the project root:
 
 ```sh

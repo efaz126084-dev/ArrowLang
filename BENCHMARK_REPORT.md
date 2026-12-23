@@ -16,8 +16,8 @@ Cold start including process spawn was ~4.75 ms for the loop benchmark.
 
 ```sh
 cargo build --release --bin arrow
-arrow run benchmarks/loop_bench.arw
-arrow run benchmarks/matmul_bench.arw
+arrow run benchmarks/loop_bench.lt
+arrow run benchmarks/matmul_bench.lt
 ```
 
 On Windows:

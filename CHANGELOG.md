@@ -13,4 +13,4 @@
 
 ### Frontier 3D Spatial Audio & Multi-Sensory Coupling (`src/arrow_audio_runtime.h`, `packages/arrow_audio`)
 - **360? Spatial Acoustics:** 2nd-Order Ambisonics (9-Channel SOA), 4x4 Hadamard FDN Algorithmic Reverb, Karplus-Strong Physical Waveguide, Woodworth ITD Binaural HRTF, Relativistic Doppler Shift, and UTD Knife-Edge Diffraction.
-- **Unified Audio-Visual Coupling:** Synchronized speed-of-light/sound arrival delays and acoustic-optical material impedance (`examples/multisensory_world.arw`).
+- **Unified Audio-Visual Coupling:** Synchronized speed-of-light/sound arrival delays and acoustic-optical material impedance (`examples/multisensory_world.lt`).

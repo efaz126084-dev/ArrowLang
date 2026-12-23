@@ -2,7 +2,7 @@
 
 ## Packages
 
-- `arrow init <name>` scaffolds `arrow.toml` plus `src/main.arw`.
+- `arrow init <name>` scaffolds `arrow.toml` plus `src/main.lt`.
 - `arrow add <pkg> --path <dir>` registers a dependency.
 - `arrow install` fetches dependencies.
 - `arrow publish --registry <dir>` writes `arrow.lock` and `arrow.sbom.json`

@@ -17,7 +17,7 @@ The runtime headers in `src/` must stay next to the binary, or set
 ```sh
 cargo test --release -- --test-threads=2
 arrow fuzz --iterations 100
-arrow run examples/hello.arw
+arrow run examples/hello.lt
 ```
 
 Use `--test-threads=2`: tests that link host executables share the
@@ -27,7 +27,7 @@ can collide on cache writes.
 Run every example before submitting:
 
 ```sh
-for f in examples/*.arw; do arrow run "$f"; done
+for f in examples/*.lt; do arrow run "$f"; done
 ```
 
 ## Style

@@ -5,7 +5,7 @@
 Do not open a public issue for security bugs. Email the maintainers at
 security@lightning.dev with:
 
-- a minimal `.arw` reproducer,
+- a minimal `.lt` reproducer,
 - the `arrow` version (`arrow --version`),
 - the host OS, target triple, and backend (`--native` or `--turbo`),
 - the observed behavior and expected behavior.

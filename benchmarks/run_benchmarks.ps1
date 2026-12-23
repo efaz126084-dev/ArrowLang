@@ -8,7 +8,7 @@ if (-not (Test-Path $Arrow)) {
     if ($LASTEXITCODE -ne 0) { throw "cargo build failed" }
 }
 
-foreach ($bench in @("loop_bench.arw", "matmul_bench.arw")) {
+foreach ($bench in @("loop_bench.lt", "matmul_bench.lt")) {
     Write-Host "== $bench =="
     & $Arrow run (Join-Path $PSScriptRoot $bench)
     if ($LASTEXITCODE -ne 0) { throw "$bench failed with $LASTEXITCODE" }

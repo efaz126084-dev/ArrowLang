@@ -28,9 +28,9 @@ short aliases `x86_64-windows`, `x86_64-linux`, `aarch64-linux`,
 
 ## Other emitters
 
-- `arrow emit-verilog file.arw` writes synthesizable Verilog.
-- `arrow emit-wat file.arw` writes WebAssembly text.
-- `arrow emit-gpu file.arw` writes CUDA (`.cu`) and OpenCL (`.cl`) kernels
+- `arrow emit-verilog file.lt` writes synthesizable Verilog.
+- `arrow emit-wat file.lt` writes WebAssembly text.
+- `arrow emit-gpu file.lt` writes CUDA (`.cu`) and OpenCL (`.cl`) kernels
   for `@gpu` functions.
 
 ## GPU runtime

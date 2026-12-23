@@ -9,7 +9,7 @@ Date: 2026-12-12. Binary: `arrow.exe` (Cranelift native + C23 turbo). Crate: `li
 | `cargo build --release --bin arrow` | exit 0, no warnings |
 | `cargo test --release -- --test-threads=2` | see test run log for this release |
 | `arrow fuzz --iterations 100` | 100/100, 0 mismatches |
-| `arrow run examples/*.arw` | all 7 examples exit 0 |
+| `arrow run examples/*.lt` | all 7 examples exit 0 |
 | `cargo fmt` | clean |
 
 ## Scope of the audit

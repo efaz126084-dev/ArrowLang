@@ -8,7 +8,7 @@ labels: bug
 ### Describe the Bug
 A clear description of what went wrong.
 
-### Minimal ArrowLang Code (`.arw`) to Reproduce
+### Minimal ArrowLang Code (`.lt`) to Reproduce
 ```arrow
 func main() {
     // paste code here

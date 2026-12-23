@@ -1,2 +1,5 @@
 # Lightning Language Guide
 Use `func`, `let`, `let mut`, `region`, `@pure`, `@contract`, `@determinism`. CLI: `lightning check/prove/run/emit-verilog`.
+
+## Brace-less Else Syntax
+`else` blocks support multi-line statements without requiring extra curly braces `{ }` until the enclosing scope closes.

@@ -4785,12 +4785,25 @@ fn lower_if(
         if toks.get(body_start).map(|token| token.text.as_str()) == Some("if") {
             lower_if(l, toks, body_start, want, ret_val)?
         } else {
-            if toks.get(body_start).map(|token| token.text.as_str()) != Some("{") {
-                return Err("expected '{' or `if` after else".into());
+                        if toks.get(body_start).map(|token| token.text.as_str()) == Some("{") {
+                let else_close = matching_brace(toks, body_start).ok_or("unterminated else body")?;
+                lower_block(l, toks, body_start + 1, else_close, want, ret_val)?;
+                else_close + 1
+            } else {
+                let mut end_idx = body_start;
+                let mut depth: i32 = 0;
+                while end_idx < toks.len() {
+                    let t = toks[end_idx].text.as_str();
+                    if t == "{" { depth += 1; }
+                    else if t == "}" {
+                        if depth == 0 { break; }
+                        depth -= 1;
+                    }
+                    end_idx += 1;
+                }
+                lower_block(l, toks, body_start, end_idx, want, ret_val)?;
+                end_idx
             }
-            let else_close = matching_brace(toks, body_start).ok_or("unterminated else body")?;
-            lower_block(l, toks, body_start + 1, else_close, want, ret_val)?;
-            else_close + 1
         }
     } else {
         else_start

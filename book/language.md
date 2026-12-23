@@ -61,3 +61,6 @@ RK4, Newton, Monte Carlo), and GPU kernels (matmul, activations, RoPE,
 softmax, LayerNorm, flash attention, INT8 quantization, AdamW) with a CPU
 SIMD fallback when no accelerator is present. See `examples/` for runnable
 programs.
+
+## Brace-less Else Syntax
+`else` blocks support multi-line statements without requiring extra curly braces `{ }` until the enclosing scope closes.

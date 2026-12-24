@@ -11,3 +11,6 @@
 *.ll
 Cargo.lock
 savegame.txt
+
+Lightning_cache/
+.arrow_cache/

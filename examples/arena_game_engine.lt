@@ -11,7 +11,7 @@ func main() {
         region frame_scratch {
             let final_dmg = (30 + frame * 5) |> apply_crit() |> apply_armor();
             boss_hp = boss_hp - final_dmg;
-            println!("Frame {frame}: Dealt {final_dmg} dmg | Boss HP: {boss_hp}");
+            println!("Boss Remaining HP:"); println!(boss_hp);
         }
         frame = frame + 1;
     }

@@ -19,6 +19,6 @@ func main() {
             i = i + 1;
         }
         let output = acc |> relu_activate();
-        println!("1.58-Bit AI Layer Output: {output}");
+        println!("1.58-Bit AI Layer Output:"); println!(output);
     }
 }

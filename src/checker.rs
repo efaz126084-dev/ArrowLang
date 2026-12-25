@@ -1842,3 +1842,4 @@ fn check_strict_memory_safety(program: &Program, diagnostics: &mut Vec<Diagnosti
         }
     }
 }
+}

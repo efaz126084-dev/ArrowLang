@@ -45,6 +45,7 @@ pub fn check(source: &str, program: &Program) -> Vec<Diagnostic> {
     // formal lexical region lifetime + interval range analysis.
     check_regions_intervals(program, &mut diagnostics);
     check_static_contracts(program, &mut diagnostics);
+    check_strict_memory_safety(program, &mut diagnostics);
     let mut names: HashMap<&str, Span> = HashMap::new();
     for function in &program.functions {
         check_attributes(&function.attributes, None, true, &mut diagnostics);
@@ -724,6 +725,7 @@ fn check_attributes(
                         a.contains("max_bytes") || a.contains("max_ops")
                     })
             }
+            "safe_only" => is_function,
             "contract" => {
                 is_function
                     && attribute
@@ -1702,4 +1704,68 @@ fn eval_contract_rel_dyn(expr: &str, env: &HashMap<&str, i64>) -> Option<(bool, 
 fn eval_atom(tok: &str, env: &HashMap<&str, i64>) -> Option<i64> {
     if let Ok(n) = tok.replace('_', "").parse::<i64>() { return Some(n); }
     env.get(tok).copied()
+}
+
+fn check_strict_memory_safety(program: &Program, diagnostics: &mut Vec<Diagnostic>) {
+    use crate::lexer::TokenKind;
+    for func in &program.functions {
+        let fname = &func.name;
+        let safe_only = func.attributes.iter().any(|a| a.name == "safe_only");
+        let (tokens, _) = lex(&func.body);
+        let mut region_depth = 0usize;
+        let mut brace_depth = 0usize;
+        let mut region_stack: Vec<usize> = Vec::new();
+        let mut allocs_outside: Vec<(String, usize, usize)> = Vec::new();
+        let mut freed_handles: Vec<String> = Vec::new();
+        let mut i = 0;
+        while i < tokens.len() {
+            if tokens[i].text == "region" {
+                region_depth += 1;
+                region_stack.push(brace_depth);
+            } else if tokens[i].text == "{" {
+                brace_depth += 1;
+            } else if tokens[i].text == "}" {
+                brace_depth = brace_depth.saturating_sub(1);
+                if let Some(&d) = region_stack.last() {
+                    if brace_depth == d {
+                        region_stack.pop();
+                        region_depth = region_depth.saturating_sub(1);
+                    }
+                }
+            }
+            if safe_only && tokens[i].text == "raw" {
+                diagnostics.push(Diagnostic {
+                    message: format!("memory safety violation [E0705] in `{fname}`: `raw` unsafe pointer block forbidden under @safe_only\n        = help: remove `raw` block and use a bounds-checked `region` arena instead"),
+                    span: Span { start: func.body_span.start + tokens[i].span.start, end: func.body_span.start + tokens[i].span.end },
+                    patch: None,
+                });
+            }
+            if region_depth == 0 && i + 3 < tokens.len() && tokens[i].text == "let" && tokens[i + 1].kind == TokenKind::Identifier && tokens[i + 2].text == "=" && (tokens[i + 3].text == "vec_new" || tokens[i + 3].text == "tensor_new") {
+                allocs_outside.push((tokens[i + 1].text.clone(), tokens[i + 1].span.start, tokens[i + 3].span.end));
+            }
+            if i + 2 < tokens.len() && tokens[i].text == "vec_free" && tokens[i + 1].text == "(" && tokens[i + 2].kind == TokenKind::Identifier {
+                freed_handles.push(tokens[i + 2].text.clone());
+            }
+            if i + 5 < tokens.len() && (tokens[i].text == "tensor_get" || tokens[i].text == "tensor_set" || tokens[i].text == "vec_get") && tokens[i + 1].text == "(" {
+                if tokens[i + 4].text == "-" {
+                    let api_name = &tokens[i].text;
+                    diagnostics.push(Diagnostic {
+                        message: format!("memory bounds violation [E0706] in `{fname}`: negative index in `{api_name}` is forbidden\n        = help: use a non-negative index (i >= 0)"),
+                        span: Span { start: func.body_span.start + tokens[i].span.start, end: func.body_span.start + tokens[i + 5].span.end },
+                        patch: None,
+                    });
+                }
+            }
+            i += 1;
+        }
+        for (hname, s, e) in allocs_outside {
+            if !freed_handles.contains(&hname) {
+                diagnostics.push(Diagnostic {
+                    message: format!("memory leak prevented [E0704] in `{fname}`: `{hname}` allocated outside `region` and never freed\n        = help: wrap allocation inside `region arena {{ ... }}` for automatic Zero-GC cleanup"),
+                    span: Span { start: func.body_span.start + s, end: func.body_span.start + e },
+                    patch: None,
+                });
+            }
+        }
+    }
 }

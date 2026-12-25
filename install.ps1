@@ -25,13 +25,13 @@ git clone --depth 1 $Repo $tmp
 Push-Location $tmp
 try {
     if ($Configuration -eq "Release") {
-        cargo build --release --bin arrow
+        cargo build --release --bin lightning
         if ($LASTEXITCODE -ne 0) { throw "cargo build failed" }
-        Copy-Item "target\release\arrow.exe" (Join-Path $dest "arrow.exe") -Force
+        Copy-Item "target\release\lightning.exe" (Join-Path $dest "lightning.exe") -Force
     } else {
-        cargo build --bin arrow
+        cargo build --bin lightning
         if ($LASTEXITCODE -ne 0) { throw "cargo build failed" }
-        Copy-Item "target\debug\arrow.exe" (Join-Path $dest "arrow.exe") -Force
+        Copy-Item "target\debug\lightning.exe" (Join-Path $dest "lightning.exe") -Force
     }
     # Runtime headers ship next to the binary so `arrow run` can find them.
     Copy-Item -Recurse -Force "src" (Join-Path $dest "src")
@@ -45,5 +45,5 @@ if (($userPath -split ";") -notcontains $dest) {
     [Environment]::SetEnvironmentVariable("Path", "$userPath;$dest", "User")
     $env:Path = "$env:Path;$dest"
 }
-arrow --version
+lightning --version
 Write-Host "installed to $dest"

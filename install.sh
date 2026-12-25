@@ -21,10 +21,10 @@ git clone --depth 1 "$REPO" "$TMP/lightning"
 cd "$TMP/lightning"
 
 if [ "$CONFIG" = "release" ]; then
-    cargo build --release --bin arrow
-    BIN="target/release/arrow"
+    cargo build --release --bin lightning
+    BIN="target/release/lightning"
 else
-    cargo build --bin arrow
+    cargo build --bin lightning
     BIN="target/debug/arrow"
 fi
 

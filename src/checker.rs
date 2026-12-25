@@ -44,6 +44,7 @@ pub fn check(source: &str, program: &Program) -> Vec<Diagnostic> {
     check_arrowguard(source, program, &mut diagnostics);
     // formal lexical region lifetime + interval range analysis.
     check_regions_intervals(program, &mut diagnostics);
+    check_static_contracts(program, &mut diagnostics);
     let mut names: HashMap<&str, Span> = HashMap::new();
     for function in &program.functions {
         check_attributes(&function.attributes, None, true, &mut diagnostics);
@@ -1613,4 +1614,90 @@ pub fn audit_full_system_safety(estimated_call_depth: usize) -> SystemSafetyAudi
         stack_depth_bounded: stack_ok,
         all_checks_passed: arena_ok && unroll_ok && stack_ok,
     }
+}
+
+fn check_static_contracts(program: &Program, diagnostics: &mut Vec<Diagnostic>) {
+    use crate::lexer::TokenKind;
+    let mut contracts: HashMap<String, (Vec<String>, Vec<String>)> = HashMap::new();
+    for func in &program.functions {
+        let mut reqs = Vec::new();
+        for attr in &func.attributes {
+            if attr.name == "contract" {
+                if let Some(args) = &attr.arguments {
+                    for part in args.split(',') {
+                        let p = part.trim();
+                        if let Some(rest) = p.strip_prefix("requires:") {
+                            reqs.push(rest.trim().to_string());
+                        }
+                    }
+                }
+            }
+        }
+        if !reqs.is_empty() {
+            let params: Vec<String> = func.parameters.iter().map(|p|p.text.split(':').next().unwrap_or("").trim().to_string()).collect();
+            contracts.insert(func.name.clone(), (params, reqs));
+        }
+    }
+    if contracts.is_empty() { return; }
+    for func in &program.functions {
+        let (tokens, _) = lex(&func.body);
+        let mut i = 0;
+        while i + 2 < tokens.len() {
+            if tokens[i].kind == TokenKind::Identifier && tokens[i + 1].text == "(" {
+                let callee = &tokens[i].text;
+                if let Some((params, reqs)) = contracts.get(callee) {
+                    if let Some((close, _)) = matching_delimiter(&tokens, i + 1, "(", ")") {
+                        let arg_slice = &tokens[i + 2..close];
+                        let mut const_args: Vec<Option<i64>> = Vec::new();
+                        let mut cur = Vec::new();
+                        let mut depth = 0usize;
+                        for tok in arg_slice {
+                            match tok.text.as_str() {
+                                "(" | "[" | "{" => { depth += 1; cur.push(tok); }
+                                ")" | "]" | "}" => { depth = depth.saturating_sub(1); cur.push(tok); }
+                                "," if depth == 0 => { const_args.push(eval_const_i64(&cur)); cur.clear(); }
+                                _ => cur.push(tok),
+                            }
+                        }
+                        if !cur.is_empty() { const_args.push(eval_const_i64(&cur)); }
+                        if const_args.len() == params.len() {
+                            let mut env: HashMap<&str, i64> = HashMap::new();
+                            for (pname, val) in params.iter().zip(const_args.iter()) {
+                                if let Some(v) = val { env.insert(pname.as_str(), *v); }
+                            }
+                            for req in reqs {
+                                if let Some(false) = eval_contract_rel(req, &env) {
+                                    diagnostics.push(Diagnostic {
+                                        message: format!("compile-time contract violation in call to `{callee}`: precondition `{req}` is proven false"),
+                                        span: Span { start: func.body_span.start + tokens[i].span.start, end: func.body_span.start + tokens[close].span.end },
+                                        patch: None,
+                                    });
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            i += 1;
+        }
+    }
+}
+fn eval_const_i64(toks: &[&crate::lexer::Token]) -> Option<i64> {
+    if toks.len() == 1 { return toks[0].text.replace('_', "").parse::<i64>().ok(); }
+    if toks.len() == 2 && toks[0].text == "-" { return toks[1].text.replace('_', "").parse::<i64>().ok().map(|v|-v); }
+    None
+}
+fn eval_contract_rel(expr: &str, env: &HashMap<&str, i64>) -> Option<bool> {
+    for op in [">=", "<=", "==", "!=", ">", "<"] {
+        if let Some(pos) = expr.find(op) {
+            let lhs = eval_atom(expr[..pos].trim(), env)?;
+            let rhs = eval_atom(expr[pos + op.len()..].trim(), env)?;
+            return Some(match op { ">=" => lhs >= rhs, "<=" => lhs <= rhs, "==" => lhs == rhs, "!=" => lhs != rhs, ">" => lhs > rhs, "<" => lhs < rhs, _ => return None });
+        }
+    }
+    None
+}
+fn eval_atom(tok: &str, env: &HashMap<&str, i64>) -> Option<i64> {
+    if let Ok(n) = tok.replace('_', "").parse::<i64>() { return Some(n); }
+    env.get(tok).copied()
 }

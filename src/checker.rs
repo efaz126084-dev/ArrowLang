@@ -1831,7 +1831,7 @@ fn check_strict_memory_safety(program: &Program, diagnostics: &mut Vec<Diagnosti
             }
             i += 1;
         }
-        for (hname, s, e) in allocs_outside {
+        if safe_only { for (hname, s, e) in allocs_outside {
             if !freed_handles.contains(&hname) {
                 diagnostics.push(Diagnostic {
                     message: format!("memory leak prevented [E0704] in `{fname}`: `{hname}` allocated outside `region` and never freed\n        = help: wrap inside `region arena {{ ... }}`"),

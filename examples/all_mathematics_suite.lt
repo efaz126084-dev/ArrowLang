@@ -1,0 +1,31 @@
+@pure @determinism
+@contract(requires: max_b >= min_b, ensures: result >= min_b)
+func algebraic_theorem_gate(x: i64, min_b: i64, max_b: i64) -> i64 {
+    let mut r = x;
+    if r < min_b { r = min_b; }
+    if max_b < r { r = max_b; }
+    r
+}
+
+func main() {
+    region all_mathematics_arena {
+        let proven_val = algebraic_theorem_gate(95, 15, 60);
+        let ode_rk4 = math_rk4_step(1.0, 0.0, 0.1, 2.0);
+        let newton_sqrt2 = math_newton_root(1.5, 0.000001, 20);
+        let simpson_integral = math_integrate_simpson(0.0, 1.0, 100);
+        let pi_estimate = math_monte_carlo_pi(10000);
+
+        let v1 = tensor_new(3, 0);
+        let v2 = tensor_new(3, 0);
+        tensor_set(v1, 0, 2.0); tensor_set(v1, 1, 3.0); tensor_set(v1, 2, 4.0);
+        tensor_set(v2, 0, 5.0); tensor_set(v2, 1, 6.0); tensor_set(v2, 2, 7.0);
+        let dot_prod = tensor_dot(v1, v2);
+
+        println!(proven_val);
+        println!(ode_rk4);
+        println!(newton_sqrt2);
+        println!(simpson_integral);
+        println!(pi_estimate);
+        println!(dot_prod);
+    }
+}

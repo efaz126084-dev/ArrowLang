@@ -1618,6 +1618,7 @@ pub fn audit_full_system_safety(estimated_call_depth: usize) -> SystemSafetyAudi
     }
 }
 
+
 fn check_static_contracts(program: &Program, diagnostics: &mut Vec<Diagnostic>) {
     use crate::lexer::TokenKind;
     let mut contracts: HashMap<String, (Vec<String>, Vec<String>)> = HashMap::new();
@@ -1627,8 +1628,7 @@ fn check_static_contracts(program: &Program, diagnostics: &mut Vec<Diagnostic>) 
             if attr.name == "contract" {
                 if let Some(args) = &attr.arguments {
                     for part in args.split(',') {
-                        let p = part.trim();
-                        if let Some(rest) = p.strip_prefix("requires:") {
+                        if let Some(rest) = part.trim().strip_prefix("requires:") {
                             reqs.push(rest.trim().to_string());
                         }
                     }
@@ -1636,42 +1636,69 @@ fn check_static_contracts(program: &Program, diagnostics: &mut Vec<Diagnostic>) 
             }
         }
         if !reqs.is_empty() {
-            let params: Vec<String> = func.parameters.iter().map(|p|p.text.split(':').next().unwrap_or("").trim().to_string()).collect();
+            let params = func.parameters.iter().map(|p| p.text.split(':').next().unwrap_or("").trim().to_string()).collect();
             contracts.insert(func.name.clone(), (params, reqs));
         }
     }
-    if contracts.is_empty() { return; }
     for func in &program.functions {
         let caller = &func.name;
         let (tokens, _) = lex(&func.body);
         let mut i = 0;
-        while i + 2 < tokens.len() {
-            if tokens[i].kind == TokenKind::Identifier && tokens[i + 1].text == "(" {
+        while i < tokens.len() {
+            if i + 1 < tokens.len() && (tokens[i].text == "/" || tokens[i].text == "%") && tokens[i + 1].text == "0" {
+                diagnostics.push(Diagnostic {
+                    message: format!("math proof error [E0801] in `{caller}`: division by zero"),
+                    span: Span { start: func.body_span.start + tokens[i].span.start, end: func.body_span.start + tokens[i + 1].span.end },
+                    patch: None,
+                });
+            }
+            if i + 2 < tokens.len() && tokens[i].kind == TokenKind::Identifier && tokens[i + 1].text == "(" {
                 let callee = &tokens[i].text;
-                if let Some((params, reqs)) = contracts.get(callee) {
-                    if let Some((close, _)) = matching_delimiter(&tokens, i + 1, "(", ")") {
-                        let arg_slice = &tokens[i + 2..close];
-                        let mut const_args: Vec<Option<i64>> = Vec::new();
-                        let mut cur = Vec::new();
-                        let mut depth = 0usize;
-                        for tok in arg_slice {
-                            match tok.text.as_str() {
-                                "(" | "[" | "{" => { depth += 1; cur.push(tok); }
-                                ")" | "]" | "}" => { depth = depth.saturating_sub(1); cur.push(tok); }
-                                "," if depth == 0 => { const_args.push(eval_const_i64(&cur)); cur.clear(); }
-                                _ => cur.push(tok),
+                if let Some((close, _)) = matching_delimiter(&tokens, i + 1, "(", ")") {
+                    let args = split_call_args(&tokens[i + 2..close]);
+                    if callee == "tensor_new" {
+                        if let Some(Some(dim)) = args.first() {
+                            if *dim <= 0 {
+                                diagnostics.push(Diagnostic {
+                                    message: format!("tensor proof error [E0803] in `{caller}`: size `{dim}` must be >= 1"),
+                                    span: Span { start: func.body_span.start + tokens[i].span.start, end: func.body_span.start + tokens[close].span.end },
+                                    patch: None,
+                                });
                             }
                         }
-                        if !cur.is_empty() { const_args.push(eval_const_i64(&cur)); }
-                        if const_args.len() == params.len() {
-                            let mut env: HashMap<&str, i64> = HashMap::new();
-                            for (pname, val) in params.iter().zip(const_args.iter()) {
-                                if let Some(v) = val { env.insert(pname.as_str(), *v); }
+                    }
+                    if callee == "math_integrate_simpson" && args.len() == 3 {
+                        if let Some(steps) = args[2] {
+                            if steps < 2 || steps % 2 != 0 {
+                                diagnostics.push(Diagnostic {
+                                    message: format!("calculus proof error [E0804] in `{caller}`: Simpson steps `{steps}` must be even and >= 2"),
+                                    span: Span { start: func.body_span.start + tokens[i].span.start, end: func.body_span.start + tokens[close].span.end },
+                                    patch: None,
+                                });
+                            }
+                        }
+                    }
+                    if callee == "math_monte_carlo_pi" {
+                        if let Some(Some(n)) = args.first() {
+                            if *n <= 0 {
+                                diagnostics.push(Diagnostic {
+                                    message: format!("probability proof error [E0805] in `{caller}`: samples `{n}` must be >= 1"),
+                                    span: Span { start: func.body_span.start + tokens[i].span.start, end: func.body_span.start + tokens[close].span.end },
+                                    patch: None,
+                                });
+                            }
+                        }
+                    }
+                    if let Some((params, reqs)) = contracts.get(callee) {
+                        if args.len() == params.len() {
+                            let mut env = HashMap::new();
+                            for (p, v) in params.iter().zip(args.iter()) {
+                                if let Some(val) = v { env.insert(p.as_str(), *val); }
                             }
                             for req in reqs {
-                                if let Some((false, detail)) = eval_contract_rel_dyn(req, &env) {
+                                if let Some((false, det)) = eval_contract_rel_dyn(req, &env) {
                                     diagnostics.push(Diagnostic {
-                                        message: format!("contract violation in `{callee}`: `{req}` evaluated to `{detail}` (false) \n        = help: update arguments in `{caller}` inside `{callee}()` so `{req}` holds"),
+                                        message: format!("contract violation in `{callee}`: `{req}` evaluated to `{det}` (false)\n        = help: fix arguments in `{caller}` calling `{callee}()`"),
                                         span: Span { start: func.body_span.start + tokens[i].span.start, end: func.body_span.start + tokens[close].span.end },
                                         patch: None,
                                     });
@@ -1685,27 +1712,73 @@ fn check_static_contracts(program: &Program, diagnostics: &mut Vec<Diagnostic>) 
         }
     }
 }
-fn eval_const_i64(toks: &[&crate::lexer::Token]) -> Option<i64> {
-    if toks.len() == 1 { return toks[0].text.replace('_', "").parse::<i64>().ok(); }
-    if toks.len() == 2 && toks[0].text == "-" { return toks[1].text.replace('_', "").parse::<i64>().ok().map(|v|-v); }
-    None
+fn split_call_args(slice: &[crate::lexer::Token]) -> Vec<Option<i64>> {
+    let mut out = Vec::new();
+    let mut cur = Vec::new();
+    let mut depth = 0usize;
+    let empty = HashMap::new();
+    for tok in slice {
+        match tok.text.as_str() {
+            "(" | "[" | "{" => { depth += 1; cur.push(tok); }
+            ")" | "]" | "}" => { depth = depth.saturating_sub(1); cur.push(tok); }
+            "," if depth == 0 => {
+                let s: String = cur.iter().map(|t| t.text.as_str()).collect::<Vec<_>>().join(" ");
+                out.push(eval_arith_atom(&s, &empty));
+                cur.clear();
+            }
+            _ => cur.push(tok),
+        }
+    }
+    if !cur.is_empty() {
+        let s: String = cur.iter().map(|t| t.text.as_str()).collect::<Vec<_>>().join(" ");
+        out.push(eval_arith_atom(&s, &empty));
+    }
+    out
 }
+
 fn eval_contract_rel_dyn(expr: &str, env: &HashMap<&str, i64>) -> Option<(bool, String)> {
-    for op in [">=", "<=", "==", "!=", ">", "<"] {
-        if let Some(pos) = expr.find(op) {
-            let lhs = eval_atom(expr[..pos].trim(), env)?;
-            let rhs = eval_atom(expr[pos + op.len()..].trim(), env)?;
-            let ok = match op { ">=" => lhs >= rhs, "<=" => lhs <= rhs, "==" => lhs == rhs, "!=" => lhs != rhs, ">" => lhs > rhs, "<" => lhs < rhs, _ => return None };
-            return Some((ok, format!("{lhs} {op} {rhs}")));
+    for clause in expr.split("&&").map(|s| s.trim()) {
+        for op in [">=", "<=", "==", "!=", ">", "<"] {
+            if let Some(pos) = clause.find(op) {
+                let lhs = eval_arith_atom(clause[..pos].trim(), env)?;
+                let rhs = eval_arith_atom(clause[pos + op.len()..].trim(), env)?;
+                let ok = match op {
+                    ">=" => lhs >= rhs,
+                    "<=" => lhs <= rhs,
+                    "==" => lhs == rhs,
+                    "!=" => lhs != rhs,
+                    ">" => lhs > rhs,
+                    "<" => lhs < rhs,
+                    _ => return None,
+                };
+                if !ok { return Some((false, format!("{lhs} {op} {rhs}"))); }
+                break;
+            }
+        }
+    }
+    Some((true, String::new()))
+}
+
+fn eval_arith_atom(expr: &str, env: &HashMap<&str, i64>) -> Option<i64> {
+    let t = expr.trim();
+    if let Ok(n) = t.replace('_', "").replace(' ', "").parse::<i64>() { return Some(n); }
+    if let Some(&v) = env.get(t) { return Some(v); }
+    for op in ['+', '-', '*'] {
+        if let Some(pos) = t.rfind(op) {
+            if pos > 0 {
+                let a = eval_arith_atom(&t[..pos], env)?;
+                let b = eval_arith_atom(&t[pos + 1..], env)?;
+                return match op {
+                    '+' => a.checked_add(b),
+                    '-' => a.checked_sub(b),
+                    '*' => a.checked_mul(b),
+                    _ => None,
+                };
+            }
         }
     }
     None
 }
-fn eval_atom(tok: &str, env: &HashMap<&str, i64>) -> Option<i64> {
-    if let Ok(n) = tok.replace('_', "").parse::<i64>() { return Some(n); }
-    env.get(tok).copied()
-}
-
 fn check_strict_memory_safety(program: &Program, diagnostics: &mut Vec<Diagnostic>) {
     use crate::lexer::TokenKind;
     for func in &program.functions {
@@ -1735,7 +1808,7 @@ fn check_strict_memory_safety(program: &Program, diagnostics: &mut Vec<Diagnosti
             }
             if safe_only && tokens[i].text == "raw" {
                 diagnostics.push(Diagnostic {
-                    message: format!("memory safety violation [E0705] in `{fname}`: `raw` unsafe pointer block forbidden under @safe_only\n        = help: remove `raw` block and use a bounds-checked `region` arena instead"),
+                    message: format!("memory safety violation [E0705] in `{fname}`: `raw` block forbidden under @safe_only\n        = help: use a bounds-checked `region` arena instead"),
                     span: Span { start: func.body_span.start + tokens[i].span.start, end: func.body_span.start + tokens[i].span.end },
                     patch: None,
                 });
@@ -1750,7 +1823,7 @@ fn check_strict_memory_safety(program: &Program, diagnostics: &mut Vec<Diagnosti
                 if tokens[i + 4].text == "-" {
                     let api_name = &tokens[i].text;
                     diagnostics.push(Diagnostic {
-                        message: format!("memory bounds violation [E0706] in `{fname}`: negative index in `{api_name}` is forbidden\n        = help: use a non-negative index (i >= 0)"),
+                        message: format!("memory bounds violation [E0706] in `{fname}`: negative index in `{api_name}` is forbidden\n        = help: use index >= 0"),
                         span: Span { start: func.body_span.start + tokens[i].span.start, end: func.body_span.start + tokens[i + 5].span.end },
                         patch: None,
                     });
@@ -1761,7 +1834,7 @@ fn check_strict_memory_safety(program: &Program, diagnostics: &mut Vec<Diagnosti
         for (hname, s, e) in allocs_outside {
             if !freed_handles.contains(&hname) {
                 diagnostics.push(Diagnostic {
-                    message: format!("memory leak prevented [E0704] in `{fname}`: `{hname}` allocated outside `region` and never freed\n        = help: wrap allocation inside `region arena {{ ... }}` for automatic Zero-GC cleanup"),
+                    message: format!("memory leak prevented [E0704] in `{fname}`: `{hname}` allocated outside `region` and never freed\n        = help: wrap inside `region arena {{ ... }}`"),
                     span: Span { start: func.body_span.start + s, end: func.body_span.start + e },
                     patch: None,
                 });

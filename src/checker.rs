@@ -1640,6 +1640,7 @@ fn check_static_contracts(program: &Program, diagnostics: &mut Vec<Diagnostic>) 
     }
     if contracts.is_empty() { return; }
     for func in &program.functions {
+        let caller = &func.name;
         let (tokens, _) = lex(&func.body);
         let mut i = 0;
         while i + 2 < tokens.len() {
@@ -1666,9 +1667,9 @@ fn check_static_contracts(program: &Program, diagnostics: &mut Vec<Diagnostic>) 
                                 if let Some(v) = val { env.insert(pname.as_str(), *v); }
                             }
                             for req in reqs {
-                                if let Some(false) = eval_contract_rel(req, &env) {
+                                if let Some((false, detail)) = eval_contract_rel_dyn(req, &env) {
                                     diagnostics.push(Diagnostic {
-                                        message: format!("compile-time contract violation in call to `{callee}`: precondition `{req}` is proven false"),
+                                        message: format!("contract violation in `{callee}`: `{req}` evaluated to `{detail}` (false) \n        = help: update arguments in `{caller}` inside `{callee}()` so `{req}` holds"),
                                         span: Span { start: func.body_span.start + tokens[i].span.start, end: func.body_span.start + tokens[close].span.end },
                                         patch: None,
                                     });
@@ -1687,12 +1688,13 @@ fn eval_const_i64(toks: &[&crate::lexer::Token]) -> Option<i64> {
     if toks.len() == 2 && toks[0].text == "-" { return toks[1].text.replace('_', "").parse::<i64>().ok().map(|v|-v); }
     None
 }
-fn eval_contract_rel(expr: &str, env: &HashMap<&str, i64>) -> Option<bool> {
+fn eval_contract_rel_dyn(expr: &str, env: &HashMap<&str, i64>) -> Option<(bool, String)> {
     for op in [">=", "<=", "==", "!=", ">", "<"] {
         if let Some(pos) = expr.find(op) {
             let lhs = eval_atom(expr[..pos].trim(), env)?;
             let rhs = eval_atom(expr[pos + op.len()..].trim(), env)?;
-            return Some(match op { ">=" => lhs >= rhs, "<=" => lhs <= rhs, "==" => lhs == rhs, "!=" => lhs != rhs, ">" => lhs > rhs, "<" => lhs < rhs, _ => return None });
+            let ok = match op { ">=" => lhs >= rhs, "<=" => lhs <= rhs, "==" => lhs == rhs, "!=" => lhs != rhs, ">" => lhs > rhs, "<" => lhs < rhs, _ => return None };
+            return Some((ok, format!("{lhs} {op} {rhs}")));
         }
     }
     None

@@ -1,12 +1,12 @@
 func quantize_trit(w: i64) -> i64 {
-    if w > 0 { return 1; }
+    if 0 < w { return 1; }
     if w < 0 { return -1; }
     return 0;
 }
 
 func train_trit_weight(old_w: i64, input_x: i64, error: i64) -> i64 {
     let grad = input_x * error;
-    if grad > 0 { return quantize_trit(old_w + 1); }
+    if 0 < grad { return quantize_trit(old_w + 1); }
     if grad < 0 { return quantize_trit(old_w - 1); }
     return quantize_trit(old_w);
 }
@@ -19,8 +19,8 @@ func ternary_forward(x0: i64, x1: i64, w0: i64, w1: i64) -> i64 {
 @contract(requires: max_v >= min_v, ensures: result >= min_v)
 func symbolic_guard(pred: i64, min_v: i64, max_v: i64) -> i64 {
     let mut safe = pred;
-    if min_v > safe { safe = min_v; }
-    if safe > max_v { safe = max_v; }
+    if safe < min_v { safe = min_v; }
+    if max_v < safe { safe = max_v; }
     safe
 }
 

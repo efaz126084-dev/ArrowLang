@@ -1,3 +1,8 @@
+## [Unreleased - v1.0.1]
+- **Dynamic Compile-Time Contract Prover (src/checker.rs):** Evaluates constant @contract(requires: ...) preconditions statically during lightning check, reporting exact evaluated values and = help: fix suggestions.
+- **Verified Neuro-Symbolic AI (examples/neuro_symbolic_self_learning.lt):** Added native tensor runtime + gpu_adamw_step optimization paired with formal @contract safety shields.
+- **Actionable Verilog RTL Diagnostics (src/emit.rs):** Added synthesis guidance hints for non-synthesizable runtime builtins.
+
 # Changelog
 
 ## - 2026-12-19 ? Grand Unified Reality & Systems Release

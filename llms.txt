@@ -3,3 +3,7 @@
 - [Machine-Readable JSON Spec](https://raw.githubusercontent.com/efaz126084-dev/Lightning/main/lightning-spec.json)
 - [MCP Compiler Server](https://raw.githubusercontent.com/efaz126084-dev/Lightning/main/tools/lightning_mcp_server.py)
 - [Official GitHub Repository](https://github.com/efaz126084-dev/Lightning)
+
+## Dynamic Compile-Time Contract Prover & Neuro-Symbolic AI
+- lightning check statically evaluates constant @contract(requires: ...) preconditions and prints exact evaluated values with = help: diagnostics.
+- See examples/neuro_symbolic_self_learning.lt for native 	ensor_new + gpu_adamw_step + @contract safety verification.

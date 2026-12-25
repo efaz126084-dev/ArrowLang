@@ -36,6 +36,24 @@ func main() {
 }
 ```
 
+
+### Verified Neuro-Symbolic AI & Compile-Time Contract Prover
+
+Lightning combines native tensor execution (	ensor_new, gpu_adamw_step, gpu_cross_entropy_loss) with compile-time static contract proving (@contract) and actionable diagnostics:
+
+```rust
+@pure @determinism
+@contract(requires: max_safe >= min_safe, ensures: result >= min_safe)
+func symbolic_guard(pred: i64, min_safe: i64, max_safe: i64) -> i64 {
+    let mut safe = pred;
+    if safe < min_safe { safe = min_safe; }
+    if max_safe < safe { safe = max_safe; }
+    safe
+}
+```
+
+If a call violates a precondition at compile time (e.g. symbolic_guard(150, 200, 100)), lightning check immediately reports the evaluated values (100 >= 200 (false)) with an actionable = help: suggestion before execution. See examples/neuro_symbolic_self_learning.lt for a complete multi-step AdamW + symbolic safety example.
+
 ### Learn Lightning in Minutes Using Any AI
 Paste `https://raw.githubusercontent.com/efaz126084-dev/Lightning/main/llms-full.txt` into ChatGPT, Gemini, or Claude for interactive step-by-step lessons, or run `python tools/lightning_mcp_server.py` in Cursor or Claude Desktop for live compiler-verified tutoring.
 

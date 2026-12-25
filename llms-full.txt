@@ -3,3 +3,7 @@ Use `func`, `let`, `let mut`, `region`, `@pure`, `@contract`, `@determinism`. CL
 
 ## Brace-less Else Syntax
 `else` blocks support multi-line statements without requiring extra curly braces `{ }` until the enclosing scope closes.
+
+## Dynamic Compile-Time Contract Prover & Neuro-Symbolic AI
+- lightning check statically evaluates constant @contract(requires: ...) preconditions and prints exact evaluated values with = help: diagnostics.
+- See examples/neuro_symbolic_self_learning.lt for native 	ensor_new + gpu_adamw_step + @contract safety verification.

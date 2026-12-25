@@ -1,0 +1,56 @@
+@pure @determinism
+func quantize_trit(w: i64) -> i64 {
+    let mut q = 0;
+    if w > 0 { q = 1; }
+    if 0 > w { q = -1; }
+    q
+}
+
+@pure @determinism
+func train_trit_weight(old_w: i64, input_x: i64, error: i64) -> i64 {
+    let mut delta = 0;
+    if error > 0 {
+        if input_x > 0 { delta = 1; }
+        if 0 > input_x { delta = -1; }
+    }
+    if 0 > error {
+        if input_x > 0 { delta = -1; }
+        if 0 > input_x { delta = 1; }
+    }
+    quantize_trit(old_w + delta)
+}
+
+@pure @determinism
+func ternary_forward(x0: i64, x1: i64, w0: i64, w1: i64) -> i64 {
+    (x0 * w0) + (x1 * w1)
+}
+
+@pure @determinism
+@contract(requires: max_v >= min_v, ensures: result >= min_v)
+func symbolic_guard(pred: i64, min_v: i64, max_v: i64) -> i64 {
+    let mut safe = pred;
+    if min_v > safe { safe = min_v; }
+    if safe > max_v { safe = max_v; }
+    safe
+}
+
+func main() {
+    region neuro_symbolic_100 {
+        // Step A: Before training (wrong weights: -1, -1 -> pred = -75, clamped to 0)
+        let pred_before = ternary_forward(40, 35, -1, -1);
+        let safe_before = symbolic_guard(pred_before, 0, 100);
+
+        // Step B: On-chip training step updates weights using error (75 - (-75) = 150)
+        let w0_learned = train_trit_weight(-1, 40, 150);
+        let w1_learned = train_trit_weight(-1, 35, 150);
+
+        // Step C: After training (learned weights become +1, +1 -> exact prediction 75!)
+        let pred_after = ternary_forward(40, 35, w0_learned, w1_learned);
+        let safe_after = symbolic_guard(pred_after, 0, 100);
+
+        println!(pred_before);
+        println!(safe_before);
+        println!(pred_after);
+        println!(safe_after);
+    }
+}

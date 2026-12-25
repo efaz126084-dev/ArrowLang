@@ -1,53 +1,36 @@
-@pure @determinism
 func quantize_trit(w: i64) -> i64 {
-    let mut q = 0;
-    if w > 0 {
-        q = 1;
-    }
-    if 0 > w {
-        q = 0 - 1;
-    }
-    q
+    if w > 0 { return 1; }
+    if w < 0 { return -1; }
+    return 0;
 }
 
-@pure @determinism
 func train_trit_weight(old_w: i64, input_x: i64, error: i64) -> i64 {
     let grad = input_x * error;
-    let mut step = 0;
-    if grad > 0 {
-        step = 1;
-    }
-    if 0 > grad {
-        step = 0 - 1;
-    }
-    quantize_trit(old_w + step)
+    if grad > 0 { return quantize_trit(old_w + 1); }
+    if grad < 0 { return quantize_trit(old_w - 1); }
+    return quantize_trit(old_w);
 }
 
-@pure @determinism
 func ternary_forward(x0: i64, x1: i64, w0: i64, w1: i64) -> i64 {
-    (x0 * w0) + (x1 * w1)
+    return (x0 * w0) + (x1 * w1);
 }
 
 @pure @determinism
 @contract(requires: max_v >= min_v, ensures: result >= min_v)
 func symbolic_guard(pred: i64, min_v: i64, max_v: i64) -> i64 {
     let mut safe = pred;
-    if min_v > safe {
-        safe = min_v;
-    }
-    if safe > max_v {
-        safe = max_v;
-    }
+    if min_v > safe { safe = min_v; }
+    if safe > max_v { safe = max_v; }
     safe
 }
 
 func main() {
     region neuro_symbolic_100 {
-        let pred_before = ternary_forward(40, 35, 0 - 1, 0 - 1);
+        let pred_before = ternary_forward(40, 35, -1, -1);
         let safe_before = symbolic_guard(pred_before, 0, 100);
 
-        let w0_learned = train_trit_weight(0 - 1, 40, 150);
-        let w1_learned = train_trit_weight(0 - 1, 35, 150);
+        let w0_learned = train_trit_weight(-1, 40, 150);
+        let w1_learned = train_trit_weight(-1, 35, 150);
 
         let pred_after = ternary_forward(40, 35, w0_learned, w1_learned);
         let safe_after = symbolic_guard(pred_after, 0, 100);

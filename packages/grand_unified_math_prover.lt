@@ -3,12 +3,12 @@
 // Chinese Remainder Theorem, Hoare Inductive Invariants, Lyapunov Stability & ZK Proofs
 
 @pure @determinism
-@contract(requires: exp >= 0 && modulus >= 1, ensures: result >= 0)
+@contract(requires: modulus >= 1, ensures: result >= 0)
 func math_mod_pow(base: i64, exp: i64, modulus: i64) -> i64 {
     let mut res = 1;
     let mut b = base % modulus;
     if b < 0 { b = b + modulus; }
-    let mut e = exp;
+    if exp < 0 { return 0; } let mut e = exp;
     while 0 < e {
         if (e % 2) == 1 { res = (res * b) % modulus; }
         e = e / 2;

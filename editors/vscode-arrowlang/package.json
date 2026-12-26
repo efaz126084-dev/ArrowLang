@@ -1,48 +1,51 @@
 {
-  "name": "lightning-vscode",
-  "displayName": "Lightning Pro (LSP + Unified Arrow Engine)",
-  "description": "Real-time JSON-RPC LSP diagnostics, hover docs, autocomplete, and syntax highlighting for Lightning (.lt)",
+  "name": "lightning-pro",
+  "displayName": "Lightning Pro",
+  "description": "Official Compiler-Verified IDE for Lightning (.lt): Live Theorem Prover, Inlay Hints, CodeLens & Verilog RTL",
   "version": "1.0.0",
-  "publisher": "lightning",
-  "engines": {
-    "vscode": "^1.80.0"
-  },
-  "categories": [
-    "Programming Languages",
-    "Linters",
-    "Snippets",
-    "Formatters"
-  ],
-  "activationEvents": [
-    "onLanguage:lightning"
-  ],
+  "publisher": "ifaz-lightning",
+  "engines": { "vscode": "^1.75.0" },
+  "categories": ["Programming Languages", "Snippets", "Linters", "Formatters"],
+  "activationEvents": ["onLanguage:lightning"],
   "main": "./extension.js",
   "contributes": {
-    "languages": [
-      {
-        "id": "lightning",
-        "aliases": [
-          "Lightning",
-          "arrow"
-        ],
-        "extensions": [
-          ".lt"
-        ],
-        "configuration": "./language-configuration.json"
+    "configurationDefaults": {
+      "[lightning]": {
+        "editor.formatOnSave": true,
+        "editor.formatOnType": true,
+        "editor.autoIndent": "full",
+        "editor.tabSize": 4,
+        "editor.insertSpaces": true
       }
+    },
+    "languages": [{
+      "id": "lightning",
+      "aliases": ["Lightning", "lightning"],
+      "extensions": [".lt"],
+      "configuration": "./language-configuration.json"
+    }],
+    "grammars": [{
+      "language": "lightning",
+      "scopeName": "source.lightning",
+      "path": "./syntaxes/lightning.tmLanguage.json"
+    }],
+    "snippets": [{
+      "language": "lightning",
+      "path": "./snippets/lightning.json"
+    }],
+    "commands": [
+      { "command": "lightning.runFile", "title": "Lightning: Build & Run Native", "icon": "$(play)" },
+      { "command": "lightning.checkFile", "title": "Lightning: Prove Math & Safety Contracts", "icon": "$(check)" },
+      { "command": "lightning.emitVerilog", "title": "Lightning: Synthesize Verilog RTL", "icon": "$(circuit-board)" },
+      { "command": "lightning.newTemplate", "title": "Lightning: Insert Verified Starter Program", "icon": "$(sparkle)" }
     ],
-    "grammars": [
-      {
-        "language": "lightning",
-        "scopeName": "source.lightning",
-        "path": "./syntaxes/lightning.tmLanguage.json"
-      }
-    ],
-    "snippets": [
-      {
-        "language": "lightning",
-        "path": "./snippets/lightning.code-snippets"
-      }
-    ]
+    "menus": {
+      "editor/title": [
+        { "command": "lightning.runFile", "when": "resourceLangId == lightning", "group": "navigation@1" },
+        { "command": "lightning.checkFile", "when": "resourceLangId == lightning", "group": "navigation@2" },
+        { "command": "lightning.emitVerilog", "when": "resourceLangId == lightning", "group": "navigation@3" },
+        { "command": "lightning.newTemplate", "when": "resourceLangId == lightning", "group": "navigation@4" }
+      ]
+    }
   }
 }

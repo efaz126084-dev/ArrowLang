@@ -15,6 +15,6 @@
       "    return ${4:x};",
       "}"
     ],
-    "description": "ArrowLang function"
+    "description": "Lightning function"
   }
 }

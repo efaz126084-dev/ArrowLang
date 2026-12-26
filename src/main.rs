@@ -387,7 +387,7 @@ fn run(cli: Cli) -> Result<(), Box<dyn std::error::Error>> {
             }
             let ai_feats = neural_opt::CodeFeatures::extract_from_ast(&parsed.program, &source);
             let ai_pol = neural_opt::decide_1d_3d_policy(&source, &ai_feats);
-            neural_opt::record_hebbian_telemetry(std::path::Path::new(".arrow_cache"), &ai_feats, true);
+            neural_opt::record_hebbian_telemetry(std::path::Path::new(".lightning_cache"), &ai_feats, true);
             if std::env::args().any(|a| a == "--ai-report") {
                 eprintln!("[Arrow Frontier AI | 128 KB 1.05M-Synapse 1D-3D MoE] Dim={:?} | Unroll={}x | SIMD={} | GPU={} | Beam=#{} | Proof=0x{:016x} | {}ns",
                     ai_pol.dimension, ai_pol.unroll_factor, ai_pol.enable_swar_simd, ai_pol.prefer_gpu_dispatch, ai_pol.pareto_beam_id, ai_pol.proof_hash, ai_pol.inference_ns);
@@ -722,7 +722,7 @@ fn try_turbo_build(
         }
         return Err(format!("turbo lowering unsupported: {}", lowered.reason).into());
     }
-    let cache_dir = root.join(".arrow_cache").join("c").join(&stem);
+    let cache_dir = root.join(".lightning_cache").join("c").join(&stem);
     std::fs::create_dir_all(&cache_dir)?;
     // honor @cImport directives collected by the lowerer (via source scan).
     let cimports = lightning::pkg::collect_cimports(&source);
@@ -800,7 +800,7 @@ fn target_static(s: &str) -> Result<&'static str, Box<dyn std::error::Error>> {
 
 /// SHA-256 over a set of input files. Used to key cached executables:
 /// a repeat `lightning run` of an unchanged program finds the linked binary
-/// in `.arrow_cache/bin` and runs it without invoking the compiler or
+/// in `.lightning_cache/bin` and runs it without invoking the compiler or
 /// the linker.
 fn hash_files(paths: &[PathBuf], extra: &[u8]) -> String {
     use sha2::Digest;
@@ -821,11 +821,11 @@ fn hash_files(paths: &[PathBuf], extra: &[u8]) -> String {
         .collect::<String>()
 }
 
-/// Look for a cached executable for `key` under `<root>/.arrow_cache/bin`
+/// Look for a cached executable for `key` under `<root>/.lightning_cache/bin`
 /// and, on a hit, copy it next to the source (where callers expect the
 /// linked binary) and return its path.
 fn cached_exe_lookup(root: &Path, stem: &str, key: &str) -> Option<PathBuf> {
-    let dir = root.join(".arrow_cache").join("bin");
+    let dir = root.join(".lightning_cache").join("bin");
     let cached = dir.join(format!("{stem}_{key}.exe"));
     if !cached.is_file() {
         return None;
@@ -842,7 +842,7 @@ fn cached_exe_lookup(root: &Path, stem: &str, key: &str) -> Option<PathBuf> {
 /// Store a freshly linked executable under its content key so the next
 /// identical invocation can skip the link step.
 fn cached_exe_store(root: &Path, stem: &str, key: &str, exe: &Path) {
-    let dir = root.join(".arrow_cache").join("bin");
+    let dir = root.join(".lightning_cache").join("bin");
     if std::fs::create_dir_all(&dir).is_ok() {
         let _ = std::fs::copy(exe, dir.join(format!("{stem}_{key}.exe")));
     }
@@ -864,7 +864,7 @@ fn link_host_exe(
 ) -> Result<PathBuf, Box<dyn std::error::Error>> {
     // Shim C source: defines print helper + main forwarding to arrow main.
     let stem = module_stem(file);
-    let shim_dir = root.join(".arrow_cache").join("shim");
+    let shim_dir = root.join(".lightning_cache").join("shim");
     std::fs::create_dir_all(&shim_dir)?;
     let shim_c = shim_dir.join(format!("{stem}_shim.c"));
     let main_sym = format!(

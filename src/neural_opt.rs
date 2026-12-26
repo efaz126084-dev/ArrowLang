@@ -592,7 +592,7 @@ pub fn run_zero_error_master_ai(
     let poisoning = observed_speedup_pct.is_some() && sanitized_sp.is_none();
     let zero_defect = !has_unsafe && !poisoning && seal.bounds_checked && seal.overflow_guarded && seal.arena_within_budget;
 
-    let cache_dir = source_path.parent().unwrap_or_else(|| std::path::Path::new(".")).join(".arrow_cache");
+    let cache_dir = source_path.parent().unwrap_or_else(|| std::path::Path::new(".")).join(".lightning_cache");
     let is_private = source.contains("@private") || source.contains("@confidential");
     let mut steps: u32 = 0;
     if !is_private && zero_defect {
@@ -809,7 +809,7 @@ pub fn emit_machine_proof_artifact(path: &std::path::Path, source: &str) -> Stri
         cert.deep.base.proof_certificate_hash
     );
     if cert.machine_code_qed_sealed {
-        let cache = path.parent().unwrap_or_else(|| std::path::Path::new(".")).join(".arrow_cache");
+        let cache = path.parent().unwrap_or_else(|| std::path::Path::new(".")).join(".lightning_cache");
         let _ = std::fs::create_dir_all(&cache);
         let _ = std::fs::write(cache.join("qed_proof.cert"), &summary);
     }
@@ -995,7 +995,7 @@ mod tests {
         let code = "@gpu @pure @contract(requires: n > 0, ensures: result >= 0) func unified_v1(n: i64) -> i64 { region r { let mut s = 0; for i in 0..n { s += i; } return s; } }";
         let seal = certify_grand_unified_v1_final(&p, code);
         assert!(seal.v1_0_0_production_release_certified && seal.zero_rtt_tls_and_raft_ready);
-        let _ = std::fs::remove_dir_all(p.parent().unwrap().join(".arrow_cache"));
+        let _ = std::fs::remove_dir_all(p.parent().unwrap().join(".lightning_cache"));
     }
 
     #[test]
@@ -1009,7 +1009,7 @@ mod tests {
         assert!(!prove_all_edge_cases_and_boundaries("func bad_shift(x: i64) -> i64 { return x << 64; }").bitwise_shift_width_safe);
         assert!(!prove_all_edge_cases_and_boundaries("func off_by_one(len: i64) { for i in 0..=len {} }").off_by_one_loop_bounds_safe);
         assert!(!prove_all_edge_cases_and_boundaries("func nan_edge() -> f64 { return 0.0 / 0.0; }").float_nan_singularity_safe);
-        let _ = std::fs::remove_dir_all(p.parent().unwrap().join(".arrow_cache"));
+        let _ = std::fs::remove_dir_all(p.parent().unwrap().join(".lightning_cache"));
     }
 
     #[test]
@@ -1024,7 +1024,7 @@ mod tests {
         let unsat = "@contract(requires: x > 0 && x < 0) func impossible(x: i64) -> i64 { return x; }";
         let c_bad = prove_smt_and_separation_logic(unsat);
         assert!(!c_bad.cdcl_smt_satisfiable && !c_bad.machine_code_qed_sealed);
-        let _ = std::fs::remove_dir_all(p.parent().unwrap().join(".arrow_cache"));
+        let _ = std::fs::remove_dir_all(p.parent().unwrap().join(".lightning_cache"));
     }
 
     #[test]
@@ -1036,7 +1036,7 @@ mod tests {
         assert!(cert.vulkan_1_3_rt.vulkan_1_3_dynamic_rendering);
         assert!(cert.workgraphs_wmma.gpu_work_graphs_self_scheduling);
         assert!(cert.subgroup_wave_ops_active && cert.unified_zero_copy_memory);
-        let _ = std::fs::remove_dir_all(p.parent().unwrap().join(".arrow_cache"));
+        let _ = std::fs::remove_dir_all(p.parent().unwrap().join(".lightning_cache"));
     }
 
     #[test]

@@ -9,7 +9,7 @@ pub const VCACHE_VERSION: &str = "2";
 
 /// Stamp of the running compiler binary (`lightning.exe`): its `Metadata::modified()`
 /// time plus length. Hashed into every cache key, so recompiling `lightning.exe`
-/// automatically invalidates stale `.arrow_cache` objects. Falls back to a
+/// automatically invalidates stale `.lightning_cache` objects. Falls back to a
 /// version-only stamp if the executable metadata is unavailable.
 pub fn compiler_stamp() -> String {
     // edge fix: the stamp must agree between `lightning.exe` (which writes
@@ -213,7 +213,7 @@ impl ModuleGraph {
     }
 
     pub fn cache_dir_for(cache_root: &Path) -> PathBuf {
-        cache_root.join(".arrow_cache").join("obj")
+        cache_root.join(".lightning_cache").join("obj")
     }
 
     pub fn cached_object(&self, name: &str, target: &str, root: &Path) -> Option<PathBuf> {

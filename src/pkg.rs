@@ -53,7 +53,7 @@ fn collect_arw_files(dir: &Path) -> Vec<PathBuf> {
                     .file_name()
                     .map(|s| s.to_string_lossy().into_owned())
                     .unwrap_or_default();
-                if n == ".arrow_cache" || n == "target" || n.starts_with('.') {
+                if n == ".lightning_cache" || n == "target" || n.starts_with('.') {
                     continue;
                 }
                 out.extend(collect_arw_files(&p));

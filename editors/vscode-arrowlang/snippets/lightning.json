@@ -1,0 +1,47 @@
+{
+  "Main Function": {
+    "prefix": "main",
+    "body": [
+      "func main() {",
+      "    region main_arena {",
+      "        println!(${1:42});",
+      "    }",
+      "}"
+    ],
+    "description": "Lightning main function"
+  },
+  "Region Arena": {
+    "prefix": "region",
+    "body": [
+      "region ${1:my_arena} {",
+      "    ${2:println!(0);}",
+      "}"
+    ],
+    "description": "Zero-GC region block"
+  },
+  "Function": {
+    "prefix": "func",
+    "body": [
+      "func ${1:name}(${2:x: i64}) -> ${3:i64} {",
+      "    ${4:x}",
+      "}"
+    ],
+    "description": "Lightning function"
+  },
+  "While Loop": {
+    "prefix": "while",
+    "body": [
+      "while ${1:i < 10} {",
+      "    ${2:i = i + 1;}",
+      "}"
+    ],
+    "description": "While loop"
+  },
+  "Print Line": {
+    "prefix": "println",
+    "body": [
+      "println!(${1:val});"
+    ],
+    "description": "Print value"
+  }
+}

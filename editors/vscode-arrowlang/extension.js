@@ -138,42 +138,27 @@ function activate(context) {
         }
     }));
 
-    context.subscriptions.push(vscode.languages.registerInlayHintsProvider('lightning', {
-        provideInlayHints(doc, range) {
-            const hints = [];
-            for (let i = range.start.line; i <= range.end.line; i++) {
-                const line = doc.lineAt(i).text;
-                if (line.includes('region ') && line.includes('{')) {
-                    hints.push(new vscode.InlayHint(new vscode.Position(i, line.indexOf('{') + 1), ' /* Zero-GC 0xDEADBEEF Arena */ ', vscode.InlayHintKind.Type));
-                }
-                if (line.trim().startsWith('@contract')) {
-                    hints.push(new vscode.InlayHint(new vscode.Position(i, line.length), ' // Formal Theorem Verified', vscode.InlayHintKind.Parameter));
-                }
-            }
-            return hints;
+    const docsMap = {
+        'func': '**Lightning Function (`func`)**\n\nDefines a statically-typed function compiled natively via Cranelift JIT and C23/SIMD.',
+        'region': '**Lexical Zero-GC Memory Arena (`region`)**\n\nCreates a deterministic memory zone guarded by `0xDEADBEEF` canaries. Automatically freed at scope exit.',
+        'let': '**Immutable Variable (`let`)**\n\nBinds a constant value to a variable name.',
+        'mut': '**Mutable Variable (`mut`)**\n\nAllows updating a variable later (e.g., inside a `while` loop).',
+        'while': '**Bounded Loop (`while`)**\n\nRepeats code while the condition holds true.',
+        'if': '**Conditional Branch (`if`)**\n\nExecutes code when a condition is true.',
+        'println!': '**Console Output (`println!`)**\n\nPrints integers, floats, or booleans followed by a newline.',
+        '@pure': '**Mathematical Purity (`@pure`)**\n\nZero side effects; eligible for compile-time proofs and Verilog RTL synthesis.',
+        '@determinism': '**Bit-Exact Determinism (`@determinism`)**\n\nCertifies identical output across CPU and hardware.',
+        '@contract': '**Formal Theorem Prover (`@contract`)**\n\nProves `requires:` preconditions at compile time and guards `ensures:` postconditions.',
+        '@safe_only': '**Strict Memory Safety (`@safe_only`)**\n\nEnforces `[E0704]` Zero-Leak, `[E0705]` No-Raw, and `[E0706]` Bounds safety.'
+    };
+    context.subscriptions.push(vscode.languages.registerHoverProvider('lightning', {
+        provideHover(doc, pos) {
+            const r = doc.getWordRangeAtPosition(pos, /[@a-zA-Z0-9_!]+/);
+            if (!r) return null;
+            const w = doc.getText(r);
+            return docsMap[w] ? new vscode.Hover(new vscode.MarkdownString(docsMap[w]), r) : null;
         }
     }));
-    context.subscriptions.push(vscode.languages.registerCompletionItemProvider('lightning', {
-        provideCompletionItems() {
-            const items = [
-                ['@pure', 'Referentially transparent (Verilog RTL eligible)', vscode.CompletionItemKind.Keyword],
-                ['@determinism', 'Bit-exact deterministic execution', vscode.CompletionItemKind.Keyword],
-                ['@safe_only', 'Strict 3-Layer Zero-Leak & Bounds safety', vscode.CompletionItemKind.Keyword],
-                ['@contract(requires: x >= 0, ensures: result >= 0)', 'Compiler-verified mathematical contract', vscode.CompletionItemKind.Snippet],
-                ['region main_arena {\n    println!(0);\n}', 'Verified Zero-GC memory arena block', vscode.CompletionItemKind.Snippet],
-                ['println!(val);', 'Verified console output macro', vscode.CompletionItemKind.Function],
-                ['tensor_new(4, 0)', 'Allocate verified AI tensor', vscode.CompletionItemKind.Function],
-                ['gpu_adamw_step(w, g, 4, 1.0);', 'Execute verified AdamW step', vscode.CompletionItemKind.Function],
-                ['math_rk4_step(1.0, 0.0, 0.1, 2.0)', '4th-Order Runge-Kutta ODE solver', vscode.CompletionItemKind.Function],
-                ['zk_range_prove(42, 0, 100)', 'Zero-Knowledge cryptographic range proof', vscode.CompletionItemKind.Function]
-            ];
-            return items.map(([label, detail, kind]) => {
-                const it = new vscode.CompletionItem(label, kind);
-                it.detail = '✓ Compiler-Verified: ' + detail;
-                return it;
-            });
-        }
-    }, '@', '_'));
 
     context.subscriptions.push(
         vscode.commands.registerCommand('lightning.runFile', async () => {

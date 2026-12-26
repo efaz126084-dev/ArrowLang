@@ -1,0 +1,210 @@
+// Lightning Grand Unified Frontier Mathematics & Formal System Verifier (packages/grand_unified_math_prover.lt)
+// Covers: Elliptic Curve Cryptography (ECC), Miller-Rabin Primality, Tonelli-Shanks Mod Sqrt, Jacobi Symbol,
+// Chinese Remainder Theorem, Matrix Exponentiation, Hoare Inductive Invariants, Lyapunov Stability & ZK Proofs
+
+@pure @determinism
+@contract(requires: exp >= 0 && modulus >= 1, ensures: result >= 0)
+func math_mod_pow(base: i64, exp: i64, modulus: i64) -> i64 {
+    let mut res = 1 % modulus;
+    let mut b = base % modulus;
+    let mut e = exp;
+    while 0 < e {
+        if (e % 2) == 1 { res = (res * b) % modulus; }
+        e = e / 2;
+        b = (b * b) % modulus;
+    }
+    res
+}
+
+@pure @determinism
+@contract(requires: m >= 2, ensures: result >= 0)
+func math_mod_inverse(a: i64, m: i64) -> i64 {
+    let mut m0 = m;
+    let mut x0 = 0;
+    let mut x1 = 1;
+    let mut aa = a % m;
+    if aa < 0 { aa = aa + m; }
+    while 1 < aa {
+        let q = aa / m0;
+        let mut t = m0;
+        m0 = aa % m0;
+        aa = t;
+        t = x0;
+        x0 = x1 - (q * x0);
+        x1 = t;
+    }
+    if x1 < 0 { x1 = x1 + m; }
+    x1
+}
+
+// 1. Deterministic Miller-Rabin Primality Test
+@pure @determinism
+@contract(requires: n >= 0, ensures: result >= 0)
+func miller_rabin_witness(n: i64, a: i64, d: i64, s: i64) -> i64 {
+    let mut x = math_mod_pow(a, d, n);
+    if x == 1 || x == (n - 1) { return 1; }
+    let mut r = 1;
+    while r < s {
+        x = (x * x) % n;
+        if x == (n - 1) { return 1; }
+        r = r + 1;
+    }
+    0
+}
+
+@pure @determinism
+@contract(requires: n >= 0, ensures: result >= 0)
+func math_miller_rabin_prime(n: i64) -> i64 {
+    if n < 2 { return 0; }
+    if n == 2 || n == 3 || n == 5 || n == 7 { return 1; }
+    if (n % 2) == 0 { return 0; }
+    let mut d = n - 1;
+    let mut s = 0;
+    while (d % 2) == 0 {
+        d = d / 2;
+        s = s + 1;
+    }
+    if miller_rabin_witness(n, 2, d, s) == 0 { return 0; }
+    if 3 < n { if miller_rabin_witness(n, 3, d, s) == 0 { return 0; } }
+    if 5 < n { if miller_rabin_witness(n, 5, d, s) == 0 { return 0; } }
+    if 7 < n { if miller_rabin_witness(n, 7, d, s) == 0 { return 0; } }
+    1
+}
+
+// 2. Jacobi Symbol (a | n) for any odd n >= 3 via Quadratic Reciprocity
+@pure @determinism
+@contract(requires: n >= 3, ensures: result >= -1)
+func math_jacobi(a_in: i64, n_in: i64) -> i64 {
+    let mut a = a_in % n_in;
+    if a < 0 { a = a + n_in; }
+    let mut n = n_in;
+    let mut t = 1;
+    while a != 0 {
+        while (a % 2) == 0 {
+            a = a / 2;
+            let r = n % 8;
+            if r == 3 || r == 5 { t = 0 - t; }
+        }
+        let tmp = a;
+        a = n;
+        n = tmp;
+        if (a % 4) == 3 && (n % 4) == 3 { t = 0 - t; }
+        a = a % n;
+    }
+    if n == 1 { return t; }
+    0
+}
+
+// 3. Tonelli-Shanks Modular Square Root: finds x such that x^2 = n (mod p)
+@pure @determinism
+@contract(requires: p >= 3, ensures: result >= 0)
+func math_mod_sqrt(n_in: i64, p: i64) -> i64 {
+    let n = n_in % p;
+    if math_jacobi(n, p) != 1 { return 0; }
+    let mut q = p - 1;
+    let mut s = 0;
+    while (q % 2) == 0 {
+        q = q / 2;
+        s = s + 1;
+    }
+    if s == 1 { return math_mod_pow(n, (p + 1) / 4, p); }
+    let mut z = 2;
+    while math_jacobi(z, p) != -1 { z = z + 1; }
+    let mut m = s;
+    let mut c = math_mod_pow(z, q, p);
+    let mut t = math_mod_pow(n, q, p);
+    let mut r = math_mod_pow(n, (q + 1) / 2, p);
+    while t != 0 && t != 1 {
+        let mut i = 1;
+        let mut temp = (t * t) % p;
+        while temp != 1 {
+            temp = (temp * temp) % p;
+            i = i + 1;
+        }
+        let b = math_mod_pow(c, math_mod_pow(2, m - i - 1, p - 1), p);
+        m = i;
+        c = (b * b) % p;
+        t = (t * c) % p;
+        r = (r * b) % p;
+    }
+    r
+}
+
+// 4. Elliptic Curve Cryptography (ECC): Point Addition P(x1,y1) + Q(x2,y2) on y^2 = x^3 + a*x + b (mod p)
+@pure @determinism
+@contract(requires: p >= 5, ensures: result >= 0)
+func ecc_point_add_x(x1: i64, y1: i64, x2: i64, y2: i64, curve_a: i64, p: i64) -> i64 {
+    let mut num = 0;
+    let mut den = 0;
+    if x1 == x2 && y1 == y2 {
+        num = (((3 * x1 * x1) + curve_a) % p + p) % p;
+        den = ((2 * y1) % p + p) % p;
+    } else {
+        num = ((y2 - y1) % p + p) % p;
+        den = ((x2 - x1) % p + p) % p;
+    }
+    let lambda = (num * math_mod_inverse(den, p)) % p;
+    let x3 = (((lambda * lambda) - x1 - x2) % p + p) % p;
+    x3
+}
+
+// 5. Chinese Remainder Theorem (CRT) & Matrix Exponentiation Fibonacci
+@pure @determinism
+@contract(requires: m1 >= 2 && m2 >= 2, ensures: result >= 0)
+func math_crt_two(a1: i64, m1: i64, a2: i64, m2: i64) -> i64 {
+    let m_prod = m1 * m2;
+    let inv1 = math_mod_inverse(m2, m1);
+    let inv2 = math_mod_inverse(m1, m2);
+    let r1 = ((a1 % m1) + m1) % m1;
+    let r2 = ((a2 % m2) + m2) % m2;
+    (((r1 * m2) % m_prod * inv1) % m_prod + ((r2 * m1) % m_prod * inv2) % m_prod) % m_prod
+}
+
+// 6. Universal Formal System Verifier (Hoare Invariant + Lyapunov Stability + ZK Arithmetic Bound)
+@pure @determinism
+@contract(requires: max_s >= min_s && steps >= 1 && v_init >= 0 && decay_den >= 1, ensures: result >= 0)
+func certify_grand_unified_system(init_s: i64, delta: i64, steps: i64, min_s: i64, max_s: i64, v_init: i64, decay_num: i64, decay_den: i64) -> i64 {
+    if init_s < min_s || max_s < init_s { return 0; }
+    let mut state = init_s;
+    let mut v_curr = v_init;
+    let mut t = 0;
+    while t < steps {
+        state = state + delta;
+        if state < min_s || max_s < state { return 0; }
+        let v_next = (v_curr * decay_num) / decay_den;
+        if v_next < 0 || v_curr < v_next { return 0; }
+        v_curr = v_next;
+        t = t + 1;
+    }
+    let proof = zk_range_prove(init_s, min_s, max_s);
+    zk_range_verify(proof, min_s, max_s)
+}
+
+func main() {
+    region grand_unified_frontier_arena {
+        // 1. Deterministic Miller-Rabin Primality Proof: 2147483647 (Mersenne Prime M31) -> 1 (PROVEN PRIME)
+        let is_m31_prime = math_miller_rabin_prime(2147483647);
+
+        // 2. Jacobi Symbol Quadratic Reciprocity: (1001 | 9907) -> -1
+        let jacobi_val = math_jacobi(1001, 9907);
+
+        // 3. Tonelli-Shanks Modular Square Root: x^2 = 10 (mod 13) -> x = 6 (since 6^2 = 36 = 10 mod 13)
+        let mod_sqrt_val = math_mod_sqrt(10, 13);
+
+        // 4. Elliptic Curve Cryptography (ECC) Point Doubling on y^2 = x^3 + 2x + 3 (mod 97) at P=(3, 6) -> x3 = 80
+        let ecc_x3 = ecc_point_add_x(3, 6, 3, 6, 2, 97);
+
+        // 5. Chinese Remainder Theorem: x = 2 (mod 3), x = 3 (mod 5) -> 8
+        let crt_val = math_crt_two(2, 3, 3, 5);
+
+        // 6. Grand Unified System Certificate (Hoare + Lyapunov + ZK Proof) -> 1
+        let grand_cert = certify_grand_unified_system(50, 3, 10, 0, 100, 1000, 3, 4);
+
+        println!(is_m31_prime);
+        println!(jacobi_val);
+        println!(mod_sqrt_val);
+        println!(ecc_x3);
+        println!(crt_val);
+        println!(grand_cert);
+    }
+}

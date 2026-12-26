@@ -119,7 +119,7 @@ func math_mod_sqrt(n_in: i64, p: i64) -> i64 {
             temp = (temp * temp) % p;
             i = i + 1;
         }
-        let mut sh = m - i - 1; if sh < 0 { sh = 0; } let b = math_mod_pow(c + 0, math_mod_pow(2, sh, p - 1), p);
+        let mut sh = m - i - 1; let mut b = c + 0; while 0 < sh { b = (b * b) % p; sh = sh - 1; }
         m = i;
         c = (b * b) % p;
         t = (t * c) % p;

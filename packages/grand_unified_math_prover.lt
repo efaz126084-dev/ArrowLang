@@ -6,7 +6,7 @@
 @contract(requires: exp >= 0 && modulus >= 1, ensures: result >= 0)
 func math_mod_pow(base: i64, exp: i64, modulus: i64) -> i64 {
     let mut m_val = modulus + 0; let mut res = 1 % m_val;
-    let mut b = base % m_val;
+    let mut b = ((base % m_val) + m_val) % m_val;
     let mut e = exp + 0;
     while 0 < e {
         if (e % 2) == 1 { res = (res * b) % m_val; }

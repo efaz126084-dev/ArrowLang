@@ -383,7 +383,7 @@ fn run(cli: Cli) -> Result<(), Box<dyn std::error::Error>> {
             let parsed = parser::parse(&source);
             render_parse_errors(&file, &source, &parsed.errors)?;
             if !parsed.errors.is_empty() {
-                return Err("Arrow parsing failed".into());
+                return Err("Lightning parsing failed".into());
             }
             let ai_feats = neural_opt::CodeFeatures::extract_from_ast(&parsed.program, &source);
             let ai_pol = neural_opt::decide_1d_3d_policy(&source, &ai_feats);
@@ -398,7 +398,7 @@ fn run(cli: Cli) -> Result<(), Box<dyn std::error::Error>> {
                 .iter()
                 .any(|diagnostic| diagnostic.patch.is_none())
             {
-                return Err("Arrow checking failed".into());
+                return Err("Lightning checking failed".into());
             }
             println!("{}: check passed", file.display());
         }
@@ -555,12 +555,12 @@ fn try_native_build(
     let parsed = parser::parse(&source);
     render_parse_errors(file, &source, &parsed.errors)?;
     if !parsed.errors.is_empty() {
-        return Err("Arrow parsing failed".into());
+        return Err("Lightning parsing failed".into());
     }
     let diagnostics = checker::check(&source, &parsed.program);
     render_diagnostics(file, &source, &diagnostics)?;
     if diagnostics.iter().any(|d| d.patch.is_none()) {
-        return Err("Arrow checking failed".into());
+        return Err("Lightning checking failed".into());
     }
     let radix = RadixArchitecture::from_cli(&native.radix)
         .map_err(|e| -> Box<dyn std::error::Error> { e.into() })?;
@@ -700,12 +700,12 @@ fn try_turbo_build(
     let parsed = parser::parse(&source);
     render_parse_errors(file, &source, &parsed.errors)?;
     if !parsed.errors.is_empty() {
-        return Err("Arrow parsing failed".into());
+        return Err("Lightning parsing failed".into());
     }
     let diagnostics = checker::check(&source, &parsed.program);
     render_diagnostics(file, &source, &diagnostics)?;
     if diagnostics.iter().any(|d| d.patch.is_none()) {
-        return Err("Arrow checking failed".into());
+        return Err("Lightning checking failed".into());
     }
     let radix = RadixArchitecture::from_cli(&native.radix)
         .map_err(|e| -> Box<dyn std::error::Error> { e.into() })?;
@@ -975,12 +975,12 @@ fn emit_target(
     let parsed = parser::parse(&source);
     render_parse_errors(&file, &source, &parsed.errors)?;
     if !parsed.errors.is_empty() {
-        return Err("Arrow parsing failed".into());
+        return Err("Lightning parsing failed".into());
     }
     let diagnostics = checker::check(&source, &parsed.program);
     render_diagnostics(&file, &source, &diagnostics)?;
     if diagnostics.iter().any(|d| d.patch.is_none()) {
-        return Err("Arrow checking failed".into());
+        return Err("Lightning checking failed".into());
     }
     let stem = module_stem(&file);
     let lowered = lower::lower_program_with_source(&parsed.program, &stem, Some(&source));
@@ -1017,12 +1017,12 @@ fn emit_gpu_target(raw_file: &Path, out: Option<&Path>) -> Result<(), Box<dyn st
     let parsed = parser::parse(&source);
     render_parse_errors(&file, &source, &parsed.errors)?;
     if !parsed.errors.is_empty() {
-        return Err("Arrow parsing failed".into());
+        return Err("Lightning parsing failed".into());
     }
     let diagnostics = checker::check(&source, &parsed.program);
     render_diagnostics(&file, &source, &diagnostics)?;
     if diagnostics.iter().any(|d| d.patch.is_none()) {
-        return Err("Arrow checking failed".into());
+        return Err("Lightning checking failed".into());
     }
     let stem = module_stem(&file);
     let dir: PathBuf = match out {
@@ -1055,7 +1055,7 @@ fn render_parse_errors(
             ReportKind::Error,
             (file.display().to_string(), error.span.range()),
         )
-        .with_message("Arrow parse error")
+        .with_message("Lightning parse error")
         .with_label(
             Label::new((file.display().to_string(), error.span.range()))
                 .with_message(&error.message)
@@ -1088,7 +1088,7 @@ fn render_diagnostics(
             Color::Red
         };
         let mut report = Report::build(kind, (file.display().to_string(), diagnostic.span.range()))
-            .with_message("Arrow diagnostic")
+            .with_message("Lightning diagnostic")
             .with_label(
                 Label::new((file.display().to_string(), diagnostic.span.range()))
                     .with_message(&diagnostic.message)

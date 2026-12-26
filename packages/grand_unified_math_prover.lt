@@ -73,12 +73,12 @@ func math_miller_rabin_prime(n: i64) -> i64 {
 
 @pure @determinism
 @contract(requires: n >= 3, ensures: result >= -1)
-func math_jacobi(a_in: i64, n_in: i64) -> i64 {
-    let mut a = a_in % n_in;
-    if a < 0 { a = a + n_in; }
+        let tmp = a;
+        a = n_val;
+        n_val = tmp;
     let mut n_val = n_in;
     let mut t = 1;
-    while a != 0 {
+    if n_val == 1 { return t; }
         while (a % 2) == 0 {
             a = a / 2;
             let r = n % 8;

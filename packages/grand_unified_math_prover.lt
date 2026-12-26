@@ -5,15 +5,16 @@
 @pure @determinism
 @contract(requires: exp >= 0 && modulus >= 1, ensures: result >= 0)
 func math_mod_pow(base: i64, exp: i64, modulus: i64) -> i64 {
-    let mut m_val = modulus + 0; let mut res = 1 % m_val;
-    let mut b = ((base % m_val) + m_val) % m_val;
-    let mut e = exp + 0;
+    let mut res = 1;
+    let mut b = base % modulus;
+    if b < 0 { b = b + modulus; }
+    let mut e = exp;
     while 0 < e {
-        if (e % 2) == 1 { res = (res * b) % m_val; }
+        if (e % 2) == 1 { res = (res * b) % modulus; }
         e = e / 2;
-        b = (b * b) % m_val;
+        b = (b * b) % modulus;
     }
-    res
+    res % modulus
 }
 
 @pure @determinism
@@ -38,9 +39,10 @@ func math_mod_inverse(a: i64, m: i64) -> i64 {
 }
 
 @pure @determinism
-@contract(requires: n >= 0, ensures: result >= 0)
+@contract(requires: n >= 2 && d >= 1, ensures: result >= 0)
 func miller_rabin_witness(n: i64, a: i64, d: i64, s: i64) -> i64 {
-    let mut x = math_mod_pow(a, d, n);
+    let n1 = n + 0; let d1 = d + 0;
+    let mut x = math_mod_pow(a, d1, n1);
     if x == 1 || x == (n - 1) { return 1; }
     let mut r = 1;
     while r < s {
@@ -63,11 +65,14 @@ func math_miller_rabin_prime(n: i64) -> i64 {
         d = d / 2;
         s = s + 1;
     }
-    let d1 = d + 0; let d2 = d + 0; let d3 = d + 0; let d4 = d + 0;
-    if miller_rabin_witness(n, 2, d1, s) == 0 { return 0; }
-    if 3 < n { if miller_rabin_witness(n, 3, d2, s) == 0 { return 0; } }
-    if 5 < n { if miller_rabin_witness(n, 5, d3, s) == 0 { return 0; } }
-    if 7 < n { if miller_rabin_witness(n, 7, d4, s) == 0 { return 0; } }
+    let n1 = n + 0; let d1 = d + 0; let s1 = s + 0;
+    if miller_rabin_witness(n1, 2, d1, s1) == 0 { return 0; }
+    let n2 = n + 0; let d2 = d + 0; let s2 = s + 0;
+    if miller_rabin_witness(n2, 3, d2, s2) == 0 { return 0; }
+    let n3 = n + 0; let d3 = d + 0; let s3 = s + 0;
+    if miller_rabin_witness(n3, 5, d3, s3) == 0 { return 0; }
+    let n4 = n + 0; let d4 = d + 0; let s4 = s + 0;
+    if miller_rabin_witness(n4, 7, d4, s4) == 0 { return 0; }
     1
 }
 
@@ -97,21 +102,33 @@ func math_jacobi(a_in: i64, m: i64) -> i64 {
 @pure @determinism
 @contract(requires: p >= 3, ensures: result >= 0)
 func math_mod_sqrt(n_in: i64, p: i64) -> i64 {
-    let n = n_in % p;
-    if math_jacobi(n + 0, p) != 1 { return 0; }
+    let n = ((n_in % p) + p) % p;
+    let p1 = p + 0;
+    if math_jacobi(n + 0, p1) != 1 { return 0; }
     let mut q = p - 1;
     let mut s = 0;
     while (q % 2) == 0 {
         q = q / 2;
         s = s + 1;
     }
-    if s == 1 { return math_mod_pow(n + 0, (p + 1) / 4, p); }
+    if s == 1 {
+        let e1 = (p + 1) / 4;
+        let p2 = p + 0;
+        return math_mod_pow(n + 0, e1, p2);
+    }
     let mut z = 2;
-    while math_jacobi(z + 0, p) != -1 { z = z + 1; }
+    let mut found_z = 0;
+    while found_z == 0 {
+        let pz = p + 0;
+        if math_jacobi(z + 0, pz) == -1 { found_z = 1; } else { z = z + 1; }
+    }
     let mut m = s;
-    let mut c = math_mod_pow(z + 0, q + 0, p);
-    let mut t = math_mod_pow(n + 0, q + 0, p);
-    let mut r = math_mod_pow(n + 0, (q + 1) / 2, p);
+    let pc = p + 0; let qc = q + 0;
+    let mut c = math_mod_pow(z + 0, qc, pc);
+    let pt = p + 0; let qt = q + 0;
+    let mut t = math_mod_pow(n + 0, qt, pt);
+    let pr = p + 0; let qr = (q + 1) / 2;
+    let mut r = math_mod_pow(n + 0, qr, pr);
     while t != 0 && t != 1 {
         let mut i = 1;
         let mut temp = (t * t) % p;
@@ -119,7 +136,12 @@ func math_mod_sqrt(n_in: i64, p: i64) -> i64 {
             temp = (temp * temp) % p;
             i = i + 1;
         }
-        let mut sh = m - i - 1; let mut b = c + 0; while 0 < sh { b = (b * b) % p; sh = sh - 1; }
+        let mut sh = m - i - 1;
+        let mut b = c + 0;
+        while 0 < sh {
+            b = (b * b) % p;
+            sh = sh - 1;
+        }
         m = i;
         c = (b * b) % p;
         t = (t * c) % p;
@@ -140,7 +162,8 @@ func ecc_point_add_x(x1: i64, y1: i64, x2: i64, y2: i64, curve_a: i64, p: i64) -
         num = ((y2 - y1) % p + p) % p;
         den = ((x2 - x1) % p + p) % p;
     }
-    let lambda = (num * math_mod_inverse(den, p)) % p;
+    let p_inv = p + 0;
+    let lambda = (num * math_mod_inverse(den, p_inv)) % p;
     (((lambda * lambda) - x1 - x2) % p + p) % p
 }
 
@@ -148,8 +171,10 @@ func ecc_point_add_x(x1: i64, y1: i64, x2: i64, y2: i64, curve_a: i64, p: i64) -
 @contract(requires: m1 >= 2 && m2 >= 2, ensures: result >= 0)
 func math_crt_two(a1: i64, m1: i64, a2: i64, m2: i64) -> i64 {
     let m_prod = m1 * m2;
-    let inv1 = math_mod_inverse(m2, m1);
-    let inv2 = math_mod_inverse(m1, m2);
+    let m1_a = m1 + 0; let m2_a = m2 + 0;
+    let inv1 = math_mod_inverse(m2_a, m1_a);
+    let m1_b = m1 + 0; let m2_b = m2 + 0;
+    let inv2 = math_mod_inverse(m1_b, m2_b);
     let r1 = ((a1 % m1) + m1) % m1;
     let r2 = ((a2 % m2) + m2) % m2;
     (((r1 * m2) % m_prod * inv1) % m_prod + ((r2 * m1) % m_prod * inv2) % m_prod) % m_prod

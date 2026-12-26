@@ -76,7 +76,7 @@ func math_miller_rabin_prime(n: i64) -> i64 {
 func math_jacobi(a_in: i64, n_in: i64) -> i64 {
     let mut a = a_in % n_in;
     if a < 0 { a = a + n_in; }
-    let mut n = n_in;
+    let mut n_val = n_in;
     let mut t = 1;
     while a != 0 {
         while (a % 2) == 0 {
@@ -86,11 +86,11 @@ func math_jacobi(a_in: i64, n_in: i64) -> i64 {
         }
         let tmp = a;
         a = n;
-        n = tmp;
-        if (a % 4) == 3 && (n % 4) == 3 { t = 0 - t; }
-        a = a % n;
+        n_val = tmp;
+        if (a % 4) == 3 && (n_val % 4) == 3 { t = 0 - t; }
+        a = a % n_val;
     }
-    if n == 1 { return t; }
+    if n_val == 1 { return t; }
     0
 }
 
